@@ -24,6 +24,7 @@ module Rubbs
       class BoardDefinition
         include CentralWiring
         include DrainWiring
+        include MachineWiring
 
         # Idle seconds before a quiet caller is dropped, unless #idle says.
         IDLE = 600
@@ -153,15 +154,6 @@ module Rubbs
           self
         ensure
           stop
-        end
-
-        # The root flow: the terminal question with two faces, the one face's
-        # flow with one.
-        def flow
-          faces = @faces.to_h { |name, face| [name, face_flow(face, @goodbye && !@own_goodbye.include?(name))] }
-          return Call::Terminal.only(*faces.first) if faces.size == 1
-
-          Call::Terminal.flow(title: @title, modern: faces.fetch(:modern), petscii: faces.fetch(:petscii), splash: @preset.splash)
         end
 
         private

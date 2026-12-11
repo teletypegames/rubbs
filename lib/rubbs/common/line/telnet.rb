@@ -70,14 +70,17 @@ module Rubbs
 
         # Waits up to +timeout+ seconds for the client's answers to the
         # negotiation, its window size above all, and drops whatever it types
-        # meanwhile: a bot's "root" sent before any prompt goes nowhere.
+        # meanwhile: a bot's "root" sent before any prompt goes nowhere. With
+        # +env+, a NEW-ENVIRON variable of that name ends the wait too
+        # (Rubbs::Common::Call::Machine). A wait that ran out is not waited
+        # again by a later call.
         # Returns +self+ when the window size came, +nil+ when it did not.
-        def settle(timeout: 1.5)
+        def settle(timeout: 1.5, env: nil)
           deadline = monotonic + timeout
-          until naws_reported?
+          until settled?(env)
             left = deadline - monotonic
             raw  = read_byte(left) if left.positive?
-            break unless raw.is_a?(String)
+            break @settled = true unless raw.is_a?(String)
 
             telnet_data(raw.ord)
           end
@@ -136,6 +139,10 @@ module Rubbs
         def write_raw(data) = send_raw(data)
 
         private
+
+        # Whether a #settle has nothing more to wait for: the window size came,
+        # an earlier wait ran out, or the variable +env+ came.
+        def settled?(env) = naws_reported? || @settled || (env && telnet_env.key?(env))
 
         # Reads one raw byte as a one-byte String; +:timeout+ when nothing came
         # within +timeout+ seconds (+nil+: wait forever), +nil+ on hangup.

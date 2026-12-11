@@ -1,3 +1,11 @@
+# rubbs 5.3
+
+New: programs on the line. `machine('<name>') { |session, board| … }` in `Rubbs.board` runs the
+handler for a call that names its protocol with the NEW-ENVIRON variable `RUBBS_MACHINE`, without
+the terminal question, the splash or a face (`Rubbs::Common::Call::Machine`); the handler reads
+with `Session#machine_line` and writes with `#write_raw`. `Telnet#settle(env:)` also stops when
+that variable comes, and a settle that ran out is not waited out again.
+
 # rubbs 5.2
 
 New: `Rubbs::Common::Auth::Logins.on_login { |session| … }`, blocks run once for every account that

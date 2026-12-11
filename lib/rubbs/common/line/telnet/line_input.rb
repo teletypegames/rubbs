@@ -31,7 +31,36 @@ module Rubbs
             end
           end
 
+          # Reads a line of a program on the line (Rubbs::Common::Call::Machine):
+          # bytes up to a CR or LF, telnet commands filtered out, nothing
+          # echoed, no PETSCII decoding. Returns the line as a binary String
+          # without its end (an empty line is skipped), +:timeout+ when no
+          # line came within +timeout+ seconds, +nil+ on hangup. A line longer
+          # than +max+ bytes is cut there.
+          def machine_line(timeout: 30, max: MAX_LINE)
+            line     = +''.b
+            deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+            loop do
+              raw = machine_byte(deadline)
+              return raw unless raw.is_a?(String)
+
+              byte = telnet_data(raw.ord) or next
+              if [Ascii::CR, Ascii::LF].include?(byte)
+                return line unless line.empty?
+              elsif line.bytesize < max
+                line << byte.chr
+              end
+            end
+          end
+
           private
+
+          # The next raw byte before +deadline+ (a monotonic time): a one-byte
+          # String, +:timeout+ or +nil+ on hangup.
+          def machine_byte(deadline)
+            left = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            left.positive? ? read_byte(left) : :timeout
+          end
 
           # What +byte+ does to the line: +:enter+, +:backspace+, a character to
           # add (a String), or +nil+.

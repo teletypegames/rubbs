@@ -271,6 +271,27 @@ What `board.run!` does with the declaration:
 [§4](#4-server-lifecycle)); a board declared with `Rubbs.board` does not need
 them.
 
+### Programs on the line: `machine`
+
+A program can call a board too: a game that keeps its scores there, say. It names its protocol
+first, with a telnet NEW-ENVIRON variable sent unasked
+(`IAC SB NEW-ENVIRON INFO USERVAR "RUBBS_MACHINE" VALUE "<name>" IAC SE`), and a board with a
+handler for that name runs it instead of the terminal question, the splash and the faces:
+
+```ruby
+Rubbs.board 'Warp Junction BBS', WarpJunctionBBS do
+  machine('WJ1') { |session, bbs| WarpJunctionBBS::Line.new(session, bbs).run }
+  modern UI::Modern
+  petscii UI::Petscii
+end
+```
+
+The handler reads lines with `session.machine_line(timeout:, max:)` (up to CR or LF, telnet
+commands filtered out, nothing echoed; `:timeout`, or `nil` on hangup) and answers with
+`session.write_raw`. The call ends when the handler returns. A person's call waits no longer than
+before: the wait for the protocol's name is the wait for the window size
+(`Rubbs::Common::Call::Machine`).
+
 ### Many boards in one container: `Rubbs::MultiRunner`
 
 A repository of many boards (`boards/<name>/bbs.rb` each) runs them under one
