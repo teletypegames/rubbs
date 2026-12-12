@@ -2444,6 +2444,18 @@ Rubbs::Common::Text::QR.ansi(item.link, width: 42, height: 20)   # lines for a w
 `Rubbs::Common::Text::QR.modules(text, level: :l, max_version: 40)` is the bare matrix, rows
 of `true` for a dark module, for a drawing of a board's own.
 
+On a C64 view that draws on a `Rubbs::Petscii::Canvas` (the kit's views),
+`Rubbs::Common::Text::QR.quadrants(text, cols:, rows:)` gives the cells, rows of
+`[character, reversed?]`, and `Rubbs::Petscii::Kit::Layout.qr` draws them:
+
+```ruby
+size = Rubbs::Petscii::Kit::Layout.qr(canvas, Layout.row(1), 1, item.url, rows: 20, cols: 20)
+# => [rows, cols] it took (quiet zone 2, or 1 when only that fits), or nil: too long, nothing drawn
+```
+
+A C64 code is small: past a hundred characters or so it does not fit beside anything, so show the
+address in letters too.
+
 ### `Rubbs::Common::Text` and `Rubbs::Common::Line::Address`
 
 - `Rubbs::Common::Text.clean(text, keep_newlines: true)`: valid UTF-8, without C0

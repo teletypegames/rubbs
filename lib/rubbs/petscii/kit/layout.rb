@@ -120,6 +120,34 @@ module Rubbs
           shown
         end
 
+        # Draws the QR code of +text+ (Rubbs::Common::Text::QR.quadrants) from
+        # +row+, +col+ in +color+ on the dark screen, in at most +rows+ ×
+        # +cols+ cells: with a quiet zone of two modules when it fits, of one
+        # when only that fits. Returns <tt>[rows, cols]</tt> it took, or +nil+
+        # (nothing drawn) when +text+ is too long for the room.
+        def qr(canvas, row, col, text, rows:, cols:, color: Canvas::WHITE)
+          cells = qr_cells(text, rows, cols)
+          return unless cells
+
+          cells.each_with_index do |line, i|
+            line.each_with_index { |(ch, reversed), j| canvas.text(row + i, col + j, ch, color, rvs: reversed) }
+          end
+          [cells.size, cells.first.size]
+        end
+
+        # The cells of the QR code of +text+ in +rows+ × +cols+, the quiet
+        # zone narrowed to one module when two do not fit; +nil+ when neither
+        # does.
+        def qr_cells(text, rows, cols)
+          [Common::Text::QR::QUIET, 1].each do |quiet|
+            return Common::Text::QR.quadrants(text, cols: cols, rows: rows, quiet: quiet)
+          rescue Common::Text::QR::TooLong
+            next
+          end
+          nil
+        end
+        private_class_method :qr_cells
+
         # "40m", "5h", "3d": how long ago +at+ was at +now+, short.
         def age(at, now)
           seconds = [now - at.to_i, 0].max

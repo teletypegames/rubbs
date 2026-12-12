@@ -39,6 +39,14 @@ class QRTest < Minitest::Test
     assert_empty bytes - [0x05, 0x12, 0x92, 0x20, 0x9b, 0xa1, 0xa2, 0xac, 0xbb, 0xbc, 0xbe, 0xbf]
   end
 
+  def test_quadrants_are_the_cells_of_petscii
+    cells = Rubbs::Common::Text::QR.quadrants(URL)
+    lines = Rubbs::Common::Text::QR.petscii(URL)
+    assert_equal(lines.map { |l| Rubbs::Modern::FrameBuffer.plain(l) }, cells.map { |r| r.map(&:first).join })
+    glyphs = Rubbs::Common::Text::QR::QUADRANTS.values
+    assert(cells.flatten(1).all? { |ch, reversed| glyphs.include?(ch) && [true, false].include?(reversed) })
+  end
+
   private
 
   def framed(core)

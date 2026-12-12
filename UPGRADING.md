@@ -1,3 +1,10 @@
+# rubbs 5.4
+
+New: a QR code on a C64 Canvas. `Rubbs::Common::Text::QR.quadrants(text, cols:, rows:)` gives the
+cells of `QR.petscii` as `[character, reversed?]`, and `Rubbs::Petscii::Kit::Layout.qr(canvas, row,
+col, text, rows:, cols:)` draws them in a kit view, narrowing the quiet zone to one module when two
+do not fit; it answers the `[rows, cols]` taken, or `nil` when the text is too long.
+
 # rubbs 5.3
 
 New: programs on the line. `machine('<name>') { |session, board| … }` in `Rubbs.board` runs the

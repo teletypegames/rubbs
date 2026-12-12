@@ -122,3 +122,33 @@ class KitPetsciiTest < Minitest::Test
     assert_equal :news, b.tab
   end
 end
+
+# The QR code of the kit's Layout drawn on a Canvas.
+class KitLayoutQRTest < Minitest::Test
+  Layout = Rubbs::Petscii::Kit::Layout
+  Canvas = Rubbs::Petscii::Canvas
+  URL = 'https://teletypegames.org/catalog/warp-junction'
+
+  def test_draws_the_cells_of_the_code
+    canvas = Canvas.new(charset: :lower)
+    size = Layout.qr(canvas, 4, 1, URL, rows: 20, cols: 20)
+    cells = Rubbs::Common::Text::QR.quadrants(URL, rows: 20, cols: 20)
+    assert_equal [cells.size, cells.first.size], size
+    ch, reversed = cells[0][0]
+    assert_equal Canvas.code(ch, :lower).first, canvas.cell(4, 1).code
+    assert_equal reversed ^ Canvas.code(ch, :lower).last, canvas.cell(4, 1).rvs
+  end
+
+  def test_narrows_the_quiet_zone_before_giving_up
+    canvas = Canvas.new(charset: :lower)
+    long = "#{URL}/#{'x' * 50}"
+    assert_raises(Rubbs::Common::Text::QR::TooLong) { Rubbs::Common::Text::QR.quadrants(long, rows: 20, cols: 20) }
+    assert_equal [20, 20], Layout.qr(canvas, 3, 0, long, rows: 20, cols: 20)
+  end
+
+  def test_nothing_when_too_long
+    canvas = Canvas.new(charset: :lower)
+    assert_nil Layout.qr(canvas, 3, 0, 'x' * 300, rows: 20, cols: 20)
+    assert_equal canvas.to_s, Canvas.new(charset: :lower).to_s
+  end
+end

@@ -106,10 +106,29 @@ module Rubbs
         # Returns an Array of Strings with ANSI colours and reverse video.
         # Raises TooLong when +text+ does not fit in +cols+ × +rows+.
         def self.petscii(text, cols: Petscii::COLS - 1, rows: Petscii::ROWS - 5, quiet: QUIET, level: LEVEL)
+          quadrants(text, cols: cols, rows: rows, quiet: quiet, level: level).map do |cells|
+            line = cells.map { |ch, reversed| reversed ? "#{Modern::Ansi::REVERSE}#{ch}#{Modern::Ansi::REVERSE_OFF}" : ch }
+            PEN + line.join.gsub(REVERSE_AGAIN, '') + Modern::Ansi::RESET
+          end
+        end
+
+        # The QR code of +text+ as the cells of a Commodore 64 screen, for a
+        # view that draws on a Rubbs::Petscii::Canvas (Rubbs::Petscii::Kit::Layout.qr):
+        # rows of <tt>[character, reversed?]</tt>, each cell two by two
+        # modules, the quiet zone included. The character drawn in a light
+        # colour on a dark screen, reversed where +reversed?+ is true, shows
+        # the code.
+        #
+        # [cols]  the most columns the code may take
+        # [rows]  the most lines the code may take
+        # [quiet] the light modules around the code on each side
+        # [level] the error correction level (see #modules)
+        #
+        # Raises TooLong when +text+ does not fit in +cols+ × +rows+.
+        def self.quadrants(text, cols: Petscii::COLS - 1, rows: Petscii::ROWS - 5, quiet: QUIET, level: LEVEL)
           grid = framed(text, [cols, rows].min * 2, quiet, level)
           grid.each_slice(2).map do |top, bottom|
-            cells = top.each_slice(2).zip(bottom.each_slice(2)).map { |(a, b), (c, d)| quadrant(a, b, c, d) }
-            PEN + cells.join.gsub(REVERSE_AGAIN, '') + Modern::Ansi::RESET
+            top.each_slice(2).zip(bottom.each_slice(2)).map { |(a, b), (c, d)| quadrant(a, b, c, d) }
           end
         end
 
@@ -125,10 +144,10 @@ module Rubbs
         private_class_method :framed
 
         # The cell of four modules (+true+ for dark): upper left +a+, upper
-        # right +b+, lower left +c+, lower right +d+.
+        # right +b+, lower left +c+, lower right +d+; <tt>[character, reversed?]</tt>.
         def self.quadrant(a, b, c, d)
           light = [a, b, c, d].each_with_index.sum { |dark, i| dark ? 0 : 8 >> i }
-          QUADRANTS.fetch(light) { "#{Modern::Ansi::REVERSE}#{QUADRANTS.fetch(FULL ^ light)}#{Modern::Ansi::REVERSE_OFF}" }
+          QUADRANTS.key?(light) ? [QUADRANTS[light], false] : [QUADRANTS.fetch(FULL ^ light), true]
         end
         private_class_method :quadrant
       end
