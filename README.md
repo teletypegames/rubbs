@@ -727,6 +727,7 @@ lives on `Rubbs::Common::Line::Session`. A board without `Rubbs.board` (a test, 
 | `screens_dir` | `nil` | Directory for ERB templates used by `Flow#screen` when the flow has no `screens_dir` of its own. |
 | `on_session_end` | `nil` | `->(session) { … }` invoked from the server thread after each session ends, even on errors. `Rubbs.board`'s `on_session_end` sets it. |
 | `log_format` | `ENV["BBS_LOG_FORMAT"] \|\| :text` | How `Rubbs.log` writes: `:text` for a person, `:json` (one object a line) for a log pipeline. |
+| `guard_log` | `ENV["BBS_GUARD_LOG"]` | The file the guard lines go to, for a firewall to ban by (see [The guard lines](#the-guard-lines-rubbsguard)); none when empty. |
 | `shutdown_seconds` | `ENV["BBS_SHUTDOWN_SECONDS"] \|\| 8` | How long a stopping server waits for its callers after telling them; the rest are hung up on. Keep it below the stop timeout of the supervisor (`docker stop`: 10 s, or `stop_grace_period`). |
 | `shutdown_notice` | `"The board is restarting in %<seconds>d seconds. …"` | What the callers of a stopping server are told. |
 | `drain_seconds` | `ENV["BBS_DRAIN_SECONDS"] \|\| 1800` | How long a drained server (SIGUSR2) keeps its callers while the next process takes the new calls; then it stops in order. `0`: a drain is a stop. |
@@ -813,6 +814,44 @@ pipeline to count (Grafana's `BBS:` dashboards read them):
 | `discord` | `sent`, `failed`, `limited` | a `Rubbs::Common::Web::DiscordWebhook` post: `label`, for a failure `http` or `error` and `reason` |
 | `rate limit` | `refused` | a `Rubbs::Common::Line::RateLimit` without room: `limit` (the limits' names, `unnamed` without one) |
 | `auth` | the event | see [Accounts and login](#accounts-and-login-bbsauth) |
+| `guard` | the event | a caller from the internet a firewall may ban: `event`, `ip` and the event's facts; see below |
+
+#### The guard lines: `Rubbs.guard`
+
+What only an attacker or a scanner does is reported with `Rubbs.guard(event, ip:, **facts)`: a
+`guard` log line and, when `Rubbs.config.guard_log` (`BBS_GUARD_LOG`) names a file, one line
+appended to it in a fixed form, whatever the log format is. Only a public address gets one: a
+neighbour on the Docker network, a proxy and a `line:` key never do. The processes of two deploys
+can append to the same file.
+
+```
+2026-12-15T22:41:07+01:00 ttg-gate-bbs guard login_failed ip=203.0.113.9 name=root
+```
+
+| event | when | facts |
+|---|---|---|
+| `login_failed` | a wrong password (`Rubbs::Common::Auth::Directory#log_in`; on the Central for any board, with the line the board sent) | `name` |
+| `locked` | a password tried for a name or a line that is locked out | `name` |
+| `probe` | a telnet call straight from the internet that ended without a face and without telling its window size (NAWS), as port scanners and password-guessing bots do; not a program's call (`machine`) | `seconds` |
+| `crowded` | a call turned away: its address already had `max_sessions_per_ip` calls on | |
+
+A fail2ban filter and jail for it (a person who hangs up at the terminal question a few times
+is not banned; a scanner trying every port is):
+
+```ini
+# /etc/fail2ban/filter.d/bbs-guard.conf
+[Definition]
+failregex = ^\S+ \S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
+
+# /etc/fail2ban/jail.d/bbs.conf
+[bbs-guard]
+enabled  = true
+filter   = bbs-guard
+logpath  = /srv/stacks/my-bbs/state/guard.log
+maxretry = 8
+findtime = 10m
+bantime  = 1h
+```
 
 Work out of the callers' way (an index loaded at boot, a catalog refreshed
 every hour) runs in a `Rubbs::Common::Board::Background` thread: an error is logged and the

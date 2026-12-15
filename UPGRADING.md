@@ -1,3 +1,12 @@
+# rubbs 5.5
+
+New: guard lines for a firewall. `Rubbs.guard(event, ip:, **facts)` (`Rubbs::Common::Guard`) writes
+a `guard` log line and, when `BBS_GUARD_LOG` (`Rubbs.config.guard_log`) names a file, one line
+appended to it for fail2ban: `<time> <board> guard <event> ip=<address> …`. Rubbs reports a wrong
+password (`login_failed`, also on the Central for the other boards' callers), a locked-out try
+(`locked`), a scanner's call (`probe`: telnet from the internet, no face, no NAWS, no program) and
+an address turned away for its calls (`crowded`). Only public addresses get a line.
+
 # rubbs 5.4
 
 New: a QR code on a C64 Canvas. `Rubbs::Common::Text::QR.quadrants(text, cols:, rows:)` gives the

@@ -39,7 +39,20 @@ module Rubbs
 
             ending = :stopped if @stopping && ending != :error
             end_session(session)
-            Rubbs.log('call', 'ended', **call_facts(session, started, ending))
+            facts = call_facts(session, started, ending)
+            Rubbs.log('call', 'ended', **facts)
+            Rubbs.guard(:probe, ip: facts[:ip], seconds: facts[:seconds]) if probe?(session, facts)
+          end
+
+          # Whether the call of +session+ (its #call_facts) looks like a port
+          # scanner's: straight from the internet over telnet, ended by the
+          # caller with no face and no window size, and no program's call
+          # (Rubbs::Common::Call::Machine).
+          def probe?(session, facts)
+            return false unless facts[:via] == 'telnet' && facts[:face] == 'none' && !facts[:naws]
+            return false unless %i[hung_up dropped].include?(facts[:end])
+
+            !session.respond_to?(:telnet_env) || session.telnet_env[Call::Machine::VARIABLE].to_s.strip.empty?
           end
 
           # The facts of the +call ended+ line: the session, the caller's

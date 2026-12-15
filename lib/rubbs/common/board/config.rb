@@ -86,6 +86,12 @@ module Rubbs
         #                    domain's +health+, default +nil+ (always well)
         attr_accessor :log_format, :shutdown_seconds, :shutdown_notice, :health
 
+        # [guard_log] the file Rubbs::Common::Guard appends its lines to, for a
+        #             firewall such as fail2ban to ban by; +nil+ or empty
+        #             writes none. Default the +BBS_GUARD_LOG+ environment
+        #             variable
+        attr_accessor :guard_log
+
         # [drain_seconds] how long a drained server (SIGUSR2, a deploy: see
         #                 Rubbs::Common::Line::Server#drain) keeps serving the callers on
         #                 the line while the board's next process takes the
@@ -139,7 +145,7 @@ module Rubbs
 
         # Creates a Config with the defaults, reading +BBS_PORT+,
         # +BBS_MAX_SESSIONS+, +BBS_MAX_SESSIONS_PER_IP+, +BBS_LOG_TAG+,
-        # +BBS_LOG_FORMAT+, +BBS_SHUTDOWN_SECONDS+ and +BBS_DRAIN_SECONDS+ from the
+        # +BBS_LOG_FORMAT+, +BBS_GUARD_LOG+, +BBS_SHUTDOWN_SECONDS+ and +BBS_DRAIN_SECONDS+ from the
         # environment.
         def initialize
           @port         = (ENV['BBS_PORT'] || 2323).to_i
@@ -159,6 +165,7 @@ module Rubbs
 
         def running_defaults
           @log_format       = (ENV['BBS_LOG_FORMAT'] || 'text').to_sym
+          @guard_log        = ENV['BBS_GUARD_LOG']
           @shutdown_seconds = (ENV['BBS_SHUTDOWN_SECONDS'] || 8).to_f
           @shutdown_notice  = SHUTDOWN_NOTICE
           @drain_seconds    = (ENV['BBS_DRAIN_SECONDS'] || 1800).to_f

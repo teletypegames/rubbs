@@ -64,7 +64,7 @@ module Rubbs
         # The Identity of +name+ with +password+ from the line +caller_key+, or
         # +:wrong+, +:locked+, +:busy+.
         def log_in(name, password, caller_key:)
-          return locked(name) if @guard.locked?(name, caller_key)
+          return locked(name, caller_key) if @guard.locked?(name, caller_key)
 
           account = AccountModel.named(name)
           return failed(name, caller_key) unless Password.match?(account&.password_digest, password)
@@ -172,6 +172,7 @@ module Rubbs
         def failed(name, caller_key)
           @guard.failed(name, caller_key)
           Auth.event(:login_failed, level: :warn, name: name.to_s[0, 40])
+          Rubbs.guard(:login_failed, ip: caller_key, name: name)
           :wrong
         end
 
@@ -188,8 +189,9 @@ module Rubbs
         # The accounts whose +column+ is +time+ (ISO 8601) or later.
         def since(column, time) = AccountModel.where(Sequel[column] >= time).count
 
-        def locked(name)
+        def locked(name, caller_key)
           Auth.event(:locked, level: :warn, name: name.to_s[0, 40])
+          Rubbs.guard(:locked, ip: caller_key, name: name)
           :locked
         end
 

@@ -11,6 +11,7 @@ require_relative 'rubbs/common/line/address'
 require_relative 'rubbs/common/text/patterns'
 require_relative 'rubbs/common/board/config'
 require_relative 'rubbs/common/log'
+require_relative 'rubbs/common/guard'
 require_relative 'rubbs/common/line/health'
 require_relative 'rubbs/petscii'
 require_relative 'rubbs/common/line/telnet'
@@ -242,6 +243,17 @@ module Rubbs
   #
   # Returns +nil+.
   def self.log(tag, message, level: nil, **fields) = Common::Log.write(tag, message, level: level, **fields)
+
+  # Reports what a caller from the internet did that only an attacker or a
+  # scanner does: +event+ (+:login_failed+, +:locked+, +:probe+ or
+  # +:crowded+), the caller's +ip+ and +facts+, as a +guard+ log line and a
+  # line of <tt>Rubbs.config.guard_log</tt> for a firewall to ban by (see
+  # Rubbs::Common::Guard). Nothing for an address that is not public.
+  #
+  #   Rubbs.guard(:login_failed, ip: session.caller_ip, name: 'root')
+  #
+  # Returns +nil+.
+  def self.guard(event, ip:, **facts) = Common::Guard.report(event, ip: ip, **facts)
 
   # The version of rubbs running, a String (+"2.8.0"+): the loaded gem's,
   # else the one in the checkout's rubbs.gemspec; +"unknown"+ without either.

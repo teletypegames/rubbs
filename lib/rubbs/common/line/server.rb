@@ -189,6 +189,7 @@ module Rubbs
             "#{Rubbs.config.max_sessions_per_ip} from one address; turned #{address} away",
             level: :warn
           )
+          Rubbs.guard(:crowded, ip: address) if verdict == :crowded
           client.write("#{REFUSALS.fetch(verdict)}#{Modern::Ansi::CRLF}") rescue nil
           client.close rescue nil
         end
