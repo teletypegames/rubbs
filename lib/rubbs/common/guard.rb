@@ -32,7 +32,7 @@ module Rubbs
     # A fail2ban filter for it:
     #
     #   [Definition]
-    #   failregex = ^\S+ \S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
+    #   failregex = ^\s*\S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
     module Guard
       # The events Guard.report takes.
       EVENTS = %i[login_failed locked probe crowded].freeze

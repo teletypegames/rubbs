@@ -835,13 +835,13 @@ can append to the same file.
 | `probe` | a telnet call straight from the internet that ended without a face and without telling its window size (NAWS), as port scanners and password-guessing bots do; not a program's call (`machine`) | `seconds` |
 | `crowded` | a call turned away: its address already had `max_sessions_per_ip` calls on | |
 
-A fail2ban filter and jail for it (a person who hangs up at the terminal question a few times
+A fail2ban filter and jail for it (fail2ban cuts the time off a line before its `failregex` reads it) (a person who hangs up at the terminal question a few times
 is not banned; a scanner trying every port is):
 
 ```ini
 # /etc/fail2ban/filter.d/bbs-guard.conf
 [Definition]
-failregex = ^\S+ \S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
+failregex = ^\s*\S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
 
 # /etc/fail2ban/jail.d/bbs.conf
 [bbs-guard]
