@@ -65,6 +65,16 @@ class TelnetTest < Minitest::Test
     refute FakeSession.new.settle(timeout: 0.05)
   end
 
+  def test_settle_ends_at_its_deadline_while_the_caller_keeps_sending
+    writer  = Thread.new { loop { type('x' * 4096) } rescue nil }
+    settler = Thread.new { @session.settle(timeout: 0.2) }
+    assert settler.join(3), 'settle ran past its deadline'
+    refute settler.value
+  ensure
+    settler&.kill
+    writer&.kill
+  end
+
   def test_a_write_timeout_ends_the_line
     @session.fake_line.board.timeout = 0.2
     assert_raises(IOError) { 100.times { @session.write('x' * 65_536) } }

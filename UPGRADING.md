@@ -7,6 +7,10 @@ password (`login_failed`, also on the Central for the other boards' callers), a 
 (`locked`), a scanner's call (`probe`: telnet from the internet, no face, no NAWS, no program) and
 an address turned away for its calls (`crowded`). Only public addresses get a line.
 
+5.5.1 fixes `Telnet#settle`: a caller that kept sending while the wait ran out (a scanner, no
+window size) left the call's thread in a loop that never read again, a full core until the board
+restarted. Nothing to change in a board.
+
 # rubbs 5.4
 
 New: a QR code on a C64 Canvas. `Rubbs::Common::Text::QR.quadrants(text, cols:, rows:)` gives the

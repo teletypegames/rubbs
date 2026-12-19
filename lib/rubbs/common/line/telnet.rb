@@ -79,7 +79,7 @@ module Rubbs
           deadline = monotonic + timeout
           until settled?(env)
             left = deadline - monotonic
-            raw  = read_byte(left) if left.positive?
+            raw  = left.positive? ? read_byte(left) : :timeout
             break @settled = true unless raw.is_a?(String)
 
             telnet_data(raw.ord)
