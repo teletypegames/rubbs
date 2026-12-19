@@ -22,8 +22,9 @@ module Rubbs
       # Rubbs::Common::Web::Wikipedia is one, with the language in every call; MediaWiki::Extract
       # cuts a plain-text extract into sections.
       class MediaWiki
-        # Raised when the wiki does not answer, answers an error status or no
-        # JSON, or the request found no turn; a Rubbs::Common::Web::HTTP::Error, so a
+        # Raised when the wiki does not answer, answers an error status, no
+        # JSON or an +error+ object (a usage error, which the Action API sends
+        # with status 200), or the request found no turn; a Rubbs::Common::Web::HTTP::Error, so a
         # repository that rescues those rescues this one too.
         class Error < HTTP::Error; end
 
@@ -61,9 +62,17 @@ module Rubbs
           response = HTTP.get(address(endpoint, params), user_agent: @user_agent, headers: { 'Accept-Encoding' => 'identity' })
           raise self.class::Error, "#{@name} answered #{response.status}" unless response.ok?
 
-          JSON.parse(Text.utf8(response.body))
+          answer(JSON.parse(Text.utf8(response.body)))
         rescue JSON::ParserError => e
           raise self.class::Error, "#{@name} answered no JSON: #{e.message[0, 80]}"
+        end
+
+        # The parsed +data+, unless it is the +error+ object of a usage error
+        # (sent with status 200): then raises Error with its code.
+        def answer(data)
+          raise self.class::Error, "#{@name}: #{data.dig('error', 'code')}" if data.is_a?(Hash) && data['error']
+
+          data
         end
 
         def address(endpoint, params)

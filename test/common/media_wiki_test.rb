@@ -27,6 +27,12 @@ class MediaWikiTest < Minitest::Test
     assert_kind_of Rubbs::Common::Web::HTTP::Error, error
   end
 
+  def test_an_error_object_with_status_200_is_an_error
+    body = '{"error":{"code":"internal_api_error_DBQueryError","info":"x"}}'
+    error = Rubbs::Common::Web::HTTP.stub(:get, answer(200, body)) { assert_raises(Rubbs::Common::Web::MediaWiki::Error) { wiki.get } }
+    assert_equal 'Memory Alpha: internal_api_error_DBQueryError', error.message
+  end
+
   def test_requests_are_paced
     paced = wiki(rate: 1, max_wait: 0)
     Rubbs::Common::Web::HTTP.stub(:get, answer(200, '{}')) do
