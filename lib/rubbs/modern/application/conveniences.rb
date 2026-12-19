@@ -180,10 +180,12 @@ module Rubbs
         def in_thread(text, &block)
           box = message(text, title: 'Please wait', width: text.length + LOADING_CHROME)
           render_screen
-          result = nil
-          error  = nil
+          result     = nil
+          error      = nil
+          session_id = Common::Log.session_id
+          caller     = Common::Log.caller_session
           Thread.new do
-            result = block.call
+            result = Common::Log.with_session(session_id, caller: caller, &block)
           rescue StandardError => e
             error = e
           ensure

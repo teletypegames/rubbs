@@ -123,6 +123,15 @@ class ConveniencesTest < Minitest::Test
     assert_raises(Rubbs::Common::Line::Abort) { @app.loading('Wait…', failed: 'No answer.') { raise 'down' } }
   end
 
+  def test_loading_runs_the_block_as_the_caller
+    caller = Rubbs::Test::Session.new
+    seen = Rubbs::Common::Log.with_session('s1', caller: caller) do
+      @app.loading('Wait…') { [Rubbs::Common::Log.session_id, Rubbs::Common::Log.caller_session] }
+    end
+    assert_equal 's1', seen[0]
+    assert_same caller, seen[1]
+  end
+
   def test_an_abort_in_a_handler_is_quiet
     @app.statusbar = Rubbs::Modern::Statusbar.new
     @app.statusbar.add_hint('F2', 'Go') { raise Rubbs::Common::Line::Abort }
