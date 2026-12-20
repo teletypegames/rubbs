@@ -5,6 +5,9 @@
 and `TZInfo::Timezone` (an interface each). With 5.6.0 a board's Steep check could not find
 `Sequel::Model`. `rake types` now also validates `sig/` alone, as a board sees it.
 
+5.6.3 adds `Sequel.|`, `Sequel.&`, `SQL::Function#over` and `Dataset#order_append`/
+`#order_prepend` to the shipped `sequel` signatures, so a board's Steep check follows them.
+
 New: the gem is typed. `sig/` declares every class, constant and method of `lib/` in RBS and
 ships with the gem, so a board that uses Steep gets rubbs's signatures through
 `rbs collection install` (a board needs nothing else; a board without Steep notices nothing).

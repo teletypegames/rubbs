@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |s|
   s.name        = 'rubbs'
-  s.version     = '5.6.2'
+  s.version     = '5.6.3'
   s.summary     = 'Universal telnet BBS server library'
   s.license     = 'MIT'
   s.author      = 'Zsolt Tasnadi'

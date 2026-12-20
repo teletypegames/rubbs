@@ -16,7 +16,9 @@ module Sequel
   def self.connect: (String | Hash[Symbol, untyped] url, **untyped options) -> Database
   def self.lit: (String sql, *untyped arguments) -> SQL::Expression
   def self.[]: (Symbol | String name) -> SQL::Identifier
-  def self.function: (Symbol name, *untyped arguments) -> SQL::Expression
+  def self.function: (Symbol name, *untyped arguments) -> SQL::Function
+  def self.|: (*condition conditions) -> SQL::Expression
+  def self.&: (*condition conditions) -> SQL::Expression
   def self.desc: (column) -> SQL::Expression
   def self.asc: (column) -> SQL::Expression
   def self.Model: (Database | Dataset[untyped] | Symbol source) -> singleton(Model)
@@ -57,6 +59,11 @@ module Sequel
       def &: (untyped other) -> Expression
       def |: (untyped other) -> Expression
       def ~: () -> Expression
+    end
+
+    # A function call in a query; #over makes it a window function.
+    class Function < Expression
+      def over: (?partition: column | Array[column], ?order: column | Array[column], **untyped options) -> Expression
     end
 
     class Identifier < Expression
@@ -187,6 +194,8 @@ module Sequel
     def order: (*column columns) -> self
              | () { () [self: untyped] -> untyped } -> self
     def order_by: (*column columns) -> self
+    def order_append: (*column columns) -> self
+    def order_prepend: (*column columns) -> self
     def reverse: (*column columns) -> self
     def reverse_order: (*column columns) -> self
     def unordered: () -> self
