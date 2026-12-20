@@ -10,7 +10,8 @@ class StopTest < Minitest::Test
     @saved = [c.flow, c.shutdown_seconds, c.on_session_end, c.health, c.log_format]
     Rubbs.config.shutdown_seconds = 0.5
     Rubbs.config.log_format = :text
-    Rubbs.config.flow = Rubbs::Common::Call::Flow.define { call { readline } }
+    ready = @ready = Queue.new
+    Rubbs.config.flow = Rubbs::Common::Call::Flow.define { call { ready << true; readline } }
     @ended = Queue.new
     Rubbs.config.on_session_end = ->(session) { @ended << session.session_id }
     @server = Rubbs::Common::Line::Server.new(port: 0)
@@ -49,6 +50,7 @@ class StopTest < Minitest::Test
     serve
     socket = TCPSocket.new('127.0.0.1', @server.port)
     wait_until { @server.callers == 1 }
+    refute_nil @ready.pop(timeout: 10)
     _, err = capture_io do
       @runner.raise(Interrupt)
       @runner.join(5)
