@@ -40,10 +40,11 @@ module Rubbs
         def clip_ansi(text, max_width)
           out     = +''
           visible = 0
-          text(text).scan(ANSI_TOKEN) do |seq, cut, char|
+          text(text).scan(ANSI_TOKEN) do |match|
+            seq, cut, char = match #: [String?, String?, String?]
             break if cut || (char && visible >= max_width)
 
-            out << (seq || char)
+            out << (seq || char).to_s
             visible += 1 if char
           end
           out

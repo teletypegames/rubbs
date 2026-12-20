@@ -20,9 +20,12 @@ module Rubbs
           # Who is on the line, a line; and their roles (or a guest's note), a
           # line or none.
           def status
-            return [@words[:guest], @look.note].compact unless identity.signed_in?
+            return [@words.fetch(:guest), @look.note].compact unless identity.signed_in?
 
-            [format(@words[:signed_in], name: identity.name), format(@words[:roles], roles: identity.roles.join(', '))]
+            [
+              format(@words.fetch(:signed_in), name: identity.name),
+              format(@words.fetch(:roles), roles: identity.roles.join(', '))
+            ]
           end
         end
       end

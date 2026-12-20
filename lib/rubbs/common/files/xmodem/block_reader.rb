@@ -51,10 +51,10 @@ module Rubbs
           def bytes!(count) = Array.new(count) { byte! }.pack('C*')
 
           def byte!
-            if @pending
-              byte = @pending
+            pending = @pending
+            if pending
               @pending = nil
-              return byte
+              return pending
             end
             byte = read(BYTE_WAIT)
             raise Timeout if byte == :timeout

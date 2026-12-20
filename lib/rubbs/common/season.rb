@@ -43,7 +43,7 @@ module Rubbs
       # that are dusk.
       TWILIGHT = 45
       # The days of the pumpkin: the month and the days of the month.
-      PUMPKIN = [10, 24..31].freeze
+      PUMPKIN = [10, 24..31].freeze #: [Integer, Range[Integer]]
       # The hour of New Year's Day the fireworks stop.
       FIREWORKS_UNTIL = 6
       # The months of the snow.
@@ -62,7 +62,7 @@ module Rubbs
         9  => :autumn,
         10 => :autumn,
         11 => :autumn
-      }.freeze
+      }.freeze #: Hash[Integer, season]
       # The time zones known without the +tzinfo+ gem: name => [standard
       # offset in seconds, whether it keeps EU summer time].
       ZONES = {
@@ -71,10 +71,16 @@ module Rubbs
         'Europe/London' => [0, true],
         'Europe/Dublin' => [0, true],
         'Europe/Lisbon' => [0, true],
-        **%w[Amsterdam Belgrade Berlin Bratislava Brussels Budapest Copenhagen Ljubljana Madrid Oslo Paris
-             Prague Rome Stockholm Vienna Warsaw Zagreb Zurich].to_h { |c| ["Europe/#{c}", [3600, true]] },
-        **%w[Athens Bucharest Helsinki Kyiv Riga Sofia Tallinn Vilnius].to_h { |c| ["Europe/#{c}", [7200, true]] }
-      }.freeze
+        **%w[
+          Amsterdam Belgrade Berlin Bratislava Brussels Budapest Copenhagen Ljubljana Madrid Oslo Paris
+          Prague Rome Stockholm Vienna Warsaw Zagreb Zurich
+        ].to_h do |c|
+          ["Europe/#{c}", [3600, true]] #: [String, [Integer, bool]]
+        end,
+        **%w[Athens Bucharest Helsinki Kyiv Riga Sofia Tallinn Vilnius].to_h do |c|
+          ["Europe/#{c}", [7200, true]] #: [String, [Integer, bool]]
+        end
+      }.freeze #: Hash[String, [Integer, bool]]
       # A fixed offset written as a time zone: +01:00, -0530.
       OFFSET_RE = /\A([+-])(\d\d):?(\d\d)\z/
 
@@ -141,33 +147,40 @@ module Rubbs
 
       def local_sun(latitude, longitude)
         rise, set = Season.sun(@time.to_date, latitude, longitude)
-        return [nil, nil] unless rise
+        return [nil, nil] unless rise && set
 
         midnight = Time.new(@time.year, @time.month, @time.day, 0, 0, 0, @time.utc_offset)
         [(midnight + (rise * 60) + @time.utc_offset).round, (midnight + (set * 60) + @time.utc_offset).round]
       end
 
       def find_time_of_day
+        sunrise = @sunrise
+        sunset = @sunset
+        return sun_time_of_day(sunrise, sunset) if sunrise && sunset
+
         # Polar day or night: the summer half of the year is day on the
         # sun's side of the equator.
-        return ((4..9).cover?(@time.month) == @latitude.positive? ? :day : :night) unless @sunrise
+        (4..9).cover?(@time.month) == @latitude.positive? ? :day : :night
+      end
 
+      def sun_time_of_day(sunrise, sunset)
         twilight = TWILIGHT * 60
-        if @time < @sunrise - twilight || @time >= @sunset + twilight then :night
-        elsif @time < @sunrise + twilight then :dawn
-        elsif @time < @sunset - twilight then :day
+        if @time < sunrise - twilight || @time >= sunset + twilight then :night
+        elsif @time < sunrise + twilight then :dawn
+        elsif @time < sunset - twilight then :day
         else :dusk
         end
       end
 
       def find_layers(jam)
         date = @time.to_date
-        {
+        flags = {
           snow:      SNOW.include?(date.month),
           pumpkin:   pumpkin?(date),
           fireworks: fireworks?(date),
           bunting:   jam_day?(jam, date)
-        }.select { |_, on| on }.keys
+        } #: Hash[layer, bool]
+        flags.select { |_, on| on }.keys
       end
 
       def pumpkin?(date) = date.month == PUMPKIN[0] && PUMPKIN[1].cover?(date.day)
@@ -179,7 +192,8 @@ module Rubbs
       def jam_day?(jam, date)
         return false unless jam
 
-        date.between?(*[jam.first, jam.last].map { |d| d.is_a?(Date) ? d : Date.parse(d.to_s) })
+        first, last = [jam.first, jam.last].map { |d| d.is_a?(Date) ? d : Date.parse(d.to_s) } #: [Date, Date]
+        date.between?(first, last)
       end
     end
   end

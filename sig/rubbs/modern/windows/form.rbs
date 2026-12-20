@@ -1,0 +1,107 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Form < Window
+        # What Form#values holds: a String for an input or a text area, true
+        # or false for a check box.
+        type values = Hash[Symbol, String | bool]
+
+        # What the submit button runs; +:keep+ keeps the form open.
+        type on_submit = ^(values values, Form form) -> BasicObject?
+
+        # What the cancel button runs.
+        type on_cancel = ^(Form form) -> BasicObject?
+
+        # A field as declared (see the class description).
+        type field = {
+          key: Symbol,
+          ?label: String?,
+          ?value: _ToS?,
+          ?type: Field::kind?,
+          ?max_length: Integer?,
+          ?placeholder: _ToS?,
+          ?password: boolish,
+          ?rows: Integer?
+        }
+
+        # The options of ::new.
+        type options = {
+          on_submit: on_submit?,
+          hint: _ToS?,
+          width: Integer,
+          height: Integer?,
+          submit_label: String,
+          cancel_label: String,
+          padding: Info::padding_override?,
+          on_cancel: on_cancel?,
+          maximizable: bool
+        }
+
+        # A value of the options, or the title or the fields.
+        type option = on_submit | on_cancel | Integer | String | bool | Info::padding_override | Array[field] | _ToS | nil
+
+        @options: options
+
+        @fields: Array[Field]
+
+        @padding: Info::padding
+
+        @hint_label: Widgets::Label?
+
+        @status_label: Widgets::Label
+
+        @bar_descriptors: Array[ButtonBar::descriptor]
+
+        @bar: ButtonBar::bar?
+
+        DEFAULT_PADDING: Info::padding
+
+        OPTIONS: Hash[Symbol, option]
+
+        CHROME_ROWS: Integer
+
+        def self.open: (Application app, **option) -> Form
+
+        attr_reader status_label: Widgets::Label
+
+        def initialize: (app: Application, title: _ToS, fields: Array[field], **option options) -> void
+
+        def attach: () -> self
+
+        def values: () -> values
+
+        def error: (_ToS text) -> void
+
+        def info: (_ToS text) -> void
+
+        def resizable?: () -> bool
+
+        def normal_rect: () -> Window::rect
+
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        private
+
+        def status: (_ToS text, Theme::role style) -> void
+
+        def build: () -> void
+
+        def add_labels: () -> void
+
+        def buttons: () -> Array[ButtonBar::descriptor]
+
+        def place_hint: (Integer x, Integer width, Integer y) -> Integer
+
+        def place_fields: (Integer x, Integer width, Integer y, Array[Integer] heights) -> void
+
+        def field_heights: (Integer height) -> Array[Integer]
+
+        def fixed_rows: () -> Integer
+
+        def natural_height: () -> Integer
+
+        def label_width: () -> Integer
+      end
+    end
+  end
+end

@@ -1,0 +1,31 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Container < Widget
+        @children: Array[Widget]
+
+        attr_reader children: Array[Widget]
+
+        def initialize: (**Widget::option kw) -> void
+
+        def add: [W < Widget] (W child) -> W
+
+        def remove: (Widget child) -> void
+
+        def clear: () -> void
+
+        def focusable_descendants: () -> Array[Widget]
+
+        def walk: () { (Widget) -> void } -> void
+
+        def find: (Symbol? id) -> Widget?
+
+        def render: (FrameBuffer frame) -> void
+
+        def hit_test: (Integer x, Integer y) -> Widget?
+
+        def theme=: (Theme? value) -> void
+      end
+    end
+  end
+end

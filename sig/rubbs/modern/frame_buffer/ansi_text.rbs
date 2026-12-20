@@ -1,0 +1,21 @@
+module Rubbs
+  module Modern
+    class FrameBuffer
+      module AnsiText
+        def text: (_ToS value) -> String
+
+        def utf8: (String s) -> String
+
+        def plain: (_ToS text) -> String
+
+        def visible_width: (_ToS text) -> Integer
+
+        def clip_ansi: (_ToS text, Integer max_width) -> String
+
+        def wrap_ansi: (_ToS text, Integer width) -> Array[String]
+      end
+
+      extend AnsiText
+    end
+  end
+end

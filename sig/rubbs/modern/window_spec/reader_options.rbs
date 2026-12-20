@@ -1,0 +1,21 @@
+module Rubbs
+  module Modern
+    class WindowSpec
+      module ReaderOptions : Options
+        @attrs: Hash[Symbol, attribute]
+
+        @actions: Array[descriptor]
+
+        private
+
+        def reader_options: (WindowContext context) -> reader_options
+
+        def reader_keys: (WindowContext context) -> Hash[Widgets::Event::key_name, Windows::Reader::on_key]
+
+        def reader_lines: (WindowContext context) -> ((^(Integer width) -> Array[_ToS]) | Array[_ToS])
+
+        def reader_action: (descriptor action, WindowContext context) -> Windows::ButtonBar::descriptor
+      end
+    end
+  end
+end

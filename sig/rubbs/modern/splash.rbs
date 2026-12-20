@@ -1,0 +1,29 @@
+module Rubbs
+  module Modern
+    class Splash
+      @splash: Common::Call::Splash
+
+      def initialize: (Common::Call::Splash splash) -> void
+
+      def fits?: (_Terminal session) -> bool
+
+      def show: (_Terminal session, boolish asks) -> void
+
+      def leave: (_Terminal session, Common::Line::Telnet::key? key) -> void
+
+      private
+
+      def under: (_Terminal session, boolish asks) -> Array[String]
+
+      def prompt: (_Terminal session) -> String
+
+      def hint: (_Terminal session) -> String?
+
+      def grey: (_Terminal session, String text) -> String
+
+      def choices: (_Terminal session) -> String
+
+      def centred: (_Terminal session, Integer width, String text) -> String
+    end
+  end
+end

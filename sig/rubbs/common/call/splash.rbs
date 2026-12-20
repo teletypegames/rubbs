@@ -1,0 +1,78 @@
+module Rubbs
+  module Common
+    module Call
+      class Splash
+        type start = :log_in | :register
+
+        type choice = [ String, start? ]
+
+        type color = String | Symbol
+
+        type run = [ String, Symbol ]
+
+        PROMPT: String
+
+        WAIT: Integer
+
+        CHOICES: Array[choice]
+
+        BETWEEN: String
+
+        HINT: String
+
+        GUEST_KEY: String
+
+        COLORS: Hash[Symbol, color]
+
+        @modern: Art
+
+        @petscii: Art
+
+        @prompt: String
+
+        @choices: Array[choice]?
+
+        @colors: Hash[Symbol, color]
+
+        @hint: String?
+
+        attr_reader modern: Art
+
+        attr_reader petscii: Art
+
+        attr_reader prompt: String
+
+        attr_reader choices: Array[choice]?
+
+        attr_reader colors: Hash[Symbol, color]
+
+        attr_reader hint: String?
+
+        def initialize: (
+          modern: Art,
+          petscii: Art,
+          ?prompt: String,
+          ?choices: Array[choice]?,
+          ?colors: Hash[Symbol, color],
+          ?hint: String?
+        ) -> void
+
+        def continue?: (Line::Session session, Terminal::face face) -> bool
+
+        def choice_runs: () -> Array[run]
+
+        def choice_width: () -> Integer
+
+        def asks?: (Line::Session session) -> bool
+
+        private
+
+        def choose: (Line::Session session) -> (start | :guest | nil)
+
+        def choice_keys: () -> Hash[String, start | :guest]
+
+        def open_profile: (Line::Session session, Line::Telnet::key key) -> void
+      end
+    end
+  end
+end

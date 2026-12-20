@@ -1,0 +1,137 @@
+module Rubbs
+  module Common
+    module Web
+      module HTTP
+        # A number of seconds.
+        type seconds = Integer | Float
+
+        # What a request's address is given as: a String or a URI.
+        type url = String | URI::Generic
+
+        # Where the body of a 2xx answer may be written to: an IO or its like.
+        interface _Writer
+          def write: (String chunk) -> void
+        end
+
+        class Error < StandardError
+        end
+
+        class TooLarge < Error
+        end
+
+        class Response
+          attr_accessor status: Integer
+
+          attr_accessor body: String?
+
+          attr_accessor headers: Hash[String, String]
+
+          def initialize: (status: Integer, ?body: String?, headers: Hash[String, String]) -> void
+
+          def ok?: () -> bool
+        end
+
+        REDIRECTS: Array[Integer]
+
+        SCHEMES: Array[String]
+
+        MAX_BYTES: Integer
+
+        FAILURES: Array[singleton(StandardError)]
+
+        def self?.get: (
+          url url,
+          ?headers: Hash[String, String],
+          ?open_timeout: seconds,
+          ?read_timeout: seconds,
+          ?deadline: seconds,
+          ?max_bytes: Integer,
+          ?redirects: Integer,
+          ?user_agent: String,
+          ?public_only: bool,
+          ?to: _Writer?
+        ) -> Response
+
+        def self?.post: (
+          url url,
+          body: String,
+          ?headers: Hash[String, String],
+          ?open_timeout: seconds,
+          ?read_timeout: seconds,
+          ?deadline: seconds,
+          ?max_bytes: Integer,
+          ?user_agent: String,
+          ?public_only: bool,
+          ?to: _Writer?
+        ) -> Response
+
+        class Request
+          @method: :get | :post
+
+          @url: String
+
+          @body: String?
+
+          @headers: Hash[String, String]
+
+          @timeouts: [seconds, seconds]
+
+          @max_bytes: Integer
+
+          @redirects: Integer
+
+          @public_only: bool
+
+          @to: _Writer?
+
+          @deadline: Float
+
+          def initialize: (
+            :get | :post method,
+            url url,
+            ?body: String?,
+            ?headers: Hash[String, String],
+            ?open_timeout: seconds,
+            ?read_timeout: seconds,
+            ?deadline: seconds,
+            ?max_bytes: Integer,
+            ?redirects: Integer,
+            ?user_agent: String,
+            ?public_only: bool,
+            ?to: _Writer?
+          ) -> void
+
+          def run: () -> Response
+
+          private
+
+          def address: (String text, ?URI::HTTP? base) -> URI::HTTP
+
+          def exchange: (URI::HTTP uri) -> Response
+
+          def connection: (URI::HTTP uri) -> Net::HTTP
+
+          def request: (URI::HTTP uri) -> Net::HTTPRequest
+
+          def answer: (URI::HTTP uri, Net::HTTPResponse response) -> Response
+
+          def read: (URI::HTTP uri, Net::HTTPResponse response) -> String
+
+          def stream: (URI::HTTP uri, Net::HTTPResponse response, _Writer to) -> nil
+
+          def each_chunk: (URI::HTTP uri, Net::HTTPResponse response) { (String chunk) -> void } -> void
+
+          def too_large!: (URI::HTTP uri) -> bot
+
+          def ip: (URI::HTTP uri) -> String
+
+          def left: (URI::HTTP uri, seconds limit) -> seconds
+
+          def fail!: (URI::Generic uri, String reason, ?singleton(Error) error) -> bot
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

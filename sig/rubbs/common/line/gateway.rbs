@@ -1,0 +1,110 @@
+module Rubbs
+  module Common
+    module Line
+      class Gateway
+        @terminal: String
+
+        @connect_timeout: seconds
+
+        @idle: seconds?
+
+        @translate: bool
+
+        @public_only: bool
+
+        @forward: bool
+
+        @audience: String
+
+        CONNECT_TIMEOUT: Integer
+
+        BACK_WAIT: Integer
+
+        class Report < Struct[untyped]
+          attr_accessor connected: bool
+
+          attr_accessor error: StandardError?
+
+          attr_accessor address: String?
+
+          attr_accessor connect_seconds: Float?
+
+          attr_accessor received: Integer
+
+          attr_accessor hung_up: (:board | :caller)?
+
+          def self.new: (
+            connected: bool,
+            received: Integer,
+            ?error: StandardError?,
+            ?address: String?,
+            ?connect_seconds: Float?,
+            ?hung_up: (:board | :caller)?
+          ) -> instance
+        end
+
+        class Refused < StandardError
+        end
+
+        FAILURES: Array[singleton(StandardError)]
+
+        attr_reader host: String
+
+        attr_reader port: Integer
+
+        attr_reader name: String
+
+        def initialize: (
+          host: String,
+          port: Integer | String,
+          ?name: String?,
+          ?terminal: String,
+          ?connect_timeout: seconds,
+          ?idle: seconds?,
+          ?translate: bool,
+          ?public_only: bool,
+          ?forward: bool,
+          ?audience: String?
+        ) -> void
+
+        def to: (_ToS place) -> Gateway
+
+        attr_reader goto: String?
+
+        def call: (Session session, ?Hash[Symbol, untyped] _context) ?{ (Report report) -> void } -> Telnet::key?
+
+        private
+
+        def visiting: [T] (Session session) { () -> T } -> T
+
+        def cross: (Session session) ?{ (Report report) -> void } -> Telnet::key?
+
+        def crossed: (Report report, Float started) -> void
+
+        def idle_seconds: () -> seconds
+
+        def bridge: (Session session) -> AsciiBridge?
+
+        def connect: (Session session, Report report) -> Socket?
+
+        def vetted_ip: () -> String
+
+        def open_socket: (String ip) -> Socket
+
+        def failed: (Session session, Report report, StandardError error) -> nil
+
+        def carry: (Session session, Socket remote, Report report) -> bool
+
+        def run_link: (Link link, Report report) -> bool
+
+        def forwarded: (Session session) -> Hash[String, String?]
+
+        def auth_key: (Session session) -> String?
+
+        def back: (Session session, String text) -> Telnet::key?
+
+        def monotonic: () -> Float
+      end
+    end
+  end
+end

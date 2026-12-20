@@ -1,0 +1,8 @@
+# The artii gem ships no signatures; only what Rubbs::Common::Text::Banner calls.
+module Artii
+  class Base
+    def initialize: (?font: String) -> void
+
+    def asciify: (String string) -> String
+  end
+end

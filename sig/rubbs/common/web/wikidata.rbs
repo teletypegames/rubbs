@@ -1,0 +1,41 @@
+module Rubbs
+  module Common
+    module Web
+      class Wikidata
+        # One binding of a row (SPARQL 1.1 Query Results JSON): its "value",
+        # its "type" and, for some, "datatype" or "xml:lang".
+        type binding = Hash[String, String]
+
+        # One row of an answer: the bindings by variable.
+        type row = Hash[String, binding]
+
+        @user_agent: String
+
+        @endpoint: String
+
+        @pause: Integer | Float
+
+        class Error < HTTP::Error
+        end
+
+        ENDPOINT: String
+
+        OPEN_TIMEOUT: Integer
+
+        READ_TIMEOUT: Integer
+
+        DEADLINE: Integer
+
+        MAX_BYTES: Integer
+
+        def initialize: (user_agent: String, ?endpoint: String, ?pause: Integer | Float) -> void
+
+        def select: (String query) -> Array[row]
+
+        def self.qid: (binding? binding) -> String?
+
+        def self.text: (binding? binding) -> String
+      end
+    end
+  end
+end

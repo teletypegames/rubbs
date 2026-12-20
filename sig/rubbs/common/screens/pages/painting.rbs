@@ -1,0 +1,62 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        # What the mixins of a Pages runner (Painting, Waiting) ask of it and
+        # of each other.
+        interface _Runner
+          include _Keyed
+
+          def petscii?: () -> bool
+
+          %a{pure}
+          def page: () -> Page?
+
+          def draw: (screen screen) -> void
+
+          def redraw: (?whole: bool) -> ::String
+
+          def quit: (?top value) -> bot
+        end
+
+        module Painting : _Runner
+          type position = [ ::Integer, ::Integer ]
+
+          @session: _Session
+
+          @charset: charset
+
+          @cursor: position?
+
+          @cursor_at: position?
+
+          @cursor_shown: bool?
+
+          @handed: bool?
+
+          # The screen as the caller has it: a canvas on the C64 face, a frame
+          # buffer on the modern one.
+          @shown: screen?
+
+          def cursor: (::Integer row, ::Integer col) -> position
+
+          def redraw: (?whole: bool) -> ::String
+
+          private
+
+          def clear_for_hand_over: () -> void
+
+          def paint_petscii: (bool whole) -> ::String
+
+          def paint_modern: (bool whole) -> ::String
+
+          def modern_body: (::Rubbs::Modern::FrameBuffer frame, ::Rubbs::Modern::FrameBuffer? shown) -> ::String
+
+          def modern_cursor: (::String body, bool whole) -> ::String
+        end
+
+        include Painting
+      end
+    end
+  end
+end

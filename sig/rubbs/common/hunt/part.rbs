@@ -1,0 +1,24 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Part
+        # The value under the part's key in a hunt's YAML.
+        @value: yaml
+
+        attr_reader value: yaml
+
+        def initialize: (yaml value) -> void
+
+        def key: () -> String
+
+        def problems: (Badges::Catalog _catalog) -> Array[String]
+
+        def match?: (Badges::Fact _fact) -> bool
+
+        def accept?: (_ToS _text) -> bool
+
+        def asks?: () -> bool
+      end
+    end
+  end
+end

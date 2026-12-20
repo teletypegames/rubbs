@@ -1,0 +1,15 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Answer < Part
+        def answers: () -> Array[String]
+
+        def problems: (Badges::Catalog _catalog) -> Array[String]
+
+        def accept?: (_ToS text) -> bool
+
+        def asks?: () -> bool
+      end
+    end
+  end
+end

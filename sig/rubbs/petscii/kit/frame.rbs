@@ -1,0 +1,85 @@
+module Rubbs
+  module Petscii
+    module Kit
+      class Frame < Common::Screens::Pages
+        @chrome: Chrome
+
+        @home: Symbol?
+
+        @input_label: String
+
+        @focus: focus
+
+        @tab: Symbol?
+
+        @section: Symbol?
+
+        @menu: Integer
+
+        @bar: Integer
+
+        @status: Array[View::hint_part]?
+
+        include Focus
+
+        FOCUS_KEYS: Array[Symbol]
+
+        MENU_HINT: Array[View::hint_part]
+
+        BAR_HINT: Array[View::hint_part]
+
+        PRESS_A_KEY: Array[View::hint_part]
+
+        attr_reader focus: focus
+
+        attr_reader tab: Symbol?
+
+        attr_reader chrome: Chrome
+
+        def initialize: (Common::Screens::_Session session, chrome: Chrome, ?home: Symbol?, ?input_label: String, ?charset: Common::Screens::charset) -> void
+
+        def run: (?View? page) -> top
+
+        def start: (?View? page) -> String
+
+        def view: () -> View
+
+        def handle: (Common::Screens::key key) -> boolish
+
+        def draw: (Canvas canvas) -> void
+
+        def push: (Common::Screens::Page target) -> Common::Screens::Page
+
+        def back: () -> boolish
+
+        def pop_up: [T] (TextView target, ?hint: Array[View::hint_part]) ?{ (Common::Screens::key key) -> T? } -> (T | Common::Screens::key)
+
+        def show_notice: (Common::Line::Notice notice) -> void
+
+        def go: (Symbol? key) -> boolish
+
+        def section_view: (Symbol? _key) -> View?
+
+        def action?: (Symbol? _key) -> bool
+
+        def action: (Symbol? _key) -> boolish
+
+        def tab_for: (Symbol? key) -> Symbol?
+
+        def top_line: (Canvas _canvas) -> void
+
+        private
+
+        def frame_key: (Common::Screens::key key) -> boolish
+
+        def focused?: (Common::Screens::key key) -> bool
+
+        def hint: () -> Array[View::hint_part]
+
+        def hotkey: (Common::Screens::key key) -> boolish
+
+        def input_line: (Canvas canvas, Common::Screens::Pages::Line line) -> void
+      end
+    end
+  end
+end

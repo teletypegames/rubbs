@@ -1,0 +1,49 @@
+module Rubbs
+  module Common
+    module Text
+      module Markdown
+        # The SGR sequence of each part of the output, by the keys of STYLE_ROLES.
+        type styles = Hash[Symbol, String?]
+
+        # What gives the SGR sequence of a theme role: a Rubbs::Modern::Theme or a Hash.
+        interface _Theme
+          def []: (Symbol role) -> String?
+        end
+
+        LINE_BREAK: Regexp
+
+        HEADING: Regexp
+
+        RULE: Regexp
+
+        QUOTE: Regexp
+
+        BULLET_ITEM: Regexp
+
+        NUMBERED_ITEM: Regexp
+
+        CONTINUATION: Regexp
+
+        ITEM_START: Regexp
+
+        LINK: Regexp
+
+        CODE_SPAN: Regexp
+
+        BOLD: Regexp
+
+        ITALIC_STAR: Regexp
+
+        ITALIC_UNDERSCORE: Regexp
+
+        ESCAPED: Regexp
+
+        DELIMITER_CELL: Regexp
+
+        STYLE_ROLES: Hash[Symbol, Symbol]
+
+        def self.to_lines: (_ToS text, width: Integer, theme: _Theme) -> Array[String]
+      end
+    end
+  end
+end

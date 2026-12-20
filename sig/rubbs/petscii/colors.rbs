@@ -1,0 +1,37 @@
+module Rubbs
+  module Petscii
+    module Colors
+      WH: String
+
+      YE: String
+
+      CY: String
+
+      LG: String
+
+      GR: String
+
+      DG: String
+
+      LB: String
+
+      BL: String
+
+      GN: String
+
+      RD: String
+
+      DR: String
+
+      PU: String
+
+      OR: String
+
+      RV: String
+
+      RO: String
+
+      def self.install: [T < Module] (T mod) -> T
+    end
+  end
+end

@@ -24,9 +24,10 @@ module Rubbs
         PROMPT = 'PRESS ANY KEY TO CONTINUE'
         # Seconds to wait for the key; nothing within them continues too.
         WAIT = 60
+        choices = [['Login', :log_in], ['Register', :register], ['Guest', nil]] #: Array[choice]
         # The choices of a board with a login: the word, its key (the first
         # letter), and what the profile starts with (+nil+: go on as a guest).
-        CHOICES = [['Login', :log_in], ['Register', :register], ['Guest', nil]].freeze
+        CHOICES = choices.freeze
         # What stands between two choices.
         BETWEEN = ' | '
         # The line under the choices: SPACE goes on as a guest.
@@ -99,8 +100,9 @@ module Rubbs
         # The words and keys of the choices for a face to draw:
         # <tt>[text, :key or :text]</tt> runs.
         def choice_runs
-          @choices.each_with_index.flat_map do |(word, _), i|
-            [*([[BETWEEN, :text]] unless i.zero?), [word[0], :key], [word[1..], :text]]
+          (@choices || []).each_with_index.flat_map do |(word, _), i|
+            runs = [[word[0].to_s, :key], [word[1..].to_s, :text]] #: Array[run]
+            i.zero? ? runs : runs.unshift([BETWEEN, :text])
           end
         end
 
@@ -120,8 +122,7 @@ module Rubbs
         # The key of a choice, or the wait running out (as Guest); +nil+ when
         # the line dropped. Other keys are not taken.
         def choose(session)
-          keys = @choices.to_h { |word, start| [word[0].downcase, start || :guest] }
-          keys[GUEST_KEY] = :guest if @hint
+          keys = choice_keys
           loop do
             key = session.readkey(timeout: WAIT)
             return key if key.nil?
@@ -134,8 +135,18 @@ module Rubbs
 
         # The caller's profile at a login or a new account, for a key that asks
         # for one.
+        def choice_keys
+          keys = (@choices || []).to_h do |word, start|
+            [word[0].to_s.downcase, start || :guest] #: [String, start | :guest]
+          end
+          keys[GUEST_KEY] = :guest if @hint
+          keys
+        end
+
         def open_profile(session, key)
-          Auth::Profile.run(session, start: key) if %i[log_in register].include?(key)
+          case key
+          when :log_in, :register then Auth::Profile.run(session, start: key)
+          end
         end
       end
     end

@@ -1,0 +1,87 @@
+module Rubbs
+  module Common
+    module Screens
+      # A key as Rubbs::Common::Line::Telnet#readkey returns it: a character, a
+      # special key or a mouse report.
+      type key = ::Rubbs::Common::Line::Telnet::key
+
+      type seconds = ::Rubbs::Common::Line::seconds
+
+      type face = :modern | :petscii
+
+      type charset = :upper | :lower
+
+      # What a page draws on: 1-based cells on a modern terminal, 0-based on a C64.
+      type screen = ::Rubbs::Modern::FrameBuffer | ::Rubbs::Petscii::Canvas
+
+      type announcer = ::Rubbs::Common::Line::Session::_Announcer
+
+      # The line an input or a menu reads and writes (a Rubbs::Common::Line::Session
+      # or a Rubbs::Test::Session). The code asks with respond_to? for
+      # petscii? and idle_seconds, so a line may do without them.
+      interface _Line
+        def readkey: (?timeout: seconds?) -> key?
+
+        def write: (::String data) -> void
+
+        def write_raw: (::String bytes) -> void
+
+        def petscii?: () -> bool
+
+        def term_cols: () -> ::Integer
+
+        def term_rows: () -> ::Integer
+
+        def idle_seconds: () -> seconds?
+
+        def respond_to?: (::Symbol name) -> bool
+      end
+
+      # The line a Pages runner owns: one that (asked with respond_to?) hands
+      # over its announcements and its notices.
+      interface _Session
+        include _Line
+
+        def on_announce: (announcer? handler) -> void
+
+        def announcer: () -> announcer?
+
+        def take_notices: () -> ::Array[::Rubbs::Common::Line::Notice]
+      end
+
+      class Cursor
+        type role = :enter | :back
+
+        @session: _Line
+
+        @petscii: bool
+
+        @row: ::Integer
+
+        @col: ::Integer
+
+        KEY_NAMES: ::Hash[face, ::Hash[role, ::String]]
+
+        attr_reader row: ::Integer
+
+        attr_reader col: ::Integer
+
+        def initialize: (_Line session, ?row: ::Integer, ?col: ::Integer) -> void
+
+        def petscii?: () -> bool
+
+        def key_name: (role role) -> ::String
+
+        def key: (?timeout: seconds?) -> key
+
+        def clear: () -> ::String
+
+        def move: (::Integer row, ::Integer col) -> ::String
+
+        def wrote: (::Integer count) -> ::Integer
+
+        def cells: (::String text) -> ::String
+      end
+    end
+  end
+end

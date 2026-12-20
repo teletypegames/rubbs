@@ -81,7 +81,12 @@ module Rubbs
 
       # The face forwarded with the call (BBS_FACE), +:modern+ or +:petscii+;
       # +nil+ when none was (see Rubbs::Common::Line::Telnet::Forwarded#forwarded_face).
-      def forwarded_face = %w[modern petscii].include?(@forwarded['BBS_FACE']) ? @forwarded['BBS_FACE'].to_sym : nil
+      def forwarded_face
+        case @forwarded['BBS_FACE']
+        when 'modern' then :modern
+        when 'petscii' then :petscii
+        end
+      end
 
       # The caller's address (BBS_CLIENT_IP), or +nil+.
       def caller_ip = @forwarded['BBS_CLIENT_IP']
@@ -117,14 +122,19 @@ module Rubbs
       # and the key after it is read.
       def readkey(**)
         key = @keys.shift
-        key = @keys.shift.tap { key.call(self) } while key.respond_to?(:call)
+        while key.respond_to?(:call)
+          action = key #: Object & _Happening
+          key    = @keys.shift
+          action.call(self)
+        end
         key
       end
 
       # Tells the caller +text+ as Rubbs::Common::Line::Session#announce does: through the
       # handler of #on_announce, else as a line. Returns +nil+.
       def announce(text)
-        @announcer ? @announcer.call(text) : write("\r\n*** #{text} ***\r\n")
+        announcer = @announcer
+        announcer ? announcer.call(text) : write("\r\n*** #{text} ***\r\n")
         nil
       end
 
@@ -158,7 +168,7 @@ module Rubbs
       # Everything written since the last #take (or the start), one binary
       # String.
       def take
-        bytes = @writes[@taken..].join.b
+        bytes = @writes.drop(@taken).join.b
         @taken = @writes.size
         bytes
       end

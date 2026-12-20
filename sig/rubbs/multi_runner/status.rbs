@@ -1,0 +1,19 @@
+module Rubbs
+  class MultiRunner
+    module Status
+      # The state file as read back: parsed JSON.
+      type state = Hash[String, untyped]
+
+      # One fact of a board's state as written.
+      type fact = String | Integer | Float | bool | Hash[String, Integer]
+                | Array[Handover::draining_fact]
+                | nil
+
+      def self.write: (String dir, Array[Child] children, revision: String?, deploying: bool, ?draining: bool) -> String
+
+      def self.read: (String dir) -> state?
+
+      def self.fresh?: (String dir, ?seconds seconds) -> bool
+    end
+  end
+end

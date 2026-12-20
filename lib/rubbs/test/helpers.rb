@@ -59,13 +59,14 @@ module Rubbs
     #
     #   assert_includes Rubbs::Test.screen_text(session), 'Welcome, Ada.'
     def self.screen_text(written)
-      if written.respond_to?(:petscii?) && written.petscii?
-        Petscii::Canvas.new.feed(written.raw).to_s
-      else
-        text = written.respond_to?(:output) ? written.output : written.to_s.dup.force_encoding(Encoding::UTF_8)
-        text.scrub('?').gsub(ESCAPE, '').gsub(/\s+/, ' ').strip
-      end
+      return plain_text(written.to_s.dup.force_encoding(Encoding::UTF_8)) if written.is_a?(String)
+      return Petscii::Canvas.new.feed(written.raw).to_s if written.respond_to?(:petscii?) && written.petscii?
+
+      plain_text(written.respond_to?(:output) ? written.output : written.to_s.dup.force_encoding(Encoding::UTF_8))
     end
+
+    def self.plain_text(text) = text.scrub('?').gsub(ESCAPE, '').gsub(/\s+/, ' ').strip
+    private_class_method :plain_text
 
     # A RUBBS_AUTH_KEY the board +aud+ (its technical name, by default this
     # one's Rubbs.config.log_tag) takes as +who+ logged in elsewhere:
@@ -84,7 +85,8 @@ module Rubbs
     def self.identity_of(who, roles = [], id = nil)
       return who if who.is_a?(Common::Auth::Identity)
 
-      Common::Auth::Identity.new(id: id || who.to_s.downcase, name: who.to_s, roles: roles, source: :token)
+      account = id || who.to_s.downcase #: untyped
+      Common::Auth::Identity.new(id: account, name: who.to_s, roles: roles, source: :token)
     end
 
     # The answers of ::stub_http.
@@ -99,13 +101,13 @@ module Rubbs
       # real ones back however it ends.
       def around
         http = Common::Web::HTTP
-        real = %i[get post].to_h { |m| [m, http.method(m)] }
-        stub = self
-        http.define_singleton_method(:get) { |url, **options| stub.answer(:get, url, options) }
-        http.define_singleton_method(:post) { |url, body:, **options| stub.answer(:post, url, options.merge(body: body)) }
-        yield @asked
-      ensure
-        real&.each { |m, original| http.define_singleton_method(m, original) }
+        real = { get: http.method(:get), post: http.method(:post) }
+        begin
+          install(http)
+          yield @asked
+        ensure
+          real.each { |m, original| http.define_singleton_method(m, original) }
+        end
       end
 
       # The Rubbs::Common::Web::HTTP::Response for a +method+ request to +url+ with
@@ -115,23 +117,50 @@ module Rubbs
         _, value = @routes.find { |key, _| fits?(key, url) }
         raise Common::Web::HTTP::Error, "no stubbed answer for #{url}" if value.nil?
 
-        response(value.respond_to?(:call) ? value.call(url, **options) : value)
+        response(reply_of(value, url, options))
       end
 
       private
 
+      def install(http)
+        answerer = self #: HttpStub
+        http.define_singleton_method(:get) do |url, **options|
+          # @type var options: HttpStub::options
+          answerer.answer(:get, url, options)
+        end
+        http.define_singleton_method(:post) do |url, body:, **options|
+          # @type var options: HttpStub::options
+          # @type var body: String
+          answerer.answer(:post, url, options.merge(body: body))
+        end
+      end
+
+      def reply_of(value, url, options)
+        if value.respond_to?(:call)
+          callable = value #: Object & _Answer
+          return callable.call(url, **options)
+        end
+        value #: reply
+      end
+
       def fits?(key, url)
         return key.match?(url) if key.is_a?(Regexp)
 
-        uri = URI(url)
+        uri = URI(url) #: URI::HTTP
         [url, uri.path, uri.request_uri].include?(key.to_s)
       end
 
       def response(value)
         raise value if value.is_a?(Exception) || (value.is_a?(Class) && value <= Exception)
 
-        status, body, headers = value.is_a?(Array) && value.first.is_a?(Integer) ? value : [200, value]
+        status, body, headers = reply_parts(value)
         Common::Web::HTTP::Response.new(status: status, body: body_of(body), headers: headers || {})
+      end
+
+      def reply_parts(value)
+        return [200, value, nil] unless value.is_a?(Array) && value.first.is_a?(Integer)
+
+        [value[0], value[1], value[2]]
       end
 
       def body_of(body) = (body.is_a?(String) ? body : JSON.generate(body)).b

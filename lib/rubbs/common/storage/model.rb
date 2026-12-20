@@ -11,7 +11,7 @@ module Rubbs
       # does before then goes unnoticed.
       UNBOUND_DATABASE = Sequel.mock(
         host:    'sqlite',
-        fetch:   ->(sql) { sql.end_with?('LIMIT 0') ? [] : raise(Model::Unbound, sql) },
+        fetch:   ->(sql) { sql.end_with?('LIMIT 0') ? [] : raise(Model::Unbound, sql) }, #: ^(String) -> Array[untyped]
         numrows: ->(sql) { raise Model::Unbound, sql },
         autoid:  ->(sql) { raise Model::Unbound, sql }
       )
@@ -68,7 +68,8 @@ module Rubbs
           # is left as it was.
           def bind(databases)
             tables.each do |model|
-              table, database = model.table_name_and_database
+              named = model.table_name_and_database or next
+              table, database = named
               model.dataset = databases[database][table] if databases.key?(database)
             end
           end

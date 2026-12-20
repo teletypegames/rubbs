@@ -33,8 +33,13 @@ module Rubbs
         # keys are ignored. Raises the usual file and Psych errors for a
         # missing or invalid file.
         def self.load(path)
-          data = YAML.safe_load_file(path, aliases: false) || {}
-          new(**data.transform_keys(&:to_sym).slice(:system, :examples, :options, :deflect, :fallback))
+          data     = YAML.safe_load_file(path, aliases: false) || {} #: Hash[String, yaml]
+          parts    = data.transform_keys(&:to_sym)
+          examples = parts[:examples] #: Array[entry]?
+          options  = parts[:options] #: Hash[String, yaml]?
+          deflect  = parts[:deflect] #: Array[entry]?
+          fallback = parts[:fallback] #: entry?
+          new(system: parts[:system], examples: examples, options: options, deflect: deflect, fallback: fallback)
         end
 
         # Creates a persona from the parts of the YAML file (see the class
@@ -54,9 +59,10 @@ module Rubbs
           @system   = system.to_s.strip
           @examples = turns(examples)
           @options  = (options || {}).transform_keys(&:to_sym).freeze
-          fallback ||= {}
+          fallback ||= {} #: entry
+          replies   = fallback['replies'] #: Array[entry]?
           @deflect  = rules(deflect)
-          @replies  = rules(fallback['replies'])
+          @replies  = rules(replies)
           @default  = fallback['default'].to_s.strip
         end
 
@@ -83,7 +89,7 @@ module Rubbs
         # at hand.
         def messages(facts = nil)
           system = [@system, facts.to_s.strip].reject(&:empty?).join("\n\n")
-          [({ role: 'system', content: system } unless system.empty?), *@examples].compact
+          [({ role: 'system', content: system } unless system.empty?), *@examples].compact #: Array[message]
         end
 
         private
@@ -92,13 +98,14 @@ module Rubbs
           Array(examples).flat_map do |turn|
             [{ role: 'user', content: turn.fetch('user').to_s.strip },
              { role: 'assistant', content: turn.fetch('assistant').to_s.strip }]
-          end.freeze
+          end.freeze #: Array[message]
         end
 
         def rules(list)
           Array(list).map do |rule|
-            [Regexp.new(rule.fetch('match'), Regexp::IGNORECASE), rule.fetch('reply').to_s.strip]
-          end.freeze
+            pattern = rule.fetch('match') #: String
+            [Regexp.new(pattern, Regexp::IGNORECASE), rule.fetch('reply').to_s.strip]
+          end.freeze #: Array[rule]
         end
       end
     end

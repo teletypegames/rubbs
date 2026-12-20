@@ -1,0 +1,37 @@
+module Rubbs
+  module Common
+    module Call
+      class Renderer
+        def self.render: (String name, ?Hash[Symbol | String, untyped] vars, ?dir: String?) -> String
+
+        class Context
+          def initialize: (Hash[Symbol | String, untyped] vars) -> void
+
+          def ctx_binding: () -> Binding
+
+          def banner: (String text, ?padding: Integer) -> String
+
+          def big_banner: (String text, ?font: String) -> String
+
+          def clr: () -> String
+
+          def reset: () -> String
+
+          def green: () -> String
+
+          def yellow: () -> String
+
+          def cyan: () -> String
+
+          def white: () -> String
+
+          def gray: () -> String
+
+          def red: () -> String
+
+          def dim_green: () -> String
+        end
+      end
+    end
+  end
+end

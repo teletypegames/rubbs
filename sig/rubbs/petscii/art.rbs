@@ -1,0 +1,11 @@
+module Rubbs
+  module Petscii
+    module Art
+      def self?.draw: (Common::Art art, Canvas canvas, ?row: Integer, ?col: Integer) -> Canvas
+
+      def self?.canvas: (Common::Art art) -> Canvas
+
+      def self?.bytes: (Common::Art art) -> String
+    end
+  end
+end

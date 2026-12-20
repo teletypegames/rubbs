@@ -37,7 +37,7 @@ module Rubbs
         # [timeout] seconds for this request, when not the client's
         def ask(path, op, actor: nil, timeout: nil, **fields)
           body   = JSON.generate({ op: op.to_s, aud: audience, ts: Time.now.to_i, actor: actor&.to_wire, **fields }.compact)
-          answer = JSON.parse(post(path, body, timeout || @timeout).body.to_s)
+          answer = JSON.parse(post(path, body, timeout || @timeout).body.to_s) #: json
           return answer if answer.is_a?(Hash) && answer.key?('result')
 
           Rubbs.log('central', 'no result', level: :warn, url: @url, path: path, answer: answer.to_s[0, 80])

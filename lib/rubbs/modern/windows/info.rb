@@ -43,14 +43,16 @@ module Rubbs
       # <tt>buttons:</tt> is nil.
       class Info < Window
         # The button row used when no +buttons+ are given: one Close button.
-        DEFAULT_BUTTON  = [{ label: '&Close', cancel: true }].freeze
+        DEFAULT_BUTTON = [
+          { label: '&Close', cancel: true } #: ButtonBar::descriptor
+        ].freeze
         # The blank cells around the body: columns on each side, rows above,
         # and rows below the button row.
-        DEFAULT_PADDING = { sides: 2, top: 1, bottom: 2 }.freeze
+        DEFAULT_PADDING = { sides: 2, top: 1, bottom: 2 }.freeze #: padding
 
         # The options of ::new and their defaults.
         OPTIONS = {
-          body:        [],
+          body:        [], #: Array[item]
           buttons:     nil,
           width:       60,
           height:      nil,
@@ -97,12 +99,12 @@ module Rubbs
           unknown = options.keys - OPTIONS.keys
           raise ArgumentError, "unknown info options: #{unknown.inspect}" unless unknown.empty?
 
-          @options = OPTIONS.merge(options)
+          @options = OPTIONS.merge(options) #: options
           super(title: title, modal: false, maximizable: @options[:maximizable])
           self.theme = app.theme
           @app     = app
           @buttons = @options[:buttons].nil? ? DEFAULT_BUTTON.dup : Array(@options[:buttons])
-          @padding = DEFAULT_PADDING.merge(@options[:padding] || {})
+          @padding = DEFAULT_PADDING.merge(@options[:padding] || {}) #: padding
           build
         end
 
@@ -111,7 +113,7 @@ module Rubbs
         #
         # Returns +self+.
         def attach
-          @app.open_window(self)
+          app.open_window(self)
           reset_focus
           focus_manager.focus(@primary_button) if @primary_button
           self
@@ -124,22 +126,28 @@ module Rubbs
         # the requested size (or the fitted height), shrunk to leave a
         # two-cell margin, centred on the screen.
         def normal_rect
-          w = [@options[:width], @app.cols - 4].min
-          h = [@options[:height] || (body_rows + chrome_rows), @app.rows - 4].min
-          [((@app.cols - w) / 2) + 1, ((@app.rows - h) / 2) + 1, w, h]
+          screen = app
+          w = [@options[:width], screen.cols - 4].min
+          h = [@options[:height] || natural_height, screen.rows - 4].min
+          [((screen.cols - w) / 2) + 1, ((screen.rows - h) / 2) + 1, w, h]
         end
 
         # The scroll body fills the new size; its lines were wrapped by the
         # caller, so a wider window shows them as they are.
         def place(x, y, width, height)
           layout(x, y, width, height)
+          view = @scroll_view #: Widgets::ScrollView
           rows = [height - chrome_rows, 1].max
-          @scroll_view.layout(*inside(x, y, width), rows)
-          @scroll_view.scroll = @scroll_view.scroll.clamp(0, [@scroll_view.lines.size - rows, 0].max)
+          left, top, inner = inside(x, y, width)
+          view.layout(left, top, inner, rows)
+          view.scroll = view.scroll.clamp(0, [view.lines.size - rows, 0].max)
           ButtonBar.place(self, @bar[:widgets], @buttons)
         end
 
         private
+
+        # The rows the body and the frame take together.
+        def natural_height = body_rows + chrome_rows
 
         # The rows around the body: the padding and the button row.
         def chrome_rows = @padding[:top] + @padding[:bottom] + (@buttons.any? ? 2 : 0)
@@ -150,18 +158,23 @@ module Rubbs
         def body_rows = @options[:scroll] ? SCROLL_ROWS : @options[:body].sum { |item| Body.rows(item) }
 
         def build
-          layout(*normal_rect)
-          area = inside(bounds.x, bounds.y, bounds.width)
-          @options[:scroll] ? scroll_body(*area, [bounds.height - chrome_rows, 0].max) : static_body(*area)
-          @bar = ButtonBar.attach(self, @app, @buttons)
+          left, top, outer, height = normal_rect
+          layout(left, top, outer, height)
+          build_body
+          @bar = ButtonBar.attach(self, app, @buttons)
           @primary_button = @bar[:primary]
+        end
+
+        def build_body
+          x, y, width = inside(bounds.x, bounds.y, bounds.width)
+          @options[:scroll] ? scroll_body(x, y, width, [bounds.height - chrome_rows, 0].max) : static_body(x, y, width)
         end
 
         def scroll_body(x, y, width, height)
           body = Body.new(self)
-          @scroll_view = Widgets::ScrollView.new(lines: @options[:body].flat_map { |item| body.lines(item, width) })
-          @scroll_view.layout(x, y, width, height)
-          add(@scroll_view)
+          view = @scroll_view = Widgets::ScrollView.new(lines: @options[:body].flat_map { |item| body.lines(item, width) })
+          view.layout(x, y, width, height)
+          add(view)
         end
 
         def static_body(x, y, width)

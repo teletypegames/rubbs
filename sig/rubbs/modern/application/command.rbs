@@ -1,0 +1,77 @@
+module Rubbs
+  module Modern
+    class Application
+      class Command < Struct[Symbol | String | Command::action | Command::available | false | nil]
+        # What a command runs, in the application; +:halt+ from it ends the
+        # application.
+        type action = ^() [self: Application] -> BasicObject?
+
+        # Whether a command can run now, asked in the application.
+        type available = ^() [self: Application] -> boolish
+
+        # The word on the statusbar: a text, +nil+ for the label's, +false+
+        # for none.
+        type hint = String | false | nil
+
+        attr_accessor name: Symbol
+
+        attr_accessor label: String
+
+        attr_accessor key: String?
+
+        attr_accessor hint: hint
+
+        attr_accessor about: String?
+
+        attr_accessor action: action
+
+        attr_accessor role: Common::Auth::role?
+
+        attr_accessor available: available?
+
+        def self.new: (
+          name: Symbol,
+          label: String,
+          ?key: String?,
+          ?hint: hint,
+          ?about: String?,
+          action: action,
+          ?role: Common::Auth::role?,
+          ?available: available?
+        ) -> instance
+
+        def run: (Application app) -> (:halt | :handled)
+
+        def available?: (Application app) -> bool
+
+        def hint_text: () -> String
+
+        private
+
+        def refuse: (Application app) -> :handled
+
+        public
+
+        GENERIC_KEYS: Array[String]
+
+        KEY_WIDTH: Integer
+
+        def self.builtin: (?with_menubar: bool) -> Hash[Symbol, Command]
+
+        def self.auth: () -> Array[Command]
+
+        def self.plain: (_ToS label) -> String
+
+        def self.hotkey: (String label) -> String?
+
+        def self.hotkeyed: (String label, Array[String?] taken) -> String
+
+        def self.keys_page: (Array[Command] commands, ?Array[String] extra) -> Array[String]
+
+        # The block itself, typed as an action: what lets the built-in
+        # commands be written as blocks run in the application.
+        def self.in_app: () { () [self: Application] -> BasicObject? } -> action
+      end
+    end
+  end
+end

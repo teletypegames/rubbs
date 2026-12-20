@@ -1,0 +1,88 @@
+module Rubbs
+  module Modern
+    # Anything text is written to: a Rubbs::Common::Line::Session, a
+    # Rubbs::Common::Call::FlowRunner, a Rubbs::Test::Session, an IO.
+    interface _Out
+      def write: (String data) -> void
+    end
+
+    # A line with a terminal of a known size at its end.
+    interface _Terminal
+      include _Out
+
+      def term_cols: () -> Integer
+
+      def term_rows: () -> Integer
+    end
+
+    module Ansi
+      CRLF: String
+
+      CR: String
+
+      ESC: String
+
+      CSI: String
+
+      CSI_BYTE: String
+
+      RESET: String
+
+      CLEAR_SCREEN: String
+
+      CURSOR_HOME: String
+
+      CLEAR: String
+
+      HIDE_CURSOR: String
+
+      SHOW_CURSOR: String
+
+      BG_BLACK: String
+
+      REVERSE: String
+
+      REVERSE_OFF: String
+
+      GREY: String
+
+      DIM_GREY: String
+
+      DARK_GREY: String
+
+      WHITE: String
+
+      BRIGHT_RED: String
+
+      RED: String
+
+      GREEN: String
+
+      BRIGHT_GREEN: String
+
+      YELLOW: String
+
+      BRIGHT_YELLOW: String
+
+      BLUE: String
+
+      BRIGHT_BLUE: String
+
+      MAGENTA: String
+
+      CYAN: String
+
+      BRIGHT_CYAN: String
+
+      CSI_RE: Regexp
+
+      CSI_FINAL: Regexp
+
+      CSI_LETTER: Regexp
+
+      MAX_CSI_LENGTH: Integer
+
+      def self.move: (Integer row, Integer col) -> String
+    end
+  end
+end

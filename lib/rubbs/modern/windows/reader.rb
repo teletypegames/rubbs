@@ -27,14 +27,14 @@ module Rubbs
         # (as Rubbs::Common::Line::Telnet#readkey names them) to callables taking the reader
         # and the key, run before the text sees the key.
         OPTIONS = {
-          lines:       [],
+          lines:       [], #: Array[_ToS]
           where:       nil,
-          actions:     [],
+          actions:     [], #: Array[ButtonBar::descriptor]
           max_width:   nil,
           width:       nil,
           height:      nil,
           maximizable: true,
-          on_key:      {}
+          on_key:      {} #: Hash[Widgets::Event::key_name, on_key]
         }.freeze
 
         # Opens a reader on +app+ with the options of ::new. Returns it.
@@ -51,7 +51,7 @@ module Rubbs
           unknown = options.keys - OPTIONS.keys
           raise ArgumentError, "unknown reader options: #{unknown.inspect}" unless unknown.empty?
 
-          @options = OPTIONS.merge(options)
+          @options = OPTIONS.merge(options) #: options
           super(title: title, modal: false, maximizable: @options[:maximizable])
           self.theme = app.theme
           @app     = app
@@ -64,7 +64,7 @@ module Rubbs
         # Puts the reader on the application with the text focused. Returns
         # +self+.
         def attach
-          @app.open_window(self)
+          app.open_window(self)
           reset_focus
           focus_manager.focus(@view)
           self
@@ -82,10 +82,11 @@ module Rubbs
 
         # Runs the reader's own key (+on_key+) of +event+, then the window's.
         def handle_event(event)
-          run = event.key? && @options[:on_key][event.key]
-          return super unless run
+          key = event.key
+          run = @options[:on_key][key] if key && event.key?
+          return super unless key && run
 
-          run.call(self, event.key)
+          run.call(self, key)
           :handled
         end
 
@@ -101,14 +102,14 @@ module Rubbs
         def lines=(lines)
           @options[:lines] = lines
           @filled_width    = nil
-          @view.lines      = Array(lines.respond_to?(:call) ? lines.call(@view.bounds.width - 1) : lines)
+          @view.lines      = lines_of(lines, @view.bounds.width - 1)
           @view.scroll = 0
         end
 
         # As wide as the desktop allows up to +max_width+, as tall as the
         # desktop less a row above and below, unless +width+/+height+ say.
         def normal_rect
-          _, dy, dw, dh = @app.desktop_rect
+          _, dy, dw, dh = app.desktop_rect
           w = [@options[:width] || (dw - 2), @options[:max_width] || dw].min
           h = [@options[:height] || (dh - 2), MIN_HEIGHT].max
           [((dw - w) / 2) + 1, dy + 1, w, h]
@@ -131,16 +132,19 @@ module Rubbs
         private
 
         def buttons
-          actions = Array(@options[:actions]).map { |a| a.merge(keep_open: true, align: a[:align] || :left) }
+          actions = Array(@options[:actions]).map do |a|
+            a.merge(keep_open: true, align: a[:align] || :left) #: ButtonBar::descriptor
+          end
           [*actions, { label: '&Close', cancel: true }]
         end
 
         def build
           add(@view)
           add(@where)
-          layout(*normal_rect)
-          @bar = ButtonBar.attach(self, @app, @buttons)
-          place(*normal_rect)
+          x, y, width, height = normal_rect
+          layout(x, y, width, height)
+          @bar = ButtonBar.attach(self, app, @buttons)
+          place(x, y, width, height)
         end
 
         def place_widgets(x, y, width, height)
@@ -151,19 +155,30 @@ module Rubbs
 
         def fill
           source = @options[:lines]
-          return @view.lines = Array(source) unless source.respond_to?(:call)
-
-          width = @view.bounds.width - 1
+          width  = @view.bounds.width - 1
+          return @view.lines = lines_of(source, width) unless source.respond_to?(:call)
           return if @filled_width == width
 
           @filled_width = width
-          @view.lines   = Array(source.call(width))
+          @view.lines   = lines_of(source, width)
+        end
+
+        # The lines of +source+: its own, or what it makes for +width+ when
+        # it is a callable.
+        def lines_of(source, width)
+          unless source.respond_to?(:call)
+            listed = source #: Array[_ToS]
+            return Array(listed)
+          end
+          maker = source #: Object & _Lines
+          Array(maker.call(width))
         end
 
         def max_scroll = [@view.lines.size - @view.bounds.height, 0].max
 
         def where
-          return @options[:where].call(@view) if @options[:where]
+          where = @options[:where]
+          return where.call(@view) if where
 
           size = [@view.lines.size, 1].max
           last = [@view.scroll + @view.bounds.height, @view.lines.size].min

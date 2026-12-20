@@ -42,13 +42,14 @@ module Rubbs
         def prev_focus = step_focus(-1, 0)
 
         # The focus moves of Tab and Shift-Tab.
-        FOCUS_KEYS = { tab: :next_focus, shift_tab: :prev_focus }.freeze
+        FOCUS_KEYS = { tab: :next_focus, shift_tab: :prev_focus }.freeze #: Hash[Symbol, FocusManager::move]
 
         # Handles Tab (next) and Shift-Tab (previous) in +event+, a Rubbs::Modern::Widgets::Event.
         #
         # Returns +:handled+ when the key moved the focus, +nil+ otherwise.
         def handle_focus_key(event)
-          move = event.key? && FOCUS_KEYS[event.key]
+          key  = event.key
+          move = FOCUS_KEYS[key] if event.key? && key.is_a?(Symbol)
           return nil unless move
 
           public_send(move)
@@ -59,9 +60,9 @@ module Rubbs
         #
         # Returns the widget's result, or +nil+ when nothing has the focus.
         def dispatch(event)
-          return nil unless @focused
+          focused = @focused or return nil
 
-          @focused.handle_event(event)
+          focused.handle_event(event)
         end
 
         private

@@ -1,0 +1,33 @@
+module Rubbs
+  module Common
+    module Files
+      module Xmodem
+        module BlockReader
+          @session: _RawLine
+
+          @crc: bool?
+
+          @pending: Integer?
+
+          BYTE_WAIT: Integer
+
+          TRAILER_WAIT: Integer
+
+          private
+
+          def block: (Integer head) -> [Integer, String]?
+
+          def checked?: (String chunk) -> bool
+
+          def crc_trailer?: () -> bool
+
+          def bytes!: (Integer count) -> String
+
+          def byte!: () -> Integer
+
+          def read: (Integer | Float timeout) -> (Integer | :timeout)
+        end
+      end
+    end
+  end
+end

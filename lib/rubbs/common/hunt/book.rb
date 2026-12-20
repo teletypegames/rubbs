@@ -39,15 +39,17 @@ module Rubbs
         def in_season(now = Time.now) = trails.values.find { |t| t.season?(now) }
 
         # The hunts whose season is over at +now+, the latest first.
-        def past(now = Time.now) = trails.values.select { |t| t.past?(now) }.sort_by(&:opens).reverse
+        def past(now = Time.now) = trails.values.select { |t| t.past?(now) }.sort_by { |t| t.opens || Time.at(0) }.reverse
 
         # What is wrong with the files, "<file>: <problem>" Strings (empty
         # when nothing is): their own problems, the parts' against +catalog+
         # (a Rubbs::Common::Badges::Catalog) and seasons that meet.
         def problems(catalog = Badges.catalog)
-          read = files.map { |path| [path, *Trail.read(path)] }
-          own  = read.flat_map { |path, trail, wrong| file_problems(path, trail, wrong, catalog) }
-          own + overlaps(read.map { |_, trail, _| trail }.select { |t| t&.opens && t.closes })
+          read = files.map do |path|
+            [path, *Trail.read(path)] #: [String, Trail?, Array[String]]
+          end
+          own = read.flat_map { |path, trail, wrong| file_problems(path, trail, wrong, catalog) }
+          own + overlaps(read.filter_map { |_, trail, _| trail if trail&.opens && trail.closes })
         end
 
         # Reads the files again now (whatever #every says). Returns +self+.
@@ -59,7 +61,8 @@ module Rubbs
         private
 
         def refresh
-          return if @checked && Time.now - @checked < @every
+          checked = @checked
+          return if checked && Time.now - checked < @every
 
           @mutex.synchronize do
             @checked = Time.now
@@ -71,8 +74,11 @@ module Rubbs
         def stamp = files.map { |f| [f, File.mtime(f).to_f] }
 
         def load(stamp)
-          @stamp  = stamp
-          @trails = stamp.filter_map { |path, _| usable(path) }.sort_by { |t| t.opens || Time.at(0) }.to_h { |t| [t.slug, t] }
+          @stamp   = stamp
+          readable = stamp.filter_map { |path, _| usable(path) }.sort_by { |t| t.opens || Time.at(0) }
+          @trails  = readable.to_h do |trail|
+            [trail.slug, trail] #: [String, Trail]
+          end
         end
 
         def usable(path)
@@ -88,8 +94,13 @@ module Rubbs
         end
 
         def overlaps(trails)
-          trails.sort_by(&:opens).each_cons(2).filter_map do |a, b|
-            "#{File.basename(b.file)}: its season meets the season of #{File.basename(a.file)}" if b.opens < a.closes
+          trails.sort_by { |t| t.opens || Time.at(0) }.each_cons(2).filter_map do |pair|
+            earlier, later = pair #: [Trail, Trail]
+            opens  = later.opens
+            closes = earlier.closes
+            next unless opens && closes && opens < closes
+
+            "#{File.basename(later.file)}: its season meets the season of #{File.basename(earlier.file)}"
           end
         end
       end

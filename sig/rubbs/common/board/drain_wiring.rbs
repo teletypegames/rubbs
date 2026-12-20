@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Board
+      module DrainWiring[unchecked out B < Object?] : Object
+        @board: B
+
+        @on_stop: Array[BoardDefinition::hook[B]]
+
+        @drain_hooks: Array[BoardDefinition::hook[B]]?
+
+        def on_drain: () { (B board) -> void } -> Array[BoardDefinition::hook[B]]
+
+        def drain!: () -> void
+
+        def stop: () -> void
+
+        private
+
+        def drain_hooks: () -> Array[BoardDefinition::hook[B]]
+
+        def domain_answering: (Symbol name) -> Object?
+
+        def configure_drain: () -> void
+      end
+    end
+  end
+end

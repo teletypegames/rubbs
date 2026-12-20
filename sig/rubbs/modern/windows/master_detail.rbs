@@ -1,0 +1,106 @@
+module Rubbs
+  module Modern
+    module Windows
+      # +T+ is the board's item.
+      class MasterDetail[T] < Window
+        # The options of ::new.
+        type options[T] = {
+          list_width: Integer?,
+          bottom_meta: (^(T item) -> _ToS)?,
+          actions: Array[ButtonBar::descriptor]?,
+          on_activate: (^(T item, MasterDetail[T] window) -> void)?,
+          close_button: bool,
+          close_label: String,
+          empty_message: _ToS,
+          width: Integer?,
+          height: Integer?,
+          maximizable: bool
+        }
+
+        # A value of the options, the title, the items or the blocks; +T+ is
+        # the board's item.
+        type option[T] = Integer
+                       | String
+                       | bool
+                       | Array[ButtonBar::descriptor]
+                       | ^(T item) -> _ToS
+                       | ^(T item, Integer width) -> Array[_ToS]?
+                       | ^(T item, MasterDetail[T] window) -> void
+                       | _ToS
+                       | Array[T]
+                       | nil
+
+        @options: options[T]
+
+        @item_label: ^(T item) -> _ToS
+
+        @render_detail: ^(T item, Integer width) -> Array[_ToS]?
+
+        @actions: Array[ButtonBar::descriptor]
+
+        @list_widget: Widgets::ListBox[T]
+
+        @detail_view: Widgets::ScrollView
+
+        @meta_label: Widgets::Label?
+
+        @bar: ButtonBar::bar
+
+        @list_w: Integer
+
+        OPTIONS: Hash[Symbol, option[untyped]]
+
+        def self.open: [T] (Application app, **option[T]) -> MasterDetail[T]
+
+        attr_reader list_widget: Widgets::ListBox[T]
+
+        attr_reader detail_view: Widgets::ScrollView
+
+        attr_reader meta_label: Widgets::Label?
+
+        def initialize: (
+          app: Application,
+          title: _ToS,
+          items: Array[T],
+          item_label: ^(T item) -> _ToS,
+          render_detail: ^(T item, Integer width) -> Array[_ToS]?,
+          **option[T] options
+        ) -> void
+
+        def attach: () -> self
+
+        def reload_detail: (?keep_scroll: bool) -> void
+
+        def replace_items: (Array[T] items, ?title: _ToS?) -> void
+
+        def selected: () -> T?
+
+        def resizable?: () -> bool
+
+        def normal_rect: () -> Window::rect
+
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        private
+
+        def detail_lines: (T? item) -> Array[_ToS]
+
+        def actions: () -> Array[ButtonBar::descriptor]
+
+        def keep_selection_in_sight: () -> void
+
+        def build: (Array[T] items) -> void
+
+        def list: (Array[T] items) -> Widgets::ListBox[T]
+
+        def pane_height: () -> Integer
+
+        def list_pane_width: () -> Integer
+
+        def place_panes: () -> void
+
+        def place_meta: () -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,53 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        module Waiting : _Runner
+          @session: _Session
+
+          @stack: ::Array[Page]
+
+          @fired: ::Hash[[ ::Integer, ::Integer ], ::Float]
+
+          @line: Line?
+
+          @handed: bool?
+
+          @shown: screen?
+
+          @cursor_shown: bool?
+
+          def wait_key: () -> key
+
+          def show: [T] (Page page) { (key key) -> T? } -> T
+                  | (Page page) -> key
+
+          def read_line: (?::String? label, ?text: _ToS, ?max: ::Integer?, ?hint: ::String?, ?mask: ::String?) -> ::String?
+
+          def hand_over: [T] () { () -> T } -> T
+
+          private
+
+          # Painting's, beside it in the runner.
+          def clear_for_hand_over: () -> void
+
+          # The answer is the block's own value (see show), which the two shapes
+          # of show tell apart; Steep cannot carry it through the optional block.
+          def answer_key: () ?{ (key key) -> untyped } -> untyped
+
+          def over: [T] (Page page) { () -> T } -> T
+
+          def timers: () -> ::Array[[ ::Object, Keymap::Timer ]]
+
+          def poll: () -> ::Float?
+
+          def fire_timers: (::Float step) -> void
+
+          def idle_out: (::Float idle) -> void
+        end
+
+        include Waiting
+      end
+    end
+  end
+end

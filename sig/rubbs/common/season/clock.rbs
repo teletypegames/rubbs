@@ -1,0 +1,36 @@
+module Rubbs
+  module Common
+    class Season
+      module Clock
+        # A NOAA Fourier series: the constant and the [cos, sin] of each harmonic.
+        type series = [ ::Float, ::Array[[ ::Float, ::Float ]] ]
+
+        DECLINATION: series
+
+        EQUATION_OF_TIME: series
+
+        def offset: (zone tz, ::Time utc) -> ::Integer
+
+        def eu_summer?: (::Time utc) -> bool
+
+        def last_sunday: (::Integer year, ::Integer month) -> ::Integer
+
+        def sun: (::Date date, ::Float latitude, ::Float longitude) -> ([ ::Float, ::Float ] | [ nil, nil ])
+
+        private
+
+        def series: (series, ::Float g) -> ::Float
+
+        def hour_angle: (::Float lat, ::Float decl) -> ::Float?
+
+        def fixed_offset: (::String name) -> ::Integer
+
+        def zone_offset: (::String name, ::Time utc) -> ::Integer
+
+        def tzinfo: (::String name) -> ::TZInfo::Timezone
+      end
+
+      extend Clock
+    end
+  end
+end

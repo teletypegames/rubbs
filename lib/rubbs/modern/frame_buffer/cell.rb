@@ -5,7 +5,7 @@ module Rubbs
     class FrameBuffer
       # One screen cell: +char+ is the character shown, +sgr+ the SGR escape
       # sequence that styles it (+nil+ for the terminal default).
-      Cell = Struct.new(:char, :sgr) do
+      class Cell < Struct.new(:char, :sgr) # rubocop:disable Style/StructInheritance
         # The frozen Cell of +char+ in style +sgr+, one per pair: a frame is
         # redrawn every second (the clock, a chat) and mostly holds the same
         # cells, so they are shared rather than made again, and two frames

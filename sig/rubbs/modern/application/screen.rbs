@@ -1,0 +1,42 @@
+module Rubbs
+  module Modern
+    class Application
+      module Screen
+        # A rectangle of the screen as [x, y, width, height].
+        type rect = [Integer, Integer, Integer, Integer]
+
+        @session: Common::Line::Session
+
+        @menubar: Menubar?
+
+        @statusbar: Statusbar?
+
+        @committed: FrameBuffer?
+
+        @next: FrameBuffer
+
+        @windows: Array[Window]
+
+        @root: Widgets::Container
+
+        @theme: Theme
+
+        def desktop_rect: () -> rect
+
+        private
+
+        def render_screen: () -> void
+
+        def new_frames: () -> [bool, FrameBuffer]
+
+        def resized?: (FrameBuffer? frame) -> bool
+
+        def draw_frame: () -> void
+
+        def relayout!: () -> void
+
+        def bar_rows: (Widgets::Widget? bar) -> Integer
+      end
+    end
+  end
+end

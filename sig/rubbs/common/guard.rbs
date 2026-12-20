@@ -1,0 +1,26 @@
+module Rubbs
+  module Common
+    module Guard
+      type event = :login_failed | :locked | :probe | :crowded
+
+      # More of a line: the name tried, the seconds of a call.
+      type facts = Hash[Symbol, _ToS]
+
+      self.@mutex: Thread::Mutex
+
+      EVENTS: Array[event]
+
+      FACT_LENGTH: Integer
+
+      def self.report: (event event, ip: (String | IPAddr)?, **_ToS facts) -> nil
+
+      def self.line: (event event, (String | IPAddr)? ip, facts facts) -> String
+
+      private
+
+      def self.fact: (_ToS value) -> String
+
+      def self.append: (String text) -> void
+    end
+  end
+end

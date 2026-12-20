@@ -1,0 +1,65 @@
+module Rubbs
+  module Test
+    class Case < Minitest::Test
+      # What Case#call calls on the line, when it is not a Rubbs::Common::Call::Flow.
+      interface _Target
+        def call: (ScriptedLine line) -> void
+      end
+
+      # The options of the ScriptedLine of Case#call (Session.new) that it
+      # hands on: +petscii+ and +identity+ come from its +face+ and +as+.
+      type line_options = {
+        ?keys: Array[Session::key],
+        ?cols: Integer,
+        ?rows: Integer,
+        ?session_id: String,
+        ?forwarded: Hash[String, String],
+        ?login_offer: [ String, String ]?
+      }
+
+      @config_before: Common::Board::Config
+
+      @line: ScriptedLine
+
+      @runner: Thread
+
+      def self.test: (String | Symbol description) { () [self: Case] -> void } -> Symbol
+
+      def setup: () -> void
+
+      def teardown: () -> void
+
+      def call: (
+        Common::Call::Flow | (Object & _Target) target,
+        ?face: Common::Line::Session::face,
+        ?as: (Common::Auth::Identity | String)?,
+        ?keys: Array[Session::key],
+        ?cols: Integer,
+        ?rows: Integer,
+        ?session_id: String,
+        ?forwarded: Hash[String, String],
+        ?login_offer: [ String, String ]?
+      ) ?{ () [self: Case] -> void } -> ScriptedLine
+
+      attr_reader line: ScriptedLine
+
+      def press: (*Common::Line::Telnet::key keys) -> Array[Common::Line::Telnet::key]
+
+      def type: (String text, ?enter: bool) -> Array[Common::Line::Telnet::key]
+
+      def see: (String text) -> true
+
+      def never_see: (String text) -> true
+
+      def screen: () -> String
+
+      def hang_up: () -> void
+
+      private
+
+      def run_target: (Common::Call::Flow | (Object & _Target) target, ScriptedLine line) -> void
+
+      def finish: () -> void
+    end
+  end
+end

@@ -1,0 +1,7 @@
+module Rubbs
+  module Petscii
+    module Kit
+      class Canvas = ::Rubbs::Petscii::Canvas
+    end
+  end
+end

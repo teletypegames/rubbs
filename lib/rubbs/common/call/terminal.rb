@@ -34,7 +34,7 @@ module Rubbs
         FACES = {
           modern:  { digit: '1', label: 'MODERN (ANSI/XTERM, 256 COLORS)', keys: %w[1 a A m M] },
           petscii: { digit: '2', label: 'COMMODORE 64 (PETSCII, 40 COLUMNS)', keys: %w[2 c C p P] }
-        }.freeze
+        }.freeze #: Hash[face, face_line]
 
         # Guesses the face of +session+ from the telnet answers: +:modern+ when
         # the terminal reported its window size within SETTLE seconds and it is
@@ -80,7 +80,7 @@ module Rubbs
         # +nil+ when the line drops at the question or the splash.
         def self.pick(session, title, splash)
           guess     = guess(session)
-          forwarded = session.respond_to?(:forwarded_face) && session.forwarded_face
+          forwarded = session.forwarded_face if session.respond_to?(:forwarded_face)
           face      = forwarded || Question.new(session, title, default: guess).ask
           return nil if face.nil?
 
@@ -174,15 +174,21 @@ module Rubbs
           # The face +key+ picks, +:none+ for a key that takes the pick back,
           # +nil+ for any other.
           def choice(key)
-            FACES.find { |_, f| f[:keys].include?(key) }&.first || (:none if UNPICK_KEYS.include?(key))
+            face = FACES.find { |_, f| f[:keys].include?(key) }&.first
+            return face if face
+
+            :none if UNPICK_KEYS.include?(key)
           end
 
           def pick(choice)
             return unless changes?(choice)
 
             @session.write "#{Modern::Ansi::CRLF}#{prompt}" if @picked
-            @picked = choice == :none ? nil : choice
-            @session.write FACES[@picked][:digit] if @picked
+            picked = case choice
+                     when :modern, :petscii then choice
+                     end
+            @picked = picked
+            @session.write FACES[picked][:digit] if picked
           end
         end
       end

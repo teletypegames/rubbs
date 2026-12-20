@@ -10,9 +10,14 @@ module Rubbs
         # method for each of the two.
         class Body
           # The kinds of the items that are a Symbol, an empty String or +nil+.
-          PLAIN_KINDS = { :spacer => :blank, '' => :blank, nil => :blank, :rule => :rule }.freeze
+          PLAIN_KINDS = {
+            :spacer => :blank,
+            ''      => :blank,
+            nil     => :blank,
+            :rule   => :rule
+          }.freeze #: Hash[Symbol | String | nil, :blank | :rule]
           # The kinds of a Hash item, in the order they are looked for.
-          HASH_KINDS = %i[kv widget text].freeze
+          HASH_KINDS = %i[kv widget text].freeze #: Array[:kv | :widget | :text]
 
           # The kind of +item+: +:blank+, +:rule+, +:line+ (a String), +:kv+,
           # +:widget+, +:text+, +:raw_widget+ (a Rubbs::Modern::Widgets::Widget) or +:other+.
@@ -21,18 +26,23 @@ module Rubbs
 
             case item
             when String then :line
-            when Hash then HASH_KINDS.find { |k| item[k] } || :other
+            when Hash then hash_kind(item)
             when Widgets::Widget then :raw_widget
             else :other
             end
           end
 
+          # The kind of the Hash +item+: the first of HASH_KINDS it has, or
+          # +:other+.
+          def self.hash_kind(item)
+            HASH_KINDS.find { |k| item[k] } || :other #: kind
+          end
+
           # The rows +item+ takes in a static body.
           def self.rows(item)
-            case kind(item)
-            when :kv then item[:kv].length
-            when :widget then item[:height] || 1
-            when :raw_widget then height_of(item)
+            case item
+            when Widgets::Widget then height_of(item)
+            when Hash then item[:kv]&.length || (item[:widget] ? item[:height] : nil) || 1
             else 1
             end
           end
@@ -59,7 +69,7 @@ module Rubbs
 
           private
 
-          def theme = @window.theme
+          def theme = @window.theme #: Theme
 
           def base = theme[:text]
 

@@ -27,8 +27,10 @@ module Rubbs
         # The +service+ (a Service subclass) as a Proxy: local on the Central,
         # remote elsewhere.
         def proxy(service)
-          return Proxy.local(service, @server) if @server
-          return Proxy.remote(service, @client) if @client
+          server = @server
+          client = @client
+          return Proxy.local(service, server) if server
+          return Proxy.remote(service, client) if client
 
           Proxy.away(service)
         end

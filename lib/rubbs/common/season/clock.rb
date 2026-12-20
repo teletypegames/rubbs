@@ -9,15 +9,21 @@ module Rubbs
       module Clock
         # The sun's declination in radians as a NOAA series over the
         # fractional year: the constant and the [cos, sin] of each harmonic.
-        DECLINATION = [0.006918, [[-0.399912, 0.070257], [-0.006758, 0.000907], [-0.002697, 0.00148]]].freeze
+        DECLINATION = [0.006918, [[-0.399912, 0.070257], [-0.006758, 0.000907], [-0.002697, 0.00148]]].freeze #: series
         # The equation of time (over 229.18 minutes) as a NOAA series.
-        EQUATION_OF_TIME = [0.000075, [[0.001868, -0.032077], [-0.014615, -0.040849]]].freeze
+        EQUATION_OF_TIME = [0.000075, [[0.001868, -0.032077], [-0.014615, -0.040849]]].freeze #: series
 
         # The offset from UTC in seconds of time zone +tz+ (see Season.now) at
         # +utc+, a Time. Raises ArgumentError for a zone it does not know.
         def offset(tz, utc)
-          return tz.utc_offset_at(utc) if tz.respond_to?(:utc_offset_at)
-          return tz.period_for_utc(utc).utc_total_offset if tz.respond_to?(:period_for_utc)
+          if tz.respond_to?(:utc_offset_at)
+            offset_zone = tz #: Object & _OffsetZone
+            return offset_zone.utc_offset_at(utc)
+          end
+          if tz.respond_to?(:period_for_utc)
+            period_zone = tz #: Object & _PeriodZone
+            return period_zone.period_for_utc(utc).utc_total_offset
+          end
 
           name = tz.to_s
           return fixed_offset(name) if OFFSET_RE.match?(name)
@@ -47,14 +53,15 @@ module Rubbs
           ha = hour_angle(latitude * Math::PI / 180, series(DECLINATION, g))
           return [nil, nil] unless ha
 
-          [ha, -ha].map { |h| 720 - (4 * (longitude + h)) - (229.18 * series(EQUATION_OF_TIME, g)) }
+          [ha, -ha].map { |h| 720 - (4 * (longitude + h)) - (229.18 * series(EQUATION_OF_TIME, g)) } #: [Float, Float]
         end
 
         private
 
         # The value of a NOAA Fourier series, <tt>[constant, [[cos, sin],
         # …]]</tt>, at the fractional year +g+.
-        def series((constant, terms), g)
+        def series(coefficients, g)
+          constant, terms = coefficients
           constant + terms.each_with_index.sum { |(c, s), i| (c * Math.cos((i + 1) * g)) + (s * Math.sin((i + 1) * g)) }
         end
 
@@ -66,12 +73,13 @@ module Rubbs
         end
 
         def fixed_offset(name)
-          sign, hours, minutes = OFFSET_RE.match(name).captures
+          match = OFFSET_RE.match(name) #: MatchData
+          sign, hours, minutes = match.captures
           (sign == '-' ? -1 : 1) * ((hours.to_i * 3600) + (minutes.to_i * 60))
         end
 
         def zone_offset(name, utc)
-          standard, summer = ZONES[name]
+          standard, summer = ZONES.fetch(name)
           standard + (summer && eu_summer?(utc) ? 3600 : 0)
         end
 

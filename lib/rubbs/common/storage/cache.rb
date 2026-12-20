@@ -21,7 +21,7 @@ module Rubbs
 
         # One running computation of a key, which the callers missing the same
         # key wait for: its value, its error, and whether it is over.
-        Flight = Struct.new(:value, :error, :done) do
+        class Flight < Struct.new(:value, :error, :done) # rubocop:disable Style/StructInheritance
           # Returns the value, or raises the error.
           def outcome = error ? raise(error) : value
         end
@@ -38,7 +38,7 @@ module Rubbs
           @ttl         = ttl
           @max_entries = max_entries
           @max_bytes   = max_bytes
-          @size        = size || ->(value) { value.respond_to?(:bytesize) ? value.bytesize : 0 }
+          @size        = size || ->(value) { bytesize_of(value) }
           @entries     = {}
           @flights     = {}
           @bytes       = 0
@@ -95,8 +95,7 @@ module Rubbs
           @mu.synchronize { store(key, flight.value) }
         rescue StandardError => e
           stale = @mu.synchronize { @entries[key] }
-          flight.error = e unless stale
-          flight.value = stale&.value
+          stale ? (flight.value = stale.value) : (flight.error = e)
         ensure
           @mu.synchronize do
             flight.done = true
@@ -110,17 +109,22 @@ module Rubbs
           entry = @entries[key]
           return unless entry && entry.expires > monotonic
 
-          @entries[key] = @entries.delete(key)
+          @entries.delete(key)
+          @entries[key] = entry
         end
 
         def store(key, value)
           drop(key)
           size = @size.call(value)
-          return if @max_bytes && size > @max_bytes
+          max_bytes = @max_bytes
+          return if max_bytes && size > max_bytes
 
           @entries[key] = Entry.new(value, monotonic + @ttl, size)
           @bytes += size
-          drop(@entries.first[0]) while @entries.size > @max_entries || (@max_bytes && @bytes > @max_bytes)
+          while @entries.size > @max_entries || (max_bytes && @bytes > max_bytes)
+            oldest = @entries.first #: [untyped, untyped]
+            drop(oldest[0])
+          end
         end
 
         def drop(key)
@@ -128,6 +132,8 @@ module Rubbs
           @bytes -= entry.bytes
           entry
         end
+
+        def bytesize_of(value) = value.respond_to?(:bytesize) ? value.bytesize : 0
 
         def monotonic = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end

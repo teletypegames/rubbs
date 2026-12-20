@@ -67,7 +67,7 @@ module Rubbs
           return locked(name, caller_key) if @guard.locked?(name, caller_key)
 
           account = AccountModel.named(name)
-          return failed(name, caller_key) unless Password.match?(account&.password_digest, password)
+          return failed(name, caller_key) unless Password.match?(account&.password_digest, password) && account
           return banned(account) if account.banned?
 
           welcome(account, password)
@@ -83,7 +83,7 @@ module Rubbs
           problem = registration_problem(clean, password, confirm)
           return problem.tap { Auth.event(:register_refused, reason: problem.to_s) } if problem
 
-          identity(create(clean, Password.digest(password), @roles, by: 'register')).tap do |found|
+          identity(create(clean.to_s, Password.digest(password), @roles, by: 'register')).tap do |found|
             Auth.event(:register, name: found.name)
           end
         rescue Password::Busy
@@ -111,7 +111,8 @@ module Rubbs
           found = log_in(name, old, caller_key: caller_key)
           return found if found.is_a?(Symbol)
 
-          AccountModel.named(name).update(password_digest: Password.digest(fresh))
+          account = AccountModel.named(name) #: AccountModel
+          account.update(password_digest: Password.digest(fresh))
           Auth.event(:password, name: found.name)
           :ok
         rescue Password::Busy
@@ -164,7 +165,8 @@ module Rubbs
           account = AccountModel.named(name)
           account ||= create(name, digest, [], by: 'import', id: id, created_at: created_at)
           roles.each { |role| grant(account.name, role, by: 'import') }
-          identity(AccountModel[account.id])
+          kept = AccountModel[account.id] #: AccountModel
+          identity(kept)
         end
 
         private
@@ -213,7 +215,7 @@ module Rubbs
             password_digest: digest,
             created_at:      created_at || now
           }
-          account = AccountModel[AccountModel.insert(**{ id: id }.compact, **row)]
+          account = AccountModel[AccountModel.insert(**{ id: id }.compact, **row)] #: AccountModel
           roles.each { |role| RoleModel.insert(account_id: account.id, role: role, granted_at: now, granted_by: by) }
           account
         end

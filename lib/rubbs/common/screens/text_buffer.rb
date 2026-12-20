@@ -47,14 +47,14 @@ module Rubbs
           @lines  = text.split("\n", -1).map(&:dup)
           @lines  = [+''] if @lines.empty?
           @line   = @lines.size - 1
-          @pos    = @lines.last.length
+          @pos    = @lines[@line].length
         end
 
         # The text, the lines joined by LF.
         def text = @lines.join("\n")
 
         # The number of characters in the text, line ends counted as one each.
-        def length = @lines.sum(&:length) + @lines.size - 1
+        def length = @lines.map(&:length).sum + @lines.size - 1
 
         # Puts the cursor on +line+ at +pos+, both clamped to the text.
         def place(line, pos)
@@ -101,7 +101,7 @@ module Rubbs
         def split_line
           return if full?
 
-          rest = @lines[@line].slice!(@pos..)
+          rest = @lines[@line].slice!(@pos..) #: String
           @lines.insert(@line + 1, rest)
           @line += 1
           @pos   = 0
@@ -113,7 +113,8 @@ module Rubbs
             @pos -= 1
           elsif @line.positive?
             @pos = @lines[@line - 1].length
-            @lines[@line - 1] << @lines.delete_at(@line)
+            below = @lines.delete_at(@line) #: String
+            @lines[@line - 1] << below
             @line -= 1
           end
         end
@@ -122,7 +123,8 @@ module Rubbs
           if @pos < @lines[@line].length
             @lines[@line].slice!(@pos)
           elsif @line < @lines.size - 1
-            @lines[@line] << @lines.delete_at(@line + 1)
+            below = @lines.delete_at(@line + 1) #: String
+            @lines[@line] << below
           end
         end
 

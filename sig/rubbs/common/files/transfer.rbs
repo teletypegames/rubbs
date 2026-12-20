@@ -1,0 +1,59 @@
+module Rubbs
+  module Common
+    module Files
+      # What a transfer reads the terminal's raw bytes from (a
+      # Rubbs::Common::Line::Session): a byte, :timeout when none came in
+      # time, nil when the line dropped.
+      interface _RawReader
+        def read_raw_byte: (Integer | Float timeout) -> (Integer | :timeout | nil)
+      end
+
+      # What a transfer writes its raw bytes to (a Rubbs::Common::Line::Session).
+      interface _RawWriter
+        def write_raw: (String data) -> void
+      end
+
+      # The line of a transfer: raw bytes both ways.
+      interface _RawLine
+        include _RawReader
+        include _RawWriter
+      end
+
+      # How a download ended.
+      type outcome = :ok | :cancelled | :timeout | :hangup
+
+      # How an upload ended: its bytes, or why there are none.
+      type upload = String | :cancelled | :timeout | :too_large | :failed | :hangup
+
+      module Transfer
+        type protocol = :zmodem | :xmodem_1k | :xmodem
+
+        PROTOCOLS: Hash[protocol, String]
+
+        def self.label: (protocol protocol) -> String
+
+        def self.send: (_RawLine session, protocol protocol, _ToS name, _ToS data) -> (:ok | :cancelled | :timeout)
+
+        OUTCOMES: Hash[Symbol, String]
+
+        def self.transferred: (outcome result, protocol protocol, _ToS name, _ToS data) -> void
+
+        def self.start: (protocol protocol, _ToS name, Integer size, ?save_as: _ToS) -> String
+
+        def self.result: (outcome result, protocol protocol, _ToS name) -> String
+
+        UPLOAD_OUTCOMES: Hash[Symbol, String]
+
+        def self.receive: (_RawLine session, max_bytes: Integer, ?wait: Integer | Float) -> (String | :cancelled | :timeout | :too_large | :failed)
+
+        def self.received: (upload result) -> void
+
+        def self.upload_start: (_ToS what) -> String
+
+        def self.upload_result: (upload result) -> String?
+
+        def self.ok: (protocol protocol, _ToS name) -> String
+      end
+    end
+  end
+end

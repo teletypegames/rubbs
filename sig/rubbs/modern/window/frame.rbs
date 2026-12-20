@@ -1,0 +1,61 @@
+module Rubbs
+  module Modern
+    class Window < Widgets::Container
+      module Frame : _Window
+        @children: Array[Widgets::Widget]
+
+        @on_close: (on_close | false)?
+
+        @number: Integer?
+
+        @shadow: bool
+
+        @maximized: bool
+
+        @kbd_mode: mode?
+
+        @drag: drag?
+
+        @modal: bool
+
+        @title: _ToS?
+
+        def render: (FrameBuffer frame) -> void
+
+        private
+
+        def close_gadget?: () -> bool
+
+        def zoom_gadget?: () -> bool
+
+        def number_shown?: () -> bool?
+
+        def corner_shown?: () -> bool
+
+        def zoom_x: () -> Integer
+
+        def title_style: () -> String?
+
+        def render_shadow: (FrameBuffer frame) -> void
+
+        def render_box: (FrameBuffer frame) -> void
+
+        def shown_title: () -> String
+
+        def render_gadgets: (FrameBuffer frame) -> void
+
+        def close_gadget: () -> gadget?
+
+        def number_gadget: () -> gadget?
+
+        def zoom_gadget: () -> gadget?
+
+        def zoom_text: () -> String
+
+        def corner_gadget: () -> gadget?
+
+        def number_x: () -> Integer
+      end
+    end
+  end
+end

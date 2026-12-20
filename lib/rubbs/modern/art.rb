@@ -15,7 +15,7 @@ module Rubbs
       def lines(art)
         art.grid.map do |row|
           line = +''
-          sgr  = nil
+          sgr  = nil #: String?
           row.each do |cell|
             s = Common::Art.sgr(cell)
             line << s if s != sgr
@@ -69,7 +69,7 @@ module Rubbs
 
       # +text+ (plain) cut or padded to +width+ cells, placed by +align+.
       def fit(text, width, align)
-        text = FrameBuffer.plain(text.to_s)[0, width]
+        text = FrameBuffer.plain(text.to_s)[0, width] #: String
         case align
         when :center then text.center(width)
         when :right then text.rjust(width)

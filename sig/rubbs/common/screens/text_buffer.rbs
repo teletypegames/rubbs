@@ -1,0 +1,59 @@
+module Rubbs
+  module Common
+    module Screens
+      class TextBuffer
+        @max: ::Integer
+
+        @single: bool
+
+        @lines: ::Array[::String]
+
+        @line: ::Integer
+
+        @pos: ::Integer
+
+        SPACED_CONTROLS: ::String
+
+        PRINTABLE_CHAR: ::Regexp
+
+        KEYS: ::Hash[key, ::Symbol]
+
+        MAX_LENGTH: ::Integer
+
+        attr_reader lines: ::Array[::String]
+
+        attr_reader line: ::Integer
+
+        attr_reader pos: ::Integer
+
+        def initialize: (?_ToS text, ?max: ::Integer?, ?single_line: bool) -> void
+
+        def text: () -> ::String
+
+        def length: () -> ::Integer
+
+        def place: (::Integer line, ::Integer pos) -> ::Integer
+
+        def edit: (key key) -> self?
+
+        private
+
+        def full?: () -> bool
+
+        def editing?: (key key) -> bool
+
+        def insert: (::String char) -> ::Integer?
+
+        def split_line: () -> ::Integer?
+
+        def backspace: () -> ::Integer?
+
+        def delete: () -> ::String?
+
+        def left: () -> ::Integer?
+
+        def right: () -> ::Integer?
+      end
+    end
+  end
+end

@@ -1,0 +1,31 @@
+module Rubbs
+  module Common
+    module Central
+      class Proxy
+        # What carries a request to the service: given the path, the op, the
+        # actor and the fields, it returns the answer.
+        type transport = ^(::String path, ::_ToS op, Actor? actor, ::Hash[::Symbol, json] fields) -> answer
+
+        @service: singleton(Service)
+
+        @transport: transport
+
+        attr_reader service: singleton(Service)
+
+        def initialize: (singleton(Service) service) { (::String path, ::_ToS op, Actor? actor, ::Hash[::Symbol, json] fields) -> answer } -> void
+
+        def self.local: (singleton(Service) service, Server server, ?aud: ::_ToS) -> Proxy
+
+        def self.remote: (singleton(Service) service, Client client) -> Proxy
+
+        def self.away: (singleton(Service) service) -> Proxy
+
+        def call: (::_ToS op, ?Actor? actor, **json fields) -> answer
+
+        def method_missing: (::Symbol name, ?Actor? actor, **json fields) -> answer
+
+        def respond_to_missing?: (::Symbol | ::String name, ?bool include_private) -> bool
+      end
+    end
+  end
+end

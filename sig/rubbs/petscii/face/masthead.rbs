@@ -1,0 +1,34 @@
+module Rubbs
+  module Petscii
+    class Face[unchecked out B < Object? = Object?]
+      class Masthead
+        # A piece of the masthead: what writes it on the face.
+        type part = ^(Face face) -> void
+
+        @parts: Array[part]
+
+        include Colors
+
+        def initialize: () { (Masthead masthead) [self: Masthead] -> void } -> void
+
+        def art: ((String | Array[String])? lines) -> void
+
+        def logo: (_ToS word, colors: Common::Text::BlockFont::colors, ?glyphs: Common::Text::BlockFont::glyphs, ?indent: Integer) -> void
+
+        def line: (?(_ToS | ^() [self: Face] -> _ToS)? text, ?color: String, ?indent: Integer) ?{ () [self: Face] -> _ToS } -> void
+
+        def rule: () -> void
+
+        def gap: (?Integer count) -> void
+
+        def draw: (Face face) -> void
+
+        private
+
+        def shown: (Face face, (_ToS | ^() [self: Face] -> _ToS)? content) -> _ToS?
+
+        def lines_part: (Array[String] lines) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module Rubbs
+  module Modern
+    module Windows
+      module ButtonBar
+        # What a click runs, with the window; +:keep+ keeps the window open.
+        type on_click = ^(Window window) -> BasicObject?
+
+        # A button as declared: its label and what it does.
+        type descriptor = {
+          label: String,
+          ?key: Symbol?,
+          ?on_click: on_click?,
+          ?primary: boolish,
+          ?cancel: boolish,
+          ?align: Widgets::align?,
+          ?keep_open: boolish
+        }
+
+        # The buttons placed: in order, the primary one and those with a key.
+        type bar = { widgets: Array[Widgets::Button], primary: Widgets::Button?, by_key: Hash[Symbol, Widgets::Button] }
+
+        def self.attach: (Window window, Application app, Array[descriptor] descriptors) -> bar
+
+        def self.place: (Window window, Array[Widgets::Button] widgets, Array[descriptor] descriptors) -> void
+
+        def self.start: (Widgets::Widget::Rect bounds, Widgets::align align, Array[Widgets::Button] row) -> Integer
+
+        def self.lay_out: (Array[Widgets::Button] row, Integer x, Integer y) -> void
+
+        def self.width: (Widgets::Button button) -> Integer
+
+        def self.handler: (Window window, Application app, descriptor descriptor) -> Widgets::Button::_OnClick
+      end
+    end
+  end
+end

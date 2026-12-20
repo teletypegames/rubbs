@@ -21,23 +21,42 @@ module Rubbs
       class Service < Central::Service
         path '/auth'
 
-        op(:known, actor: false) { |_, name: '', **| { result: directory.known?(name.to_s) } }
-        op(:look_alike, actor: false) { |_, name: '', **| { result: directory.look_alike?(name.to_s) } }
-
-        op(:log_in, actor: false) do |_, name: '', password: '', caller_key: '', **|
-          outcome(directory.log_in(name.to_s, password.to_s, caller_key: caller_key.to_s))
+        op(:known, actor: false) do |_, **fields|
+          # @type var fields: Hash[Symbol, json]
+          { result: directory.known?(fields[:name].to_s) }
         end
 
-        op(:register, actor: false) do |_, name: '', password: '', confirm: '', **|
-          outcome(directory.register(name.to_s, password.to_s, confirm.to_s))
+        op(:look_alike, actor: false) do |_, **fields|
+          # @type var fields: Hash[Symbol, json]
+          { result: directory.look_alike?(fields[:name].to_s) }
         end
 
-        op(:change_password, actor: false) do |_, name: '', password: '', fresh: '', caller_key: '', **|
-          outcome(directory.change_password(name.to_s, password.to_s, fresh.to_s, caller_key: caller_key.to_s))
+        op(:log_in, actor: false) do |_, **fields|
+          # @type var fields: Hash[Symbol, json]
+          outcome(directory.log_in(fields[:name].to_s, fields[:password].to_s, caller_key: fields[:caller_key].to_s))
+        end
+
+        op(:register, actor: false) do |_, **fields|
+          # @type var fields: Hash[Symbol, json]
+          outcome(directory.register(fields[:name].to_s, fields[:password].to_s, fields[:confirm].to_s))
+        end
+
+        op(:change_password, actor: false) do |_, **fields|
+          # @type var fields: Hash[Symbol, json]
+          outcome(
+            directory.change_password(
+              fields[:name].to_s,
+              fields[:password].to_s,
+              fields[:fresh].to_s,
+              caller_key: fields[:caller_key].to_s
+            )
+          )
         end
 
         # The Central's accounts, a Rubbs::Common::Auth::Directory.
-        def directory = context.accounts
+        def directory
+          context.accounts #: Directory
+        end
 
         private
 

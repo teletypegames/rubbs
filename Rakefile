@@ -8,4 +8,11 @@ Rake::TestTask.new(:test) do |t|
   t.warning = false
 end
 
+desc 'Check lib/ against the signatures in sig/'
+task :types do
+  sh 'bundle exec rbs collection install --frozen'
+  sh 'bundle exec rbs -I sig -I steep/stubs validate'
+  sh 'bundle exec steep check'
+end
+
 task default: :test

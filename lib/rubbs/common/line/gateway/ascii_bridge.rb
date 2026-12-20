@@ -50,7 +50,7 @@ module Rubbs
           def down(bytes)
             data     = @pending + bytes.b
             @pending = @cp437 ? +''.b : cut_character(data)
-            whole    = data.byteslice(0, data.bytesize - @pending.bytesize)
+            whole    = data.byteslice(0, data.bytesize - @pending.bytesize).to_s
             @encoder.encode(text(whole)).gsub(IAC, IAC + IAC)
           end
 
@@ -61,7 +61,12 @@ module Rubbs
 
           private
 
-          def key(key) = key.is_a?(Symbol) ? KEYS[key] : SIGNS.fetch(key, key)
+          def key(key)
+            case key
+            when Symbol then KEYS[key]
+            when String then SIGNS.fetch(key, key)
+            end
+          end
 
           def text(data)
             utf8 = data.dup.force_encoding(Encoding::UTF_8)
@@ -74,12 +79,13 @@ module Rubbs
           # The bytes at the end of +data+ that begin a UTF-8 character but do
           # not finish it, or an empty String.
           def cut_character(data)
-            tail = data.byteslice([data.bytesize - 3, 0].max..)
-            lead = tail.bytes.rindex { |byte| byte >= 0xC0 }
+            tail  = data.byteslice([data.bytesize - 3, 0].max..).to_s
+            bytes = tail.bytes
+            lead  = bytes.rindex { |byte| byte >= 0xC0 }
             return +''.b unless lead
 
-            length = UTF8_LEADS.find { |first, _| tail.getbyte(lead) >= first }.last
-            tail.bytesize - lead < length ? tail.byteslice(lead..) : +''.b
+            found = UTF8_LEADS.find { |first, _| bytes[lead] >= first } #: [Integer, Integer]
+            tail.bytesize - lead < found.last ? tail.byteslice(lead..).to_s : +''.b
           end
         end
       end

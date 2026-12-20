@@ -1,0 +1,40 @@
+module Rubbs
+  module Common
+    module Board
+      module MachineWiring[unchecked out B < Object?]
+        @board: B
+
+        @title: String
+
+        @faces: Hash[Call::Terminal::face, BoardDefinition::face[B]]
+
+        @goodbye: bool
+
+        @note: BoardDefinition::note?
+
+        @goodbye_options: Call::Goodbye::options?
+
+        @own_goodbye: Array[Call::Terminal::face]
+
+        @preset: Preset
+
+        @machines: Hash[String, Call::Machine::handler[B]]?
+
+        def machine: (String | Symbol name) { (Line::Session session, B board) -> void } -> Call::Machine::handler[B]
+
+        def flow: () -> Call::Flow
+
+        private
+
+        # The including BoardDefinition answers it.
+        def face_flow: (BoardDefinition::face[B] face, bool says_goodbye) -> Call::Flow
+
+        def machines: () -> Hash[String, Call::Machine::handler[B]]
+
+        def goodbye_step: () -> ^(Call::Flow flow) -> void
+
+        def people_flow: () -> Call::Flow
+      end
+    end
+  end
+end

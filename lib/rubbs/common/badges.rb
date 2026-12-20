@@ -64,10 +64,13 @@ module Rubbs
         # observer that fails is logged and left out.
         def notices(actor, fact)
           observers.values.flat_map do |observer|
-            Array(observer.observe(actor, fact))
+            case (found = observer.observe(actor, fact))
+            when Array then found
+            else Array(found)
+            end
           rescue StandardError => e
             Rubbs.log('badges', e, level: :warn)
-            []
+            [] #: Array[String]
           end
         end
 
@@ -80,11 +83,13 @@ module Rubbs
         # loads one board's file).
         def isolated
           outer = catalog
-          @catalog = Catalog.new
-          yield
-          @catalog
-        ensure
-          @catalog = outer
+          begin
+            @catalog = Catalog.new
+            yield
+            catalog
+          ensure
+            @catalog = outer
+          end
         end
 
         # The time zone of the derived fields (Fact.make); default

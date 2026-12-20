@@ -1,0 +1,23 @@
+module Rubbs
+  module Common
+    module Line
+      module Health
+        REQUEST: String
+
+        WAIT: Float
+
+        def self.probe?: (_Socket client, String? address) -> bool
+
+        def self.answer: (_Socket client, Server server) -> Integer?
+
+        def self.status: (Server server) -> String
+
+        def self.problems: () -> Array[String]
+
+        def self.loopback?: (String? address) -> bool
+
+        def self.ask: (port: Integer, ?host: String, ?timeout: seconds) -> [bool, String]
+      end
+    end
+  end
+end

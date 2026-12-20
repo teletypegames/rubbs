@@ -21,7 +21,8 @@ module Rubbs
         RVS_OFF.ord              => :rvs_off
       }.freeze
       # The pen after a reset: no bold, no dim, the default colour.
-      PLAIN_PEN = { bold: false, dim: false, fg: nil }.freeze
+      PLAIN_PEN = { bold: false, dim: false, fg: nil } #: pen
+        .freeze
       # Creates an encoder at column 0 with no colour, reverse video or
       # escape sequence pending.
       def initialize

@@ -90,10 +90,13 @@ module Rubbs
         # Returns the Thread (join it to wait for the post), or +nil+ when the
         # webhook is off or the relay limit is reached (logged).
         def post(content)
+          relay = @relay
           return unless enabled?
-          return Rubbs.log('discord', 'limited', level: :warn, label: @label) unless @relay.nil? || @relay.allow?(:posts)
+          return Rubbs.log('discord', 'limited', level: :warn, label: @label) unless relay.nil? || relay.allow?(:posts)
 
-          body = { content: content.to_s[0, @max], allowed_mentions: { parse: [] } }
+          nobody = [] #: Array[String]
+          # @type var body: Hash[Symbol, untyped]
+          body = { content: content.to_s[0, @max], allowed_mentions: { parse: nobody } }
           body[:flags] = SUPPRESS_EMBEDS unless @embeds
           payload = JSON.generate(body)
           Thread.new { deliver(payload) }
@@ -102,15 +105,17 @@ module Rubbs
         private
 
         def deliver(payload)
+          uri = @uri #: URI::Generic
+          host = uri.host #: String
           Net::HTTP.start(
-            @uri.host,
-            @uri.port,
-            use_ssl:       @uri.scheme == 'https',
+            host,
+            uri.port,
+            use_ssl:       uri.scheme == 'https',
             open_timeout:  @timeout,
             read_timeout:  @timeout,
             write_timeout: @timeout
           ) do |http|
-            request = Net::HTTP::Post.new(@uri, 'Content-Type' => 'application/json')
+            request = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
             request.body = payload
             response = http.request(request)
             if response.is_a?(Net::HTTPSuccess)

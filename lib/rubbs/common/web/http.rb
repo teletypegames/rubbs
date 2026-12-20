@@ -41,7 +41,7 @@ module Rubbs
         # [headers] the header fields, a Hash of lowercase name => value String
         #
         # The body is +nil+ when a 2xx body went to the +to+ IO of HTTP.get.
-        Response = Struct.new(:status, :body, :headers, keyword_init: true) do
+        class Response < Struct.new(:status, :body, :headers, keyword_init: true) # rubocop:disable Style/StructInheritance
           # Returns whether the status is 2xx.
           def ok? = (200..299).cover?(status)
         end
@@ -76,7 +76,7 @@ module Rubbs
         # [public_only]  refuse a host that is not on the public internet
         #                (Rubbs::Common::Line::Address.public?); the address checked is the one
         #                connected to, so a name cannot resolve twice
-        def get(url, **) = Request.new(:get, url, **).run
+        def get(url, ...) = Request.new(:get, url, ...).run
 
         # Sends a POST request with +body+ (a String) to +url+, with the options
         # of #get; a redirect is not followed but returned. Returns the Response
@@ -84,7 +84,9 @@ module Rubbs
         #
         #   Rubbs::Common::Web::HTTP.post(SPARQL, body: URI.encode_www_form(query: q),
         #                  headers: { 'Content-Type' => 'application/x-www-form-urlencoded' })
-        def post(url, body:, **) = Request.new(:post, url, body: body, redirects: 0, **).run
+        def post(url, body:, **) # steep:ignore DifferentMethodParameterKind
+          Request.new(:post, url, body: body, redirects: 0, **).run
+        end
 
         # One request and its redirects; HTTP.get and HTTP.post make one.
         class Request
@@ -122,9 +124,10 @@ module Rubbs
             uri = address(@url)
             (@redirects + 1).times do
               response = exchange(uri)
-              return response unless REDIRECTS.include?(response.status) && response.headers['location']
+              location = response.headers['location']
+              return response unless REDIRECTS.include?(response.status) && location
 
-              uri = address(response.headers['location'], uri)
+              uri = address(location, uri)
             end
             fail!(uri, 'too many redirects')
           end
@@ -134,20 +137,23 @@ module Rubbs
           def address(text, base = nil)
             uri = base ? base.merge(text) : URI(text)
             fail!(uri, 'not an http or https address') unless SCHEMES.include?(uri.scheme) && uri.host
-            uri
+            uri #: URI::HTTP
           rescue URI::Error
             raise Error, 'not an http or https address'
           end
 
           def exchange(uri)
             http = connection(uri)
-            http.start { http.request(request(uri)) { |response| return answer(uri, response) } }
+            http.start do # steep:ignore BlockBodyTypeMismatch
+              http.request(request(uri)) { |response| return answer(uri, response) }
+            end
           rescue *FAILURES => e
             fail!(uri, "#{e.class}: #{e.message}")
           end
 
           def connection(uri)
-            Net::HTTP.new(uri.host, uri.port).tap do |http|
+            host = uri.host #: String
+            Net::HTTP.new(host, uri.port).tap do |http|
               http.ipaddr       = ip(uri)
               http.use_ssl      = uri.scheme == 'https'
               http.open_timeout = left(uri, @timeouts[0])
@@ -166,7 +172,8 @@ module Rubbs
           def answer(uri, response)
             status = response.code.to_i
             too_large!(uri) if response['content-length'].to_i > @max_bytes
-            body = @to && (200..299).cover?(status) ? stream(uri, response) : read(uri, response)
+            to = @to
+            body = to && (200..299).cover?(status) ? stream(uri, response, to) : read(uri, response)
             Response.new(status: status, body: body, headers: response.each_header.to_h)
           end
 
@@ -176,8 +183,8 @@ module Rubbs
             body
           end
 
-          def stream(uri, response)
-            each_chunk(uri, response) { |chunk| @to.write(chunk) }
+          def stream(uri, response, to)
+            each_chunk(uri, response) { |chunk| to.write(chunk) }
             nil
           end
 

@@ -1,0 +1,19 @@
+module Rubbs
+  module Common
+    module Auth
+      class API
+        @server: Central::Server
+
+        def initialize: (Directory directory, port: ::Integer, ?host: ::String) -> void
+
+        def port: () -> ::Integer?
+
+        def start: () -> ::Thread
+
+        def stop: () -> void
+
+        def answer: (::String body, ::String? signature) -> Central::answer
+      end
+    end
+  end
+end

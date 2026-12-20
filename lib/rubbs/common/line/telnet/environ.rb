@@ -53,7 +53,7 @@ module Rubbs
           def self.parse(bytes)
             return {} unless bytes[0] == NEW_ENVIRON_OPT && [IS, INFO].include?(bytes[1])
 
-            pairs(unescape(bytes[2..]))
+            pairs(unescape(bytes.drop(2)))
           end
 
           # The bytes that send +variables+ (a Hash of name => value, Strings of
@@ -75,7 +75,7 @@ module Rubbs
           # +bytes+ as tokens: <tt>[:code, byte]</tt> for a code, an Integer for
           # a byte of a name or a value.
           def self.unescape(bytes)
-            tokens = []
+            tokens = [] #: Array[token]
             escaped = false
             bytes.each do |b|
               if escaped then tokens << b
@@ -90,12 +90,13 @@ module Rubbs
 
           # The name => value pairs of +tokens+.
           def self.pairs(tokens)
-            vars = {}
-            name = nil
-            tokens.slice_before { |t| t.is_a?(Array) }.each do |(code, *rest)|
+            vars = {} #: Hash[String, String]
+            name = nil #: String?
+            tokens.slice_before { |t| t.is_a?(Array) }.each do |group|
+              code = group.first
               next unless code.is_a?(Array)
 
-              text = rest.pack('C*').force_encoding(Encoding::UTF_8).scrub
+              text = group.drop(1).pack('C*').force_encoding(Encoding::UTF_8).scrub
               if [VAR, USERVAR].include?(code[1]) then vars[name = text] = ''
               elsif name then vars[name] = text
               end

@@ -1,0 +1,13 @@
+module Rubbs
+  module Common
+    module Hunt
+      module Notices
+        def self?.found: (Trail trail, Integer step) -> String
+
+        def self?.home: (Trail trail, Engine::finish finish) -> String
+
+        def self?.fact: (Trail trail, Engine::finish finish) -> Badges::Fact
+      end
+    end
+  end
+end

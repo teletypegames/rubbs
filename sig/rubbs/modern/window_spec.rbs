@@ -1,0 +1,251 @@
+module Rubbs
+  module Modern
+    class WindowSpec
+      # A window type, a key of WINDOWS.
+      type kind = :info | :form | :master_detail | :stream | :reader
+
+      # An attribute's value as the board set it: a value of its own, or a
+      # block run in the WindowContext.
+      type attribute = untyped
+
+      # The window class of each kind.
+      type windows = {
+        info: singleton(Windows::Info),
+        form: singleton(Windows::Form),
+        master_detail: singleton(Windows::MasterDetail),
+        stream: singleton(Windows::Stream),
+        reader: singleton(Windows::Reader)
+      }
+
+      # A form field as declared (#field): the keys of a Windows::Form field,
+      # its +value+ a value or a block run when the form opens.
+      type field = {
+        key: Symbol,
+        ?label: String?,
+        ?value: Object?,
+        ?type: Windows::Form::Field::kind?,
+        ?max_length: Integer?,
+        ?placeholder: _ToS?,
+        ?password: boolish,
+        ?rows: Integer?
+      }
+
+      # A button (#button) or an action (#action) as declared: the keys of a
+      # Windows::ButtonBar descriptor, the block as +run+.
+      type descriptor = {
+        label: String,
+        run: Proc?,
+        ?key: Symbol?,
+        ?primary: boolish,
+        ?cancel: boolish,
+        ?align: Widgets::align?,
+        ?keep_open: boolish
+      }
+
+      # The options of an +:info+ window (Windows::Info) before the title and
+      # the size.
+      type info_options = {
+        body: Array[Windows::Info::item],
+        scroll: bool?,
+        padding: Windows::Info::padding_override?,
+        buttons: Array[Windows::ButtonBar::descriptor]?
+      }
+
+      # The options of a +:form+ window (Windows::Form) before the title and
+      # the size.
+      type form_options = {
+        fields: Array[Windows::Form::field],
+        hint: String?,
+        submit_label: String?,
+        cancel_label: String?,
+        on_submit: Windows::Form::on_submit?,
+        on_cancel: Windows::Form::on_cancel?
+      }
+
+      # The options of a +:master_detail+ window (Windows::MasterDetail)
+      # before the title and the size.
+      type master_detail_options = {
+        items: Array[Options::item],
+        item_label: ^(Options::item item) -> String,
+        render_detail: ^(Options::item item, Integer width) -> Array[String],
+        list_width: Integer?,
+        actions: Array[Windows::ButtonBar::descriptor]?,
+        empty_message: String?,
+        close_button: bool?,
+        close_label: String?,
+        bottom_meta: (^(Options::item item) -> String)?,
+        on_activate: (^(Options::item item, Window window) -> void)?
+      }
+
+      # The options of a +:stream+ window (Windows::Stream) before the title
+      # and the size.
+      type stream_options = {
+        initial_lines: Array[_ToS],
+        placeholder: String?,
+        buffer_size: Integer?,
+        on_submit: Windows::Stream::on_submit?,
+        on_poll: Windows::Stream::on_poll?,
+        close_button: bool?,
+        close_label: String?
+      }
+
+      # The options of a +:reader+ window (Windows::Reader) before the title
+      # and the size.
+      type reader_options = {
+        lines: Windows::Reader::lines,
+        max_width: Integer?,
+        where: Windows::Reader::where?,
+        actions: Array[Windows::ButtonBar::descriptor],
+        on_key: Hash[Widgets::Event::key_name, Windows::Reader::on_key]
+      }
+
+      # The options of the window's kind.
+      type kind_options = info_options | form_options | master_detail_options | stream_options | reader_options
+
+      # A value of the keywords a window class's +open+ takes.
+      type option = Array[Windows::Info::item]
+                  | Array[Windows::ButtonBar::descriptor]
+                  | Array[Windows::Form::field]
+                  | Array[Options::item]
+                  | Array[_ToS]
+                  | Windows::Info::padding_override
+                  | Windows::Form::on_submit
+                  | Windows::Form::on_cancel
+                  | Windows::Stream::on_submit
+                  | Windows::Stream::on_poll
+                  | Windows::Reader::lines
+                  | Windows::Reader::where
+                  | Hash[Widgets::Event::key_name, Windows::Reader::on_key]
+                  | Proc
+                  | String
+                  | Integer
+                  | bool
+                  | nil
+
+      # The keywords a window class's +open+ takes: the kind's options with
+      # +title+, +width+ and +height+, the +nil+ ones dropped.
+      type options = Hash[Symbol, option]
+
+      @name: Symbol
+
+      @type: kind
+
+      @attrs: Hash[Symbol, attribute]
+
+      @fields: Array[field]
+
+      @actions: Array[descriptor]
+
+      @buttons: Array[descriptor]?
+
+      @errors: Hash[Symbol, String]
+
+      include Options
+
+      include ReaderOptions
+
+      ATTRS: Array[Symbol]
+
+      SIZES: Hash[Symbol, Hash[Symbol, Integer]]
+
+      WINDOWS: windows
+
+      MAXIMIZABLE: Array[kind]
+
+      class Refused < StandardError
+      end
+
+      attr_reader name: Symbol
+
+      attr_reader type: kind
+
+      def initialize: (Symbol name, kind type) ?{ (?WindowSpec) [self: WindowSpec] -> void } -> void
+
+      # The attributes of ATTRS, each taking a value or a block run in the
+      # WindowContext (when the window opens, or for a callback when the
+      # caller acts). What the block of +on_submit+ is given depends on the
+      # type: the Windows::Form values, or the line a stream read. A Proc
+      # given as the value runs as the block. +body+, +items+ and +lines+
+      # carry the board's own objects.
+      def title: (?(_ToS | Proc)? value) ?{ () [self: WindowContext] -> _ToS? } -> void
+
+      def width: (?(Integer | Proc)? value) ?{ () [self: WindowContext] -> Integer? } -> void
+
+      def height: (?(Integer | Proc)? value) ?{ () [self: WindowContext] -> Integer? } -> void
+
+      def maximizable: (?boolish value) ?{ () [self: WindowContext] -> boolish } -> void
+
+      def accent: (?(Theme::styles | Proc)? value) ?{ () [self: WindowContext] -> Theme::styles? } -> void
+
+      def padding: (?(Windows::Info::padding_override | Proc)? value) ?{ () [self: WindowContext] -> Windows::Info::padding_override? } -> void
+
+      def scroll: (?boolish value) ?{ () [self: WindowContext] -> boolish } -> void
+
+      def body: (?(Windows::Info::item | Array[Windows::Info::item] | Proc)? value) ?{ () [self: WindowContext] -> (Windows::Info::item | Array[Windows::Info::item]) } -> void
+
+      def hint: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def submit_label: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def cancel_label: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def prefill: (?(Hash[Symbol | String, untyped] | Proc)? value) ?{ () [self: WindowContext] -> Hash[Symbol | String, untyped]? } -> void
+
+      def on_submit: (?Proc? value) ?{ (Windows::Form::values | String submitted) [self: WindowContext] -> BasicObject? } -> void
+
+      def on_cancel: (?Proc? value) ?{ () [self: WindowContext] -> void } -> void
+
+      def items: (?(Array[Options::item] | Proc)? value) ?{ () [self: WindowContext] -> Array[Options::item]? } -> void
+
+      def label: (?(Symbol | Proc)? value) ?{ (Options::item item) [self: WindowContext] -> _ToS } -> void
+
+      def detail: (?Proc? value) ?{ (Options::item item, Integer width) [self: WindowContext] -> (_ToS | Array[_ToS]) } -> void
+
+      def meta: (?(_ToS | Proc)? value) ?{ (Options::item item) [self: WindowContext] -> _ToS } -> void
+
+      def on_pick: (?Proc? value) ?{ (Options::item item) [self: WindowContext] -> void } -> void
+
+      def list_width: (?((Integer | Rational) | Proc)? value) ?{ () [self: WindowContext] -> (Integer | Rational)? } -> void
+
+      def empty: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def close_button: (?boolish value) ?{ () [self: WindowContext] -> boolish } -> void
+
+      def close_label: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def lines: (?(_ToS | Array[_ToS] | Proc)? value) ?{ (?Integer width) [self: WindowContext] -> (_ToS | Array[_ToS]) } -> void
+
+      def placeholder: (?(String | Proc)? value) ?{ () [self: WindowContext] -> String? } -> void
+
+      def buffer_size: (?(Integer | Proc)? value) ?{ () [self: WindowContext] -> Integer? } -> void
+
+      def on_poll: (?Proc? value) ?{ () [self: WindowContext] -> Array[_ToS]? } -> void
+
+      def where: (?Proc? value) ?{ (Widgets::ScrollView view) [self: WindowContext] -> _ToS } -> void
+
+      def max_width: (?(Integer | Proc)? value) ?{ () [self: WindowContext] -> Integer? } -> void
+
+      def maximized: (?boolish value) ?{ () [self: WindowContext] -> boolish } -> void
+
+      def on_key: (?Hash[Widgets::Event::key_name, ^(Windows::Reader reader, Widgets::Event::key_name key) [self: WindowContext] -> void]? value) -> void
+
+      def size: (Symbol name) -> Hash[Symbol, attribute]
+
+      def field: (Symbol key, **untyped opts) -> Array[field]
+
+      def errors: (Hash[Symbol, String] messages) -> Hash[Symbol, String]
+
+      def action: (String label, **untyped opts) ?{ (?Options::item | Windows::Reader item) [self: WindowContext] -> void } -> Array[descriptor]
+
+      def button: (String label, **untyped opts) ?{ () [self: WindowContext] -> void } -> Array[descriptor]
+
+      def open: (Application app, **untyped extras) -> Window
+
+      private
+
+      def menu_label: (String label) -> String
+
+      def maximizable?: (WindowContext context) -> bool
+    end
+  end
+end

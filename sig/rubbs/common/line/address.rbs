@@ -1,0 +1,15 @@
+module Rubbs
+  module Common
+    module Line
+      module Address
+        NON_PUBLIC: Array[IPAddr]
+
+        def self?.parse: ((IPAddr | String)? ip) -> IPAddr?
+
+        def self?.local?: ((IPAddr | String)? ip) -> bool
+
+        def self?.public?: ((IPAddr | String)? ip) -> bool
+      end
+    end
+  end
+end

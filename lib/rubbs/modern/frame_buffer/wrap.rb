@@ -24,7 +24,10 @@ module Rubbs
           @line    = +''
           @visible = 0
           @sgr     = nil
-          text.scan(TOKEN) { |seq, word, blank| seq ? escape(seq) : add(word || blank, blank) }
+          text.scan(TOKEN) do |match|
+            seq, word, blank = match #: [String?, String?, String?]
+            seq ? escape(seq) : add((word || blank).to_s, blank)
+          end
           @lines << @line.rstrip unless @line.empty?
           @lines.empty? ? [''] : @lines
         end
@@ -50,7 +53,8 @@ module Rubbs
 
         def break_line
           @lines << @line.rstrip
-          @line    = @sgr ? @sgr.dup : +''
+          sgr      = @sgr
+          @line    = sgr ? sgr.dup : +''
           @visible = 0
         end
       end

@@ -1,0 +1,9 @@
+module Rubbs
+  module Common
+    module Text
+      module Patterns
+        WHITESPACE: Regexp
+      end
+    end
+  end
+end

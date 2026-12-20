@@ -1,0 +1,107 @@
+module Rubbs
+  module Common
+    module Board
+      module Domain : Object
+        # What a setting may be: the type of its default is the type read.
+        type value = Integer | Float | bool | String | Array[String] | nil
+
+        # The blocks of a declaration are evaluated in the domain object, an
+        # instance of the board's own class.
+        type every = seconds | ^() [self: untyped] -> seconds?
+
+        # Asked for its truth only.
+        type condition = ^() [self: untyped] -> ::BasicObject
+
+        type work = ^() [self: untyped] -> void
+
+        type job = [ String, every?, condition?, Hash[Symbol, seconds], work ]
+
+        type database = [ Symbol, Array[Storage::Database::step], Storage::Database::options ]
+
+        type declarations = {
+          services: Array[Symbol],
+          settings: Hash[Symbol, value],
+          variables: Hash[Symbol, String],
+          jobs: Array[job],
+          databases: Hash[Symbol, database]
+        }
+
+        @databases: Hash[Symbol, Sequel::Database]?
+
+        @settings: Hash[Symbol, value]?
+
+        @services_made: Hash[Symbol, untyped]?
+
+        @jobs: Array[Thread]?
+
+        def self.included: (Module base) -> void
+
+        # The class that includes Domain is extended with ClassMethods.
+        def class: () -> ClassMethods
+
+        module ClassMethods : Module
+          @root: String?
+
+          @env_prefix: String?
+
+          @declared: declarations?
+
+          attr_writer root: String?
+
+          def root: () -> String
+
+          def env_prefix: (?String? value) -> String
+
+          def declared: () -> declarations
+
+          def environment_variables: () -> Array[String]
+
+          def setting: (Symbol name, ?value default, ?env: (String | Symbol)?, ?blank: bool) -> Symbol
+
+          def path: (Symbol name, String default, ?env: (String | Symbol)?, ?blank: bool) -> Symbol
+
+          def service: (Symbol name) { () [self: untyped] -> untyped } -> Symbol
+
+          def database: (
+            Symbol setting,
+            ?Array[Storage::Database::step] migrations,
+            ?name: Symbol | String,
+            ?timeout: Integer,
+            ?transaction_mode: Sequel::Database::transaction_mode?
+          ) -> database
+
+          def background: (
+            String name,
+            ?every: every?,
+            ?if: condition?,
+            **seconds options
+          ) { () [self: untyped] -> void } -> Array[job]
+        end
+
+        def self.read: (String | Symbol name, value default, ?blank: bool, ?prefix: String?) -> value
+
+        def self.cast: (String raw, value default) -> value
+
+        def services: () -> Hash[Symbol, untyped]
+
+        def databases: () -> Hash[Symbol, Sequel::Database]
+
+        def start: () -> self
+
+        def health: () -> Array[String]
+
+        def stop: () -> self
+
+        def drain: () -> self
+
+        private
+
+        def settings: () -> Hash[Symbol, value]
+
+        def services_made: () -> Hash[Symbol, untyped]
+
+        def jobs: () -> Array[Thread]
+      end
+    end
+  end
+end

@@ -1,0 +1,82 @@
+module Rubbs
+  module Common
+    module Files
+      module Xmodem
+        SOH: Integer
+
+        STX: Integer
+
+        EOT: Integer
+
+        ACK: Integer
+
+        NAK: Integer
+
+        CAN: Integer
+
+        SUB: Integer
+
+        CRC_START: Integer
+
+        BLOCK: Integer
+
+        BLOCK_1K: Integer
+
+        BLOCK_NUMBERS: Integer
+
+        BYTE_MASK: Integer
+
+        CANCEL_KEYS: Array[Integer]
+
+        CANCEL_COUNT: Integer
+
+        ABORT: String
+
+        WAIT: Integer
+
+        BLOCK_WAIT: Integer
+
+        TRIES: Integer
+
+        QUIET: Float
+
+        QUIET_MAX: Integer
+
+        TELNET_IAC: String
+
+        BINARY_ON: String
+
+        BINARY_OFF: String
+
+        MAX_RECEIVE: Integer
+
+        LIMIT: Integer
+
+        class Cancelled < StandardError
+        end
+
+        class Timeout < StandardError
+        end
+
+        class Hangup < StandardError
+        end
+
+        class TooLarge < StandardError
+        end
+
+        class Failed < StandardError
+        end
+
+        def self?.send_file: (_RawLine session, _ToS data, ?one_k: bool, ?wait: Integer | Float, ?telnet: bool) -> outcome
+
+        def self?.receive_file: (_RawLine session, ?max_bytes: Integer, ?wait: Integer | Float, ?limit: Integer | Float, ?telnet: bool) -> upload
+
+        def self?.checksum: (String bytes) -> Integer
+
+        def self?.blocks: (String data, Integer size) -> Array[String]
+
+        def self?.frame: (Integer number, String chunk, crc: bool) -> String
+      end
+    end
+  end
+end

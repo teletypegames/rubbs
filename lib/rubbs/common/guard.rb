@@ -35,7 +35,7 @@ module Rubbs
     #   failregex = ^\s*\S+ guard (?:login_failed|locked|probe|crowded) ip=<HOST>(?: |$)
     module Guard
       # The events Guard.report takes.
-      EVENTS = %i[login_failed locked probe crowded].freeze
+      EVENTS = %i[login_failed locked probe crowded].freeze #: Array[event]
       # The longest value of a fact in a line of the file, in characters.
       FACT_LENGTH = 40
 
@@ -65,7 +65,7 @@ module Rubbs
 
         private
 
-        def fact(value) = value.to_s.gsub(/[[:space:]]+/, '_')[0, FACT_LENGTH]
+        def fact(value) = value.to_s.gsub(/[[:space:]]+/, '_')[0, FACT_LENGTH] #: String
 
         def append(text)
           path = Rubbs.config.guard_log.to_s

@@ -109,7 +109,8 @@ module Rubbs
 
         # The declared sub-menus by name, the superclass's too.
         def sub_menus
-          @sub_menus ||= superclass.respond_to?(:sub_menus) ? superclass.sub_menus.dup : {}
+          parent = superclass #: singleton(Face)
+          @sub_menus ||= superclass.respond_to?(:sub_menus) ? parent.sub_menus.dup : {}
         end
 
         private
@@ -158,7 +159,10 @@ module Rubbs
       def cursors = @cursors ||= {}
 
       # The key of the main menu's item taken last.
-      def menu_cursor = cursors[self.class.main_menu]
+      def menu_cursor
+        menu = self.class.main_menu
+        menu && cursors[menu]
+      end
 
       # Whether the masthead is on the screen and the main menu goes under it
       # (set by #show_masthead, cleared by the menu).
@@ -213,7 +217,8 @@ module Rubbs
       # Shows the main menu (Face.main_menu) under what is on the screen and
       # runs the taken item. Returns +:log_off+ when the caller logs off.
       def main_menu_choice
-        self.class.main_menu.take(self)
+        menu = self.class.main_menu #: MainMenu
+        menu.take(self)
       end
 
       # Runs the main menu again and again until the caller logs off; a
@@ -233,9 +238,11 @@ module Rubbs
       def paint_reset = LG
 
       def define_service_readers
-        return unless @board.respond_to?(:services)
+        domain = @board #: Object?
+        return unless domain.respond_to?(:services)
 
-        @board.services.each do |name, service|
+        serving = domain #: Object & Common::Board::_Services
+        serving.services.each do |name, service|
           define_singleton_method(name) { service } unless respond_to?(name, true)
         end
       end

@@ -1,0 +1,57 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Trail < Data
+        # The mapping of a hunt's YAML, its keys as Strings.
+        type data = Hash[String, yaml]
+
+        attr_reader slug: String
+
+        attr_reader title: String
+
+        attr_reader intro: String
+
+        %a{pure} attr_reader opens: Time?
+
+        %a{pure} attr_reader closes: Time?
+
+        attr_reader authors: Array[String]
+
+        attr_reader steps: Array[Step]
+
+        attr_reader file: String
+
+        def self.new: (slug: String, title: String, intro: String, opens: Time?, closes: Time?, authors: Array[String], steps: Array[Step], file: String) -> instance
+
+        def self.keys: () -> Array[String]
+
+        def self.read: (String path) -> [Trail?, Array[String]]
+
+        def self.slug_of: (String path) -> String
+
+        def self.week_of: (String path) -> Time?
+
+        def self.local: (yaml text) -> Time?
+
+        def self.build: (String path, data data) -> [Trail, Array[String]]
+
+        def self.season_of: (String path, data data) -> [Time?, Time?]
+
+        # +list+ is the +steps+ of the YAML, whatever was written there.
+        def self.read_steps: (yaml list) -> [Array[Step], Array[String]]
+
+        def shape_problems: (?Array[String] unknown) -> Array[String]
+
+        def season_problems: () -> Array[String]
+
+        def part_problems: (Badges::Catalog catalog) -> Array[String]
+
+        def season?: (?Time now) -> bool
+
+        def past?: (?Time now) -> bool
+
+        def fragments: (Integer index) -> Array[String]
+      end
+    end
+  end
+end

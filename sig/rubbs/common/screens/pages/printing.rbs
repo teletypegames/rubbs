@@ -1,0 +1,15 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        module Printing
+          def print_lines: (::Rubbs::Modern::FrameBuffer frame, ::Array[_ToS] lines, ?x: ::Integer, ?y: ::Integer, ?limit: ::Integer?, ?clear: bool) -> ::Integer
+
+          private
+
+          def blank_row: (::Rubbs::Modern::FrameBuffer frame, ::Integer x, ::Integer row) -> void
+        end
+      end
+    end
+  end
+end

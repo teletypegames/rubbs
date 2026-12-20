@@ -1,0 +1,25 @@
+module Rubbs
+  module Common
+    module Storage
+      UNBOUND_DATABASE: Sequel::Database
+
+      class Model < Sequel::Model
+        self.@table: [Symbol, Symbol]?
+
+        self.@tables: Array[singleton(Model)]?
+
+        class Unbound < StandardError
+          def initialize: (?String? sql) -> void
+        end
+
+        def self.table: (_ToSym name, ?database: _ToSym) -> void
+
+        def self.table_name_and_database: () -> [Symbol, Symbol]?
+
+        def self.tables: () -> Array[singleton(Model)]
+
+        def self.bind: (Hash[Symbol, Sequel::Database] databases) -> void
+      end
+    end
+  end
+end

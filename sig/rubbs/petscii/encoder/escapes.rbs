@@ -1,0 +1,54 @@
+module Rubbs
+  module Petscii
+    class Encoder
+      module Escapes
+        @esc: String?
+
+        @wrapped: bool
+
+        @col: Integer
+
+        CSI_ACTIONS: Hash[String, Symbol]
+
+        ESCAPE_STARTS: Array[String]
+
+        private
+
+        # The encoder's and Sgr's, beside it in the encoder.
+        def clear: (String out) -> void
+
+        def home: (String out) -> void
+
+        def move: (Integer delta) -> void
+
+        def bytes: (String codes) -> String
+
+        def sgr: (Array[Integer] codes, String out) -> void
+
+        def escape: (String ch, String out) -> void
+
+        def finish_csi: (String esc, String final, String out) -> void
+
+        def count: (Array[Integer] nums) -> Integer
+
+        def csi_sgr: (Array[Integer] nums, String out) -> void
+
+        def csi_erase: (Array[Integer] nums, String out) -> void
+
+        def csi_position: (Array[Integer] nums, String out) -> void
+
+        def csi_up: (Array[Integer] nums, String out) -> void
+
+        def csi_down: (Array[Integer] nums, String out) -> void
+
+        def csi_right: (Array[Integer] nums, String out) -> void
+
+        def csi_left: (Array[Integer] nums, String out) -> void
+
+        def csi_column: (Array[Integer] nums, String out) -> void
+      end
+
+      include Escapes
+    end
+  end
+end

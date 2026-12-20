@@ -1,0 +1,46 @@
+module Rubbs
+  module Modern
+    class WindowContext
+      # A window with a list: a master/detail window, asked with respond_to?.
+      interface _Listed
+        def list_widget: () -> Widgets::ListBox[untyped]
+      end
+
+      @app: Application
+
+      # The values a board opened the window with (Application#show), as
+      # they came: the board's own objects.
+      @extras: Hash[Symbol, untyped]
+
+      @window: Window?
+
+      @kept: bool
+
+      attr_accessor window: Window?
+
+      attr_accessor kept: bool
+
+      def initialize: (Application app, Hash[Symbol, untyped] extras) -> void
+
+      attr_reader app: Application
+
+      attr_reader extras: Hash[Symbol, untyped]
+
+      def close: () -> void
+
+      def keep: () -> bool
+
+      def error!: (String message) -> bot
+
+      def form: () -> Window?
+
+      # The item of the board's list, whatever it is.
+      def selected: () -> untyped
+
+      def respond_to_missing?: (Symbol name, ?bool include_private) -> bool
+
+      # An extra, or a helper or method of the application: the board's own.
+      def method_missing: (Symbol name, *untyped args, **untyped kw) ?{ (?) -> untyped } -> untyped
+    end
+  end
+end

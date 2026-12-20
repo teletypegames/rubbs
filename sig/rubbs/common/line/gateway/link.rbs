@@ -1,0 +1,61 @@
+module Rubbs
+  module Common
+    module Line
+      class Gateway
+        class Link
+          @session: Session
+
+          @client: _Socket
+
+          @remote: BasicSocket
+
+          @bridge: AsciiBridge?
+
+          @idle: seconds?
+
+          @hung_up: bool
+
+          @heard: Float
+
+          @mu: Thread::Mutex
+
+          @negotiation: Negotiation
+
+          include Telnet::Codes
+
+          CHUNK: Integer
+
+          DATA_IAC: [String, String]
+
+          attr_reader received: Integer
+
+          def initialize: (Session session, BasicSocket remote, terminal: String, ?idle: seconds?, ?bridge: AsciiBridge?) -> void
+
+          def run: () -> bool
+
+          private
+
+          def negotiation: (String terminal, bool petscii) -> Negotiation
+
+          def downstream: () -> void
+
+          def deliver: (String data) -> void
+
+          def upstream: () -> void
+
+          def resize: (Array[Integer] sub) -> void
+
+          def escape: (String data) -> String
+
+          def send_remote: (String bytes) -> Integer?
+
+          def wait_remote: () -> bool
+
+          def heard: (String bytes) -> String
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

@@ -22,10 +22,10 @@ module Rubbs
           #
           # Returns +:ok+, +:cancelled+, +:timeout+ or +:hangup+.
           def run(files, wait:)
-            files = files.map { |name, data, mtime| [File.basename(name.to_s), data.to_s.b, mtime || Time.now] }
+            ready = files.map { |name, data, mtime| [File.basename(name.to_s), data.to_s.b, mtime || Time.now] } #: Array[ready]
             @out.emit(RZ_COMMAND)
             handshake(wait)
-            files.each_with_index { |file, i| send_file(*file, files[i..]) }
+            ready.each_with_index { |(name, data, mtime), i| send_file(name, data, mtime, ready.drop(i)) }
             finish
           rescue Cancelled, Timeout => e
             @out.emit(ABORT)
@@ -41,7 +41,7 @@ module Rubbs
             loop do
               @out.hex_header(ZRQINIT, [0, 0, 0, 0])
               header = @in.read_header(timeout: [ANSWER_WAIT, deadline - monotonic].min, interruptible: true)
-              return receiver(header) if header&.type == ZRINIT
+              return receiver(header) if header && header.type == ZRINIT
               raise Timeout if monotonic >= deadline
             end
           end

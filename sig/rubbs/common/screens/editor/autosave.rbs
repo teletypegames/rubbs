@@ -1,0 +1,39 @@
+module Rubbs
+  module Common
+    module Screens
+      class Editor
+        module Autosave
+          @session: _Line
+
+          @screen: Cursor
+
+          @buffer: TextBuffer
+
+          @autosave: seconds?
+
+          @on_autosave: (^(::String text) -> void)?
+
+          @saved_text: ::String
+
+          @due: ::Float
+
+          @last_key: ::Float
+
+          private
+
+          def now: () -> ::Float
+
+          def start_clock: () -> void
+
+          def next_key: () -> key
+
+          def idle_limit: () -> seconds
+
+          def due?: () -> boolish
+
+          def autosave: () -> void
+        end
+      end
+    end
+  end
+end

@@ -57,8 +57,8 @@ module Rubbs
         # loop itself is logged as +:fatal+ and raised, so the process ends and
         # its supervisor (Docker's restart policy) starts it again.
         def run
-          open_port
-          loop { serve(accept(@listener)) }
+          listener = open_port
+          loop { serve(accept(listener)) }
         rescue Interrupt
           stop
         rescue Drain
@@ -127,12 +127,14 @@ module Rubbs
         end
 
         def open_port
-          @listener = Listener.tcp('0.0.0.0', @port)
-          @port     = @listener.addr[1]
+          listener  = Listener.tcp('0.0.0.0', @port)
+          @listener = listener
+          @port     = listener.addr[1]
           Rubbs.log('server', "listening on port #{@port}", port: @port, rubbs: Rubbs.version)
           Server.current = self
           stop_on_term
           Rubbs.config.on_listen&.call(self)
+          listener
         end
 
         def stop_on_term

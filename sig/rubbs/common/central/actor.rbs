@@ -1,0 +1,47 @@
+module Rubbs
+  module Common
+    module Central
+      class Actor < Data
+        # What Actor.of asks of a call's session (a Line::Session, a
+        # Rubbs::Test::Session); the face only when it answers to it.
+        interface _Caller
+          def identity: () -> Auth::Identity
+
+          def caller_key: () -> ::String
+
+          def respond_to?: (::Symbol name, ?boolish include_all) -> bool
+
+          def face: () -> Line::Session::face?
+        end
+
+        attr_reader id: ::Integer?
+
+        attr_reader name: ::String?
+
+        attr_reader roles: ::Array[::String]
+
+        attr_reader caller_key: ::String?
+
+        attr_reader face: ::String?
+
+        def self.of: (_Caller session, ?name: ::String?) -> Actor
+
+        def self.guest: (?::String? name, ?caller_key: ::_ToS?, ?face: ::_ToS?) -> Actor
+
+        def self.nobody: () -> Actor
+
+        def self.new: (?id: ::Integer?, ?name: ::_ToS?, ?roles: ::Array[Auth::role], ?caller_key: ::_ToS?, ?face: ::_ToS?) -> instance
+
+        def initialize: (?id: ::Integer?, ?name: ::_ToS?, ?roles: ::Array[Auth::role], ?caller_key: ::_ToS?, ?face: ::_ToS?) -> void
+
+        def guest?: () -> bool
+
+        def account?: () -> bool
+
+        def role?: (*Auth::role roles) -> bool
+
+        def to_wire: () -> ::Hash[::String, ::Integer | ::String]
+      end
+    end
+  end
+end

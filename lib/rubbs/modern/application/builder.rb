@@ -56,7 +56,9 @@ module Rubbs
         def door(name, program = nil, label: nil, hint: nil)
           return @doors[name.name] = name if name.is_a?(Common::Call::Door)
 
-          @doors[name.to_sym] = Common::Call::Door.new(name, program, label: label, hint: hint)
+          given = program #: Common::Call::Door::program
+          door = Common::Call::Door.new(name, given, label: label, hint: hint)
+          @doors[name.to_sym] = door
         end
 
         # Declares doors given by the block (evaluated in the application when
@@ -163,7 +165,7 @@ module Rubbs
         # (evaluated in the application when chosen). The block, evaluated in
         # an ItemsBuilder, adds the board's own items before the pages.
         def help(titled = {}, about: nil, keys: [], **pages, &items)
-          @help = { about: about, keys: Array(keys), pages: titled.merge(pages), items: items }
+          @help = { about: about, keys: keys.is_a?(String) ? [keys] : Array(keys), pages: titled.merge(pages), items: items }
         end
 
         # Sets the block whose text is the right end of the statusbar,
@@ -192,7 +194,8 @@ module Rubbs
           add_doors(app)
           app.menubar   = build_menubar(app) unless @menus.empty? && @help.nil?
           app.statusbar = build_statusbar(app)
-          app.instance_exec(&@init_block) if @init_block
+          init = @init_block
+          app.instance_exec(&init) if init
           @desktop&.install(app)
           app.refresh_status
           @desktop&.show(app)
@@ -219,7 +222,10 @@ module Rubbs
         # board's: what the statusbar shows and the Keys page lists.
         def all_commands
           builtin = Command.builtin(with_menubar: !@menus.empty? || !@help.nil?)
-          @commands.reject { |name, _| builtin.key?(name) }.merge(builtin.to_h { |name, c| [name, @commands[name] || c] })
+          chosen = builtin.to_h do |name, c|
+            [name, @commands[name] || c] #: [Symbol, Command]
+          end
+          @commands.reject { |name, _| builtin.key?(name) }.merge(chosen)
         end
 
         private
@@ -242,14 +248,19 @@ module Rubbs
         end
 
         def add_doors(app)
-          Array(@doors_block && app.instance_exec(&@doors_block)).each { |door| app.doors[door.name] = door }
+          block = @doors_block or return
+
+          doors = Array(app.instance_exec(&block)) #: Array[Common::Call::Door]
+          doors.each { |door| app.doors[door.name] = door }
         end
 
         def app_services
-          return @services.dup.freeze if @services
+          services = @services
+          return services.dup.freeze if services
 
           board = Rubbs.config.board
-          (board.respond_to?(:services) ? board.services : {}).dup.freeze
+          found = board.respond_to?(:services) ? board.services : {} #: Application::services
+          found.dup.freeze
         end
 
         def on_app(block) = block && ->(app) { app.instance_exec(&block) }

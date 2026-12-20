@@ -1,0 +1,13 @@
+module Rubbs
+  module Common
+    module Line
+      module Listener
+        BACKLOG: Integer
+
+        def self.tcp: (String host, Integer port) -> TCPServer
+
+        def self.reuse_port?: () -> bool
+      end
+    end
+  end
+end

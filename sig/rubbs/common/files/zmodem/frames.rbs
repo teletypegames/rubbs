@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        module Frames
+          # What parsing gives: the header (nil for a broken one) and the bytes
+          # it took (nil when the buffer ends before the header does).
+          type parsed = [Header?, Integer?]
+
+          def self?.parse: (Array[Integer] buf) -> parsed
+
+          def self?.parse_frame: (Array[Integer] buf, Integer kind, Integer from) -> parsed
+
+          def self?.parse_hex: (Array[Integer] buf, Integer from) -> parsed
+
+          def self?.parse_bin: (Array[Integer] buf, Integer from, Integer crc_size) -> parsed
+
+          def self?.unescape: (Array[Integer] buf, Integer from, Integer count) -> [Array[Integer], Integer]?
+
+          def self?.crc_ok?: (Array[Integer] bytes, Integer crc_size) -> bool
+
+          def self?.header_of: (Array[Integer] bytes) -> Header
+        end
+      end
+    end
+  end
+end

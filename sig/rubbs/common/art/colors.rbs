@@ -1,0 +1,23 @@
+module Rubbs
+  module Common
+    class Art
+      module Colors
+        # Red, green and blue, 0-255 each.
+        type rgb = Array[Integer]
+
+        # +value+ is a palette entry as YAML gives it.
+        def color: (yaml value) -> Color
+
+        def ansi256: (rgb rgb) -> Integer
+
+        def rgb256: (Integer index) -> rgb
+
+        SYSTEM_RGB: Array[rgb]
+
+        def sgr: (Cell cell) -> String
+      end
+
+      extend Colors
+    end
+  end
+end

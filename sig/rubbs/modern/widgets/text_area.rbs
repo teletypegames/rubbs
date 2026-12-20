@@ -1,0 +1,78 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class TextArea < Widget
+        # What an edit runs, with the whole text.
+        interface _OnChange
+          def call: (String value, TextArea area) -> void
+        end
+
+        @lines: Array[String]
+
+        @max_length: Integer
+
+        @on_change: _OnChange?
+
+        @row: Integer
+
+        @col: Integer
+
+        @scroll: Integer
+
+        include Drawing
+
+        KEYS: Hash[Symbol, Symbol]
+
+        attr_accessor on_change: _OnChange?
+
+        def initialize: (?value: String, ?max_length: Integer, ?on_change: _OnChange?, **Widget::option kw) -> void
+
+        def focusable?: () -> true
+
+        def value: () -> String
+
+        def length: () -> Integer
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> (:handled | nil)
+
+        private
+
+        def sgr: () -> String?
+
+        def line: () -> String
+
+        def draw_row: (FrameBuffer frame, Integer row) -> void
+
+        def draw_cursor: (FrameBuffer frame) -> void
+
+        def left: () -> void
+
+        def right: () -> void
+
+        def up: () -> void
+
+        def down: () -> void
+
+        def to_start: () -> void
+
+        def to_end: () -> void
+
+        def go: (Integer row, Integer col) -> void
+
+        def split_line: () -> :handled
+
+        def backspace: () -> :handled
+
+        def join_with_line_above: () -> void
+
+        def insert: (String char) -> :handled
+
+        def changed: () -> :handled
+
+        def ensure_visible: () -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,6 @@
+module Rubbs
+  module Common
+    module Storage
+    end
+  end
+end

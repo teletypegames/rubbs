@@ -62,26 +62,20 @@ module Rubbs
 
         # The face of a modern terminal (see the class comment). <tt>goodbye:
         # false</tt> when the face says goodbye its own way.
-        def modern(face = nil, goodbye: true, &block)
-          @faces[:modern] = block || face
-          @own_goodbye << :modern unless goodbye
-        end
+        def modern(face = nil, goodbye: true, &block) = take_face(:modern, block || face, goodbye)
 
         # The face of a Commodore 64 (see the class comment). <tt>goodbye:
         # false</tt> when the face says goodbye its own way.
-        def petscii(face = nil, goodbye: true, &block)
-          @faces[:petscii] = block || face
-          @own_goodbye << :petscii unless goodbye
-        end
+        def petscii(face = nil, goodbye: true, &block) = take_face(:petscii, block || face, goodbye)
 
         # The board's own line on the goodbye screen (its sources, licence), or
         # a block given the call's context for a line of each call; +options+
         # are those of Rubbs::Common::Call::Goodbye.show (+clear+, +color+, +bar+, +art+).
         # <tt>goodbye false</tt> leaves the goodbye to the faces.
-        def goodbye(note = nil, **options, &dynamic)
+        def goodbye(note = nil, **options, &dynamic) # steep:ignore DifferentMethodParameterKind
           @goodbye = note != false
           @note    = dynamic || note || nil
-          @goodbye_options = options
+          @goodbye_options = options #: Call::Goodbye::options
         end
 
         # Idle seconds before a quiet caller is dropped (default IDLE); a block
@@ -128,9 +122,11 @@ module Rubbs
         # Returns +self+.
         def configure
           configure_names
-          @board = @domain&.new
+          domain = @domain
+          @board = domain.new if domain
           Rubbs.config.board = @board
-          @board.start if @board.respond_to?(:start)
+          starting = domain_answering(:start) #: (Object & _Starts)?
+          starting&.start
           @on_start.each { |hook| hook.call(@board) }
           configure_central_client
           configure_auth
@@ -158,6 +154,12 @@ module Rubbs
 
         private
 
+        def take_face(name, face, goodbye)
+          chosen = face #: face[Object?]
+          @faces[name] = chosen
+          @own_goodbye << name unless goodbye
+        end
+
         def configure_names
           config = Rubbs.config
           config.title      = @title
@@ -168,12 +170,25 @@ module Rubbs
 
         def configure_line
           config = Rubbs.config
-          config.idle_seconds     = @idle.respond_to?(:call) ? @idle.call(@board) : @idle
+          config.idle_seconds     = idle_seconds
           config.mouse            = @mouse && @faces.key?(:modern)
           config.mouse_on_connect = !@faces.key?(:petscii)
-          board = @board
-          config.on_session_end = ->(session) { @on_end.call(session, board) } if @on_end
-          config.health = -> { board.health } if board.respond_to?(:health)
+          board  = @board
+          on_end = @on_end
+          config.on_session_end = ->(session) { on_end.call(session, board) } if on_end
+          healthy = domain_answering(:health) #: (Object & _Health)?
+          return unless healthy
+
+          config.health = -> { healthy.health }
+        end
+
+        def idle_seconds
+          idle = @idle
+          if idle.respond_to?(:call)
+            callable = idle #: Object & _Idle[Object?]
+            return callable.call(@board)
+          end
+          idle #: seconds?
         end
 
         def face_flow(face, says_goodbye)
@@ -185,22 +200,17 @@ module Rubbs
           Call::Flow.define do
             login if asks
             flow steps
-            instance_exec(&farewell) if farewell
+            farewell&.call(self)
           end
-        end
-
-        # The goodbye step of the board's note, as a block for a Flow.define.
-        def goodbye_step
-          note    = @note
-          options = @goodbye_options || {}
-          proc { note.respond_to?(:call) ? goodbye(**options, &note) : goodbye(note, **options) }
         end
 
         def face_steps(face)
           board = @board
           case face
           when Call::Flow then face
-          when Proc then Call::Flow.define { instance_exec(board, &face) }
+          when Proc
+            steps = face #: ^(Object?) [self: Call::Flow] -> void
+            Call::Flow.define { instance_exec(board, &steps) }
           else Call::Flow.define { face.is_a?(Class) ? face(face) : app(face) }
           end
         end

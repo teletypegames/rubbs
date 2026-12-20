@@ -1,0 +1,8 @@
+module Rubbs
+  module Common
+    module Board
+      module Check
+      end
+    end
+  end
+end

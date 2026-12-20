@@ -1,0 +1,109 @@
+module Rubbs
+  module Common
+    class Season
+      type time_of_day = :dawn | :day | :dusk | :night
+
+      type season = :winter | :spring | :summer | :autumn
+
+      type layer = :snow | :pumpkin | :fireworks | :bunting
+
+      # A time zone: its name or a fixed offset ("+01:00"), or an object with +utc_offset_at+ or a
+      # TZInfo::Timezone, which Clock#offset asks first.
+      type zone = ::String | (::Object & _OffsetZone) | (::Object & _PeriodZone) | (::Object & _ToS)
+
+      # A zone that tells its offset from UTC at a Time.
+      interface _OffsetZone
+        def utc_offset_at: (::Time utc) -> ::Integer
+      end
+
+      # A zone with periods, a TZInfo::Timezone.
+      interface _PeriodZone
+        def period_for_utc: (::Time utc) -> _ZonePeriod
+      end
+
+      # A period of a _PeriodZone.
+      interface _ZonePeriod
+        def utc_total_offset: () -> ::Integer
+      end
+
+      # The days of a game jam: Dates, or "YYYY-MM-DD" Strings.
+      type jam = Range[Date] | Range[String]
+
+      @time: Time
+
+      @latitude: Float
+
+      @season: season
+
+      @sunrise: Time?
+
+      @sunset: Time?
+
+      @time_of_day: time_of_day
+
+      @layers: Array[layer]
+
+      LATITUDE: Float
+
+      LONGITUDE: Float
+
+      TWILIGHT: Integer
+
+      PUMPKIN: [Integer, Range[Integer]]
+
+      FIREWORKS_UNTIL: Integer
+
+      SNOW: Array[Integer]
+
+      SEASONS: Hash[Integer, season]
+
+      ZONES: Hash[String, [Integer, bool]]
+
+      OFFSET_RE: Regexp
+
+      attr_reader time: Time
+
+      attr_reader time_of_day: time_of_day
+
+      attr_reader season: season
+
+      attr_reader layers: Array[layer]
+
+      attr_reader sunrise: Time?
+
+      attr_reader sunset: Time?
+
+      def self.now: (?tz: zone, ?at: Time, ?jam: jam?, ?latitude: Float, ?longitude: Float) -> Season
+
+      def initialize: (Time time, ?jam: jam?, ?latitude: Float, ?longitude: Float) -> void
+
+      def dawn?: () -> bool
+
+      def day?: () -> bool
+
+      def dusk?: () -> bool
+
+      def night?: () -> bool
+
+      def layer?: (Symbol | String name) -> bool
+
+      def names: () -> Array[time_of_day | season | layer]
+
+      private
+
+      def local_sun: (Float latitude, Float longitude) -> ([Time, Time] | [nil, nil])
+
+      def find_time_of_day: () -> time_of_day
+
+      def sun_time_of_day: (Time sunrise, Time sunset) -> time_of_day
+
+      def find_layers: (jam? jam) -> Array[layer]
+
+      def pumpkin?: (Date date) -> bool
+
+      def fireworks?: (Date date) -> bool
+
+      def jam_day?: (jam? jam, Date date) -> bool
+    end
+  end
+end

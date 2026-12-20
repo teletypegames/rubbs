@@ -1,0 +1,13 @@
+module Rubbs
+  module Common
+    module Auth
+      class Service < Central::Service
+        def directory: () -> Directory
+
+        private
+
+        def outcome: (Identity | ::Symbol result) -> (::Symbol | { result: ::String, token: ::String })
+      end
+    end
+  end
+end

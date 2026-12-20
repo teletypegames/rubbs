@@ -1,0 +1,55 @@
+module Rubbs
+  module Common
+    module Web
+      class DiscordWebhook
+        @uri: URI::Generic?
+
+        @max: Integer
+
+        @relay: Line::RateLimit?
+
+        @embeds: bool
+
+        @timeout: Integer | Float
+
+        @label: String
+
+        MAX: Integer
+
+        RELAY_MAX: Integer
+
+        RELAY_WINDOW: Integer
+
+        TIMEOUT: Integer
+
+        SUPPRESS_EMBEDS: Integer
+
+        MARKDOWN: Regexp
+
+        def self.escape: (_ToS text) -> String
+
+        def self.clip: (_ToS text, Integer limit) -> String
+
+        attr_reader uri: URI::Generic?
+
+        def initialize: (
+          (String | URI::Generic)? url,
+          ?max: Integer,
+          ?relay_max: Integer?,
+          ?relay_window: Integer | Float,
+          ?embeds: bool,
+          ?timeout: Integer | Float,
+          ?label: String
+        ) -> void
+
+        def enabled?: () -> bool
+
+        def post: (_ToS content) -> Thread?
+
+        private
+
+        def deliver: (String payload) -> void
+      end
+    end
+  end
+end

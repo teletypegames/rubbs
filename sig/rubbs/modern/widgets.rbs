@@ -1,0 +1,28 @@
+module Rubbs
+  module Modern
+    module Widgets
+      WHEEL_STEP: Integer
+
+      def self.click_in?: (Event event, Widget::Rect bounds) -> bool
+
+      def self.wheel: (Event event, Widget::Rect bounds) -> Integer?
+
+      # What a widget that includes Drawing has.
+      interface _Bounded
+        def bounds: () -> Widget::Rect
+      end
+
+      module Drawing : _Bounded
+        private
+
+        def put: (FrameBuffer frame, Integer col, Integer row, String text, String? sgr) -> void
+
+        def put_ansi: (FrameBuffer frame, Integer col, Integer row, String text, String? sgr) -> void
+
+        def blank: (FrameBuffer frame, Integer row, String? sgr) -> void
+
+        def no_room?: () -> bool
+      end
+    end
+  end
+end

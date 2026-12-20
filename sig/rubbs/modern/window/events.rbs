@@ -1,0 +1,66 @@
+module Rubbs
+  module Modern
+    class Window < Widgets::Container
+      module Events : _Window
+        # A handler of HANDLERS, a private method of Events.
+        type handler = :moving_key_event | :drag_event | :zoom_key_event | :move_key_event | :click_event
+                     | :wheel_event | :focus_event | :hotkey_event | :close_key_event
+
+        @kbd_mode: mode?
+
+        @drag: drag?
+
+        @on_close: (on_close | false)?
+
+        @close_key: Widgets::Event::key_name?
+
+        HANDLERS: Array[handler]
+
+        def handle_event: (Widgets::Event event) -> outcome
+
+        private
+
+        # Placement's, beside it in the window.
+        def zoom_click?: (Widgets::Event event) -> bool?
+
+        def position: (Widgets::Event event) -> [Integer, Integer]
+
+        def corner?: (Widgets::Event event) -> bool
+
+        def start_drag: (mode mode, Widgets::Event event) -> :handled
+
+        def drag: (Widgets::Event event) -> :handled
+
+        def keyboard_move: (Widgets::Event event) -> :handled
+
+        def moving_key_event: (Widgets::Event event) -> (:handled | nil)
+
+        def drag_event: (Widgets::Event event) -> (:handled | bool | nil)
+
+        def zoom_key_event: (Widgets::Event event) -> (:handled | bool)
+
+        def move_key_event: (Widgets::Event event) -> (:handled | nil)
+
+        def click_event: (Widgets::Event event) -> (:close_window | :handled | nil)
+
+        def frame_click: (Widgets::Event event) -> (:close_window | :handled | nil)
+
+        def focus_at: (Integer x, Integer y) -> nil
+
+        def wheel_event: (Widgets::Event event) -> outcome
+
+        def focus_event: (Widgets::Event event) -> outcome
+
+        def plain_key: (Widgets::Event event) -> outcome
+
+        def hotkey_event: (Widgets::Event event) -> (:handled | :halt | nil)
+
+        def close_key_event: (Widgets::Event event) -> (:close_window | nil)
+
+        def close_gadget_at?: (Integer x, Integer y) -> bool
+
+        def hotkey_button: (Widgets::Event::key_name? key) -> Widgets::Button?
+      end
+    end
+  end
+end

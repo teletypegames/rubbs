@@ -95,7 +95,7 @@ module Rubbs
           unknown = options.keys - OPTIONS.keys
           raise ArgumentError, "unknown master/detail options: #{unknown.inspect}" unless unknown.empty?
 
-          @options = OPTIONS.merge(options)
+          @options = OPTIONS.merge(options) #: options[untyped]
           super(title: title, modal: false, maximizable: @options[:maximizable])
           self.theme = app.theme
           @app           = app
@@ -110,7 +110,7 @@ module Rubbs
         #
         # Returns +self+.
         def attach
-          @app.open_window(self)
+          app.open_window(self)
           reset_focus
           focus_manager.focus(@list_widget)
           reload_detail
@@ -126,7 +126,8 @@ module Rubbs
           scroll = keep_scroll && item ? @detail_view.scroll : 0
           @detail_view.lines  = detail_lines(item)
           @detail_view.scroll = scroll.clamp(0, [@detail_view.lines.size - @detail_view.bounds.height, 0].max)
-          @meta_label&.text = item ? @options[:bottom_meta].call(item) : ''
+          meta = @options[:bottom_meta]
+          @meta_label&.text = item && meta ? meta.call(item) : ''
         end
 
         # Replaces the list with +items+, selects the first one, and renders its
@@ -150,9 +151,9 @@ module Rubbs
         # the requested size, or the screen less 4 columns and 6 rows,
         # centred.
         def normal_rect
-          w = @options[:width]  || (@app.cols - 4)
-          h = @options[:height] || (@app.rows - 6)
-          [((@app.cols - w) / 2) + 1, ((@app.rows - h) / 2) + 1, w, h]
+          w = @options[:width]  || (app.cols - 4)
+          h = @options[:height] || (app.rows - 6)
+          [((app.cols - w) / 2) + 1, ((app.rows - h) / 2) + 1, w, h]
         end
 
         # Lays the window out at the given size (terminal resized, maximized,
@@ -168,7 +169,10 @@ module Rubbs
         private
 
         def detail_lines(item)
-          item.nil? ? [@options[:empty_message]] : Array(@render_detail.call(item, @detail_view.bounds.width - 1))
+          case item
+          when nil then [@options[:empty_message]]
+          else Array(@render_detail.call(item, @detail_view.bounds.width - 1))
+          end
         end
 
         def actions
@@ -183,12 +187,13 @@ module Rubbs
         end
 
         def build(items)
-          layout(*normal_rect)
+          x, y, width, height = normal_rect
+          layout(x, y, width, height)
           @list_widget = list(items)
           @detail_view = Widgets::ScrollView.new(lines: [])
           @meta_label  = Widgets::Label.new(text: '', style_key: :input_label) if @options[:bottom_meta]
           [@list_widget, @detail_view, @meta_label].compact.each { |w| add(w) }
-          @bar = ButtonBar.attach(self, @app, @actions)
+          @bar = ButtonBar.attach(self, app, @actions)
           place_panes
         end
 
@@ -196,7 +201,10 @@ module Rubbs
           list = Widgets::ListBox.new(items: items, label: ->(item) { "  #{@item_label.call(item)}".ljust(@list_w || 0) })
           list.on_select = ->(_, _) { reload_detail }
           on_activate = @options[:on_activate]
-          list.on_activate = ->(item, _) { on_activate.call(item, self) if item; :handled } if on_activate
+          return list unless on_activate
+
+          activate = ->(item, _) { on_activate.call(item, self) if item; :handled } #: ^(untyped, untyped) -> :handled
+          list.on_activate = activate
           list
         end
 

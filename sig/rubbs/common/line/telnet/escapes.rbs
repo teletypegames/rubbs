@@ -1,0 +1,45 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        module Escapes
+          @client: _Socket
+
+          @after_cr: bool?
+
+          SS3_START: String
+
+          CURSOR_KEYS: Hash[String, Symbol]
+
+          SS3_KEYS: Hash[String, Symbol]
+
+          CSI_KEYS: Hash[String, Symbol]
+
+          TILDE: String
+
+          TILDE_KEYS: Hash[Integer, Symbol]
+
+          MODIFIERS: Hash[Integer, String]
+
+          private
+
+          def read_escape_sequence: () -> (Symbol | Mouse::MouseEvent)
+
+          def escaped_key: (String? char) -> (Symbol | Mouse::MouseEvent)
+
+          def alt_enter: () -> :alt_enter
+
+          def alt_key: (String char) -> Symbol
+
+          def read_csi: () -> (Symbol | Mouse::MouseEvent)
+
+          def read_csi_parts: () -> [String, String]?
+
+          def with_modifier: (Symbol key, String params) -> Symbol
+
+          def csi_key: (String final, String params) -> Symbol
+        end
+      end
+    end
+  end
+end

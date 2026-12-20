@@ -1,0 +1,135 @@
+module Rubbs
+  module Test
+    class Session
+      # What a test puts among the keys: a key, or something that happens
+      # while the caller waits, called with the line when its turn comes.
+      type key = Common::Line::Telnet::key | ^(Session line) -> void | (Object & _Happening)
+
+      # Something that happens given as a callable that is no block (a
+      # Method): called with the line.
+      interface _Happening
+        def call: (Session line) -> void
+      end
+
+      # An event #achieve was told: its name and fields (the board's values).
+      type achievement = [Symbol, Hash[Symbol, untyped]]
+
+      include Common::Line::Notices
+
+      include Common::Line::Activities
+
+      include Common::Line::Goto
+
+      @keys: Array[key]
+
+      @petscii: bool
+
+      @term_cols: Integer
+
+      @term_rows: Integer
+
+      @session_id: String
+
+      @writes: Array[String]
+
+      @taken: Integer
+
+      @idle_seconds: Common::Line::seconds?
+
+      @forwarded: Hash[String, String]
+
+      @login_offer: [String, String]?
+
+      @identity: Common::Auth::Identity
+
+      @announcer: Common::Line::Session::_Announcer?
+
+      @achieved: Array[achievement]?
+
+      @mouse: bool?
+
+      attr_reader keys: Array[key]
+
+      attr_reader writes: Array[String]
+
+      attr_accessor term_cols: Integer
+
+      attr_accessor term_rows: Integer
+
+      attr_accessor idle_seconds: Common::Line::seconds?
+
+      attr_reader session_id: String
+
+      attr_accessor identity: Common::Auth::Identity
+
+      attr_accessor face: Common::Line::Session::face?
+
+      attr_accessor login_seen: Integer?
+
+      attr_reader forwarded: Hash[String, String]
+
+      attr_reader login_offer: [String, String]?
+
+      def initialize: (
+        ?keys: Array[key],
+        ?petscii: bool,
+        ?cols: Integer,
+        ?rows: Integer,
+        ?session_id: String,
+        ?identity: Common::Auth::Identity?,
+        ?forwarded: Hash[String, String],
+        ?login_offer: [String, String]?
+      ) -> void
+
+      def via: () -> String?
+
+      def forwarded_face: () -> Common::Line::Session::face?
+
+      def caller_ip: () -> String?
+
+      def settle: (**top) -> self
+
+      def petscii?: () -> bool
+
+      def petscii!: () -> Integer
+
+      def write: (_ToS text) -> nil
+
+      def write_raw: (_ToS bytes) -> nil
+
+      def readkey: (**top) -> key?
+
+      def announce: (String text) -> nil
+
+      def on_announce: (Common::Line::Session::_Announcer? handler) -> Common::Line::Session::_Announcer?
+
+      attr_reader announcer: Common::Line::Session::_Announcer?
+
+      def achieved: () -> Array[achievement]
+
+      def achieve: (Symbol name, **untyped fields) -> Common::Badges::Reporter::entry?
+
+      def output: () -> String
+
+      def raw: () -> String
+
+      def last: () -> String?
+
+      def take: () -> String
+
+      def line: () -> nil
+
+      def enable_mouse: () -> bool
+
+      def disable_mouse: () -> bool
+
+      def mouse_on?: () -> bool
+
+      def caller_key: () -> String
+
+      def hand_over: [T] () { (self line) -> T } -> T
+
+      def readline: (**top) -> String?
+    end
+  end
+end

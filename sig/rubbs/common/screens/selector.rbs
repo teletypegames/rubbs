@@ -1,0 +1,167 @@
+module Rubbs
+  module Common
+    module Screens
+      # +V+ is the type of the items' values, +X+ that of the +exits+,
+      # +item_exits+ and +back+ values.
+      class Selector[unchecked out V = untyped, unchecked out X = untyped]
+        type item_key = ::String | ::Symbol
+
+        # An SGR String on an ANSI line; a C64 colour (a code, a name) on a
+        # Rubbs::Petscii::CanvasMenu.
+        type color = ::String | ::Symbol | ::Integer
+
+        # A piece of a row: its text, its colour (a role of COLORS or a colour
+        # itself) and whether it is reversed.
+        type segment = [ ::String, color ] | [ ::String, color, bool ]
+
+        type exits[X] = ::Hash[::String, X] | ::Hash[::Symbol, X] | ::Hash[::String | ::Symbol, X]
+
+        # What #run answers: the taken item's value, an exit's value, an item
+        # exit's value with the lit item's, or +back+ (+nil+ when not given).
+        type result[V, X] = V | X | [ X, V ] | nil
+
+        type layout = Columns | Row
+
+        # The menu as a layout sees it.
+        interface _Laid
+          def page: () -> ::Integer
+
+          def width: () -> ::Integer
+
+          def index: () -> ::Integer
+
+          def selectable?: (::Integer index) -> bool
+
+          def cell: (::Integer index, ::Integer width) -> ::Array[segment]
+
+          def across_cells: () -> ::Array[segment]
+
+          def move: (::Integer dir) -> void
+
+          def jump: (::Integer index) -> void
+
+          def turn: (::Integer dir) -> void
+        end
+
+        @session: _Line
+
+        @items: ::Array[Item[V]]
+
+        @width: ::Integer
+
+        @layout: layout
+
+        @index: ::Integer
+
+        @numbers: bool
+
+        @hint: ::String?
+
+        @exits: ::Hash[key, X]
+
+        @item_exits: ::Hash[key, X]
+
+        @back: X?
+
+        # A CanvasMenu keeps nil for a colour the C64 has not.
+        @colors: ::Hash[::Symbol, color?]
+
+        @typed: ::String
+
+        @indent: ::Integer
+
+        # Set when the menu is drawn on the line.
+        @cursor: Cursor
+
+        @key_width: ::Integer?
+
+        class Item[unchecked out V = untyped] < ::Struct[::String | item_key | V | ::_ToS | color | bool | nil]
+          attr_accessor label: ::String
+
+          attr_accessor key: item_key?
+
+          attr_accessor value: V
+
+          attr_accessor about: ::_ToS?
+
+          attr_accessor color: color?
+
+          attr_accessor heading: bool?
+
+          def self.new: [V] (?label: ::String, ?key: item_key?, ?value: V, ?about: ::_ToS?, ?color: color?, ?heading: bool?) -> Item[V]
+
+          def initialize: (?label: ::String, ?key: item_key?, ?value: V, ?about: ::_ToS?, ?color: color?, ?heading: bool?) -> void
+
+          def selectable?: () -> bool
+        end
+
+        COLORS: ::Hash[::Symbol, color]
+
+        BACK_KEYS: ::Array[key]
+
+        PAGE_KEYS: ::Hash[key, ::Integer]
+
+        SIDE_KEYS: ::Hash[key, ::Integer]
+
+        STEP_KEYS: ::Hash[key, ::Integer]
+
+        MAX_DIGITS: ::Integer
+
+        DIGIT: ::Regexp
+
+        def self.item: [V] (::String label, ?key: item_key?, ?value: V?, ?about: ::_ToS?, ?color: color?) -> Item[V?]
+
+        def self.distinct: [I < Item[top]] (::Array[I] items, ?taken: ::Array[item_key?], ?log: ::String?) -> ::Array[I]
+
+        def self.heading: (?::String label) -> Item[nil]
+
+        # The other options are those of #initialize but +numbers+.
+        def self.list: [V, X] (_Line session, ::Array[V] objects, ?back: X?, **untyped) { (V object) -> _ToS } -> result[V?, X]
+
+        attr_reader index: ::Integer
+
+        attr_reader width: ::Integer
+
+        def initialize: (_Line session, ::Array[Item[V]] items, width: ::Integer, ?height: ::Integer?, ?columns: ::Integer, ?index: ::Integer?, ?numbers: bool, ?across: bool, ?hint: ::String?, ?exits: exits[X], ?item_exits: exits[X], ?back: X?, ?colors: ::Hash[::Symbol, color], ?fill: bool, ?indent: ::Integer) -> void
+
+        def run: () -> result[V, X]
+
+        def page: () -> ::Integer
+
+        def selectable?: (::Integer index) -> bool
+
+        def move: (::Integer dir) -> void
+
+        def jump: (::Integer index) -> void
+
+        def turn: (::Integer dir) -> void
+
+        private
+
+        def per_page: () -> ::Integer
+
+        def pages: () -> ::Integer
+
+        def item_rows: () -> ::Integer
+
+        def about?: () -> bool
+
+        def status?: () -> boolish
+
+        def rows: () -> ::Integer
+
+        def fold: (key key) -> key
+
+        def fold_keys: (exits[X] keys) -> ::Hash[key, X]
+
+        def read_key: () -> key
+
+        def first_index: (::Integer? index) -> ::Integer
+
+        def step: (::Integer from, ::Integer dir) -> ::Integer
+
+        def light: (::Integer index) -> void
+      end
+    end
+  end
+end

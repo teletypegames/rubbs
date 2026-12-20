@@ -1,0 +1,56 @@
+module Rubbs
+  class MultiRunner
+    # A number of seconds.
+    type seconds = Integer | Float
+
+    include Supervision
+
+    self.@loading: bool
+
+    self.@declared: Common::Board::BoardDefinition?
+
+    @root: String
+
+    @settings: Hash[String, Child::settings]
+
+    @state: String
+
+    @name: String
+
+    @only: Array[String]
+
+    @boards: Array[BoardRef::board]?
+
+    @children: Array[Child]
+
+    @output: Output?
+
+    STATUS_FILE: String
+
+    def self.discover: (String root) -> Array[BoardRef]
+
+    def self.loading?: () -> bool
+
+    def self.capture: () { () -> void } -> Common::Board::BoardDefinition?
+
+    def self.declare: (Common::Board::BoardDefinition definition) -> Common::Board::BoardDefinition
+
+    attr_writer boards: Array[BoardRef::board]?
+
+    attr_reader root: String
+
+    attr_reader state: String
+
+    def initialize: (?root: String, ?settings: Hash[String, Child::settings] | String, ?state: String, ?name: String, ?only: _ToS) -> void
+
+    def boards: () -> Array[BoardRef]
+
+    def run!: () -> nil
+
+    private
+
+    def output: () -> Output
+
+    def settings_for: (String name) -> Child::settings
+  end
+end

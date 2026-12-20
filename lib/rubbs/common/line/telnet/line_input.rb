@@ -7,6 +7,8 @@ module Rubbs
         # Line input of a telnet line: #readline echoes what the caller types,
         # with Backspace, on an ANSI terminal and a Commodore 64 alike.
         module LineInput
+          # @type instance: Session
+
           # The most bytes #readline keeps in a line; further characters are
           # dropped.
           MAX_LINE = 1024
@@ -93,7 +95,7 @@ module Rubbs
             return if line.empty?
 
             text = line.dup.force_encoding(Encoding::UTF_8)
-            line.replace((text.valid_encoding? ? text.chop : text.byteslice(0...-1)).b)
+            line.replace((text.valid_encoding? ? text.chop : text.byteslice(0...-1).to_s).b)
             write ERASE
             nil
           end
@@ -110,7 +112,7 @@ module Rubbs
           def echo_of(char, mask)
             return char if mask.nil?
 
-            utf8_tail?(char.b.getbyte(0)) ? '' : mask
+            utf8_tail?(char.b.ord) ? '' : mask
           end
         end
       end

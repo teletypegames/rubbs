@@ -32,7 +32,7 @@ module Rubbs
             @max   = max
             @mask  = mask
             @text  = +text.to_s
-            @text  = @text[0, max] if max
+            @text  = @text[0, max].to_s if max
           end
 
           # Answers +key+. Returns +:done+ on RETURN, +:cancel+ on a cancel
@@ -51,17 +51,22 @@ module Rubbs
           # is one.
           def tail(width)
             part = @text[-[width, 1].max..] || @text
-            @mask ? @mask * part.length : part
+            mask = @mask
+            mask ? mask * part.length : part
           end
 
           # The whole text as a screen shows it: the mask in place of each
           # character when there is one.
-          def shown = @mask ? @mask * @text.length : @text
+          def shown
+            mask = @mask
+            mask ? mask * @text.length : @text
+          end
 
           private
 
           def add(key)
-            @text << key if Text.printable?(key) && (@max.nil? || @text.length < @max)
+            max = @max
+            @text << key if Text.printable?(key) && (max.nil? || @text.length < max)
             nil
           end
         end

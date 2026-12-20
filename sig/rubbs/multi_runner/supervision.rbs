@@ -1,0 +1,57 @@
+module Rubbs
+  class MultiRunner
+    module Supervision
+      include Restarts
+
+      include Draining
+
+      @state: String
+
+      @children: Array[Child]
+
+      @revision: String?
+
+      @queue: Array[Child]
+
+      @stop: bool
+
+      @drain: bool
+
+      @last: Hash[Symbol, Float]
+
+      TICK: Integer
+
+      WATCH_EVERY: Integer
+
+      PROBE_EVERY: Integer
+
+      MEASURE_EVERY: Integer
+
+      STATUS_EVERY: Integer
+
+      private
+
+      def supervise: () -> void
+
+      def trap_signals: () -> void
+
+      def tick: (Float now) -> void
+
+      def every: (Symbol name, seconds seconds, Float now) { () -> void } -> void
+
+      def reap: (Float now) -> void
+
+      def start_due: (Float now) -> void
+
+      def write_status: () -> String?
+
+      def shutdown: () -> void
+
+      def stop_all: () -> void
+
+      def wait_for_children: (Float deadline) -> void
+
+      def monotonic: () -> Float
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        class Sender
+          # A file made ready to send: its base name, its bytes, its time.
+          type ready = [String, String, Time]
+
+          @in: Input
+
+          @out: Output
+
+          @window: Integer
+
+          def initialize: (_RawLine session, ?telnet: bool) -> void
+
+          def run: (Array[file] files, wait: Integer | Float) -> outcome
+
+          private
+
+          def handshake: (Integer | Float wait) -> void
+
+          def receiver: (Header header) -> void
+
+          def send_file: (String name, String data, Time mtime, Array[ready] rest) -> void
+
+          def offered: (String data, Header header) -> void
+
+          def finish: () -> :ok
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

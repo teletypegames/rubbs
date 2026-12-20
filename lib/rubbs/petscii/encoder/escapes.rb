@@ -30,17 +30,19 @@ module Rubbs
         # sequence acts when its final byte comes; one too long, or a
         # character set designation, is dropped.
         def escape(ch, out)
-          return @esc = (ESCAPE_STARTS.include?(ch) ? +ch : nil) if @esc.empty?
-          return @esc = nil if @esc.start_with?('(', ')')
+          esc = @esc or return
+          return @esc = (ESCAPE_STARTS.include?(ch) ? +ch : nil) if esc.empty?
+          return @esc = nil if esc.start_with?('(', ')')
 
-          @esc << ch
-          return @esc = nil if @esc.length > Modern::Ansi::MAX_CSI_LENGTH
+          esc << ch
+          return @esc = nil if esc.length > Modern::Ansi::MAX_CSI_LENGTH
 
-          finish_csi(ch, out) if ch.match?(ESCAPE_FINAL)
+          finish_csi(esc, ch, out) if ch.match?(ESCAPE_FINAL)
         end
 
-        def finish_csi(final, out)
-          params = @esc[1...-1]
+        # Acts on the CSI sequence +esc+, whose final byte is +final+.
+        def finish_csi(esc, final, out)
+          params = esc[1...-1].to_s
           @esc   = nil
           action = CSI_ACTIONS[final]
           send(action, params.delete('?').split(';').map(&:to_i), out) if action

@@ -105,11 +105,12 @@ module Rubbs
       #
       #   within("SEARCH: #{query}") { each_pick(…) { … } }
       def within(text, right = '')
+        # @type var before: [_ToS, String]?
         before = @title
         title(text, right)
         yield
       ensure
-        title(*before) if before
+        title(before[0], before[1]) if before
       end
 
       # A reversed cyan bar the width of the screen less its last column:
@@ -117,7 +118,8 @@ module Rubbs
       # cut where it would run into +right+.
       def title_bar(text, right = '')
         room = @cols - right.length - 1
-        bar  = " #{plain(text)}".ljust(room)[0, room] + "#{right} "
+        bar  = " #{plain(text)}".ljust(room)[0, room] #: String
+        bar += "#{right} "
         "#{CY}#{RV}#{bar}#{RO}#{LG}"
       end
 
@@ -142,8 +144,10 @@ module Rubbs
         lines.flat_map do |l|
           next [''] if l.to_s.empty?
 
-          indent = Modern::FrameBuffer.plain(l)[/\A */]
-          first, *rest = wrap(l, width)
+          indent  = Modern::FrameBuffer.plain(l)[/\A */] #: String
+          wrapped = wrap(l, width)
+          first   = wrapped[0]
+          rest    = wrapped.drop(1)
           next [first] if rest.empty?
 
           [first, *wrap(rest.join(' '), width - indent.size).map { |r| "#{indent}#{r}" }]

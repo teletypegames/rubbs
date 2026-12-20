@@ -47,7 +47,7 @@ module Rubbs
         # The tag #quit throws to #run and #press.
         QUIT = :bbs_pages_quit
         # The faces a runner draws for.
-        FACES = %i[modern petscii].freeze
+        FACES = %i[modern petscii].freeze #: Array[face]
         # What a modern terminal gets before the first screen and after a
         # #hand_over: the colours reset, the screen cleared, the cursor home.
         MODERN_CLEAR = "#{Modern::Ansi::RESET}#{Modern::Ansi::CLEAR}".freeze
@@ -102,6 +102,7 @@ module Rubbs
         # Returns the value given to #quit, +nil+ for an idle end. Raises
         # Rubbs::Common::Line::Hangup when the caller hangs up.
         def run(page = nil)
+          # @type var outer: announcer?
           outer = listen_announcements
           catch(QUIT) do
             start(page) if page
@@ -119,7 +120,8 @@ module Rubbs
         # Shows each notice waiting (#run), a Rubbs::Common::Screens::Notice
         # until a key. Returns +nil+.
         def show_announcements
-          show(Notice.new(@announcements.pop)) while @announcements && !@announcements.empty? && !@done
+          queue = @announcements or return
+          show(Notice.new(queue.pop)) until queue.empty? || @done
           nil
         end
 
@@ -177,8 +179,9 @@ module Rubbs
           return quit if @stack.size <= 1
 
           @stack.pop
-          page.resume
-          page
+          top = page #: Page
+          top.resume
+          top
         end
 
         # Puts +page+ in place of the one on top (Rubbs::Common::Screens::Page#enter). Returns
@@ -208,8 +211,9 @@ module Rubbs
           return unless @session.respond_to?(:on_announce)
 
           outer = @session.respond_to?(:announcer) ? @session.announcer : nil
-          @announcements = Thread::Queue.new
-          @session.on_announce(->(text) { @announcements << text })
+          queue = Thread::Queue.new #: Thread::Queue[String]
+          @announcements = queue
+          @session.on_announce(->(text) { queue << text })
           outer
         end
 

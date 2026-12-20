@@ -43,7 +43,7 @@ module Rubbs
         art: nil,
         greeting: Common::Call::Goodbye::GREETING
       )
-        screen = Screen.new(screen) unless screen.respond_to?(:say)
+        screen = screen_for(screen)
         width ||= bar_width(screen)
         screen.cls
         screen.puts
@@ -55,7 +55,22 @@ module Rubbs
         nil
       end
 
-      def self.bar_width(screen) = (screen.respond_to?(:cols) ? screen.cols : COLS) - 1
+      # +target+ when it is a screen (it answers +say+), else a Screen of the
+      # session +target+.
+      def self.screen_for(target)
+        screen = target #: _Screen
+        return screen if target.respond_to?(:say)
+
+        session = target #: Common::Screens::_Line
+        Screen.new(session)
+      end
+
+      def self.bar_width(screen)
+        return COLS - 1 unless screen.respond_to?(:cols)
+
+        sized = screen #: _Sized
+        sized.cols - 1
+      end
 
       # The QR code of +qr+ on +screen+, centred in +width+ columns, and a
       # blank line; nothing for +nil+ or an address too long.
@@ -87,7 +102,7 @@ module Rubbs
         screen.puts
       end
 
-      private_class_method :bar_width, :code, :bar_line, :hang_up
+      private_class_method :screen_for, :bar_width, :code, :bar_line, :hang_up
     end
   end
 end

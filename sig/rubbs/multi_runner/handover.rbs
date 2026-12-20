@@ -1,0 +1,134 @@
+module Rubbs
+  class MultiRunner
+    # What Handover needs of the board it hands over (a Child).
+    interface _HandedOver
+      def up?: () -> bool
+
+      def start: (String? revision, Float now) -> Integer
+
+      def stop: (Child::stop_reason reason, Float now) -> nil
+
+      def ended: (Process::Status status, Float now) -> Child::end_reason
+    end
+
+    module Handover : _HandedOver
+      # The old process of a hand-over, kept while the new one starts.
+      type previous = {
+        pid: Integer?,
+        revision: String?,
+        fingerprint: String?,
+        started: Float,
+        started_at: Time?
+      }
+
+      # A process of the board to drain: its id and the revision of its code.
+      type process = { pid: Integer?, revision: String? }
+
+      # An old process that drains.
+      type draining = { pid: Integer?, revision: String?, since: Time, deadline: Float }
+
+      # An old process that drains, as the state file says it.
+      type draining_fact = { pid: Integer?, revision: String?, since: String }
+
+      @settings: Child::settings
+
+      @pid: Integer?
+
+      @revision: String?
+
+      @fingerprint: String?
+
+      @started: Float
+
+      @started_at: Time?
+
+      @stopping: (Child::stop_reason | :handover)?
+
+      @deadline: Float
+
+      @reason: String?
+
+      @next: seconds
+
+      @restarts: Hash[Symbol, Integer]
+
+      @ready: bool?
+
+      @waiting: bool?
+
+      @draining: Array[draining]?
+
+      @previous: previous?
+
+      @ready_by: Float?
+
+      READY_WAIT: Integer
+
+      MAX_DRAINING: Integer
+
+      DRAIN_SLACK: Integer
+
+      attr_reader previous: previous?
+
+      attr_reader ready: bool?
+
+      attr_reader waiting: bool?
+
+      def ready!: () -> bool
+
+      def waiting!: () -> bool
+
+      def draining: () -> Array[draining]
+
+      def drains?: () -> bool
+
+      def handing_over?: () -> bool
+
+      def alive?: () -> bool
+
+      def hand_over: (String? revision, Float now) -> Integer
+
+      def settle: (Float now) -> (:handed | :given_up | nil)
+
+      def drain_all: (Float now) -> nil
+
+      def owns?: (Integer pid) -> bool
+
+      def reaped: (Integer pid, Process::Status status, Float now) -> Child::reap_reason
+
+      def kill_overdue_draining: (Float now) -> Array[draining]
+
+      def signal_others: (String name) -> nil
+
+      def handover_facts: () -> {
+        drains: bool,
+        ready: bool?,
+        waiting: bool?,
+        handing_over: Integer?,
+        draining: Array[draining_fact]
+      }
+
+      private
+
+      def current_process: () -> process
+
+      def draining_facts: () -> Array[draining_fact]
+
+      def drain_process: (previous | process process, Float now, ?keep: bool) -> Array[draining]
+
+      def drain_oldest: () -> void
+
+      def drain_limit: () -> Float
+
+      def previous_ended: () -> :previous_ended
+
+      def give_up: (Float now) -> :given_up
+
+      def restore: (previous previous, Process::Status status, Float now) -> :handover
+
+      def resume: (previous previous) -> void
+
+      def process_signal: (String name, Integer? pid) -> nil
+    end
+  end
+end

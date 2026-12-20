@@ -1,0 +1,16 @@
+# Corrections of stdlib signatures that are narrower than the libraries are,
+# needed by lib/rubbs/common/{files,storage,web}.
+
+class Addrinfo
+  # The node or the service may be nil (not both).
+  def self.getaddrinfo: (String? nodename, (String | Integer)? service, ?(Symbol | Integer)? family, ?(Symbol | Integer)? socktype, ?(Symbol | Integer)? protocol, ?Integer? flags) -> Array[Addrinfo]
+                      | ...
+end
+
+module Net
+  class HTTPRequest
+    # The path may be given as a URI.
+    def initialize: (URI::Generic path, ?Net::headers initheader) -> void
+                  | ...
+  end
+end

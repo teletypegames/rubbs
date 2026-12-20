@@ -154,7 +154,7 @@ module Rubbs
 
         # A parsed ZMODEM header: +type+ is the header type (ZRINIT, ZRPOS, ...),
         # +bytes+ the four data bytes.
-        Header = Struct.new(:type, :bytes) do
+        class Header < Struct.new(:type, :bytes) # rubocop:disable Style/StructInheritance
           # The data bytes read as a little-endian file offset.
           def position = bytes.each_with_index.sum { |b, i| b << (8 * i) }
           # The fourth data byte (ZF0).

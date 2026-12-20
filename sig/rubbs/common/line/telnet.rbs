@@ -1,0 +1,91 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        # What a key press reads as: a character, a special key's name or a
+        # mouse report.
+        type key = String | Symbol | Mouse::MouseEvent
+
+        @client: _Socket
+
+        @term_cols: Integer
+
+        @term_rows: Integer
+
+        @settled: bool?
+
+        @mouse_enabled: bool?
+
+        @petscii: Petscii::Encoder?
+
+        @naws_reported: bool?
+
+        @telnet_parser: Parser?
+
+        include Codes
+
+        include Mouse
+
+        include Keys
+
+        include Escapes
+
+        include LineInput
+
+        include Forwarded
+
+        MAX_COLS: Integer
+
+        MAX_ROWS: Integer
+
+        DEFAULT_COLS: Integer
+
+        DEFAULT_ROWS: Integer
+
+        MIN_COLS: Integer
+
+        MIN_ROWS: Integer
+
+        NAWS_SIZE: Integer
+
+        MAX_SUBNEGOTIATION: Integer
+
+        NEGOTIATION: String
+
+        def negotiate: () -> void
+
+        def naws_reported?: () -> bool
+
+        def settle: (?timeout: seconds, ?env: String?) -> self?
+
+        def petscii!: () -> void
+
+        def petscii?: () -> bool
+
+        def line: () -> _Socket
+
+        def resize!: (Integer cols, Integer rows) -> void
+
+        def write: (String data) -> Integer?
+
+        def write_raw: (String data) -> Integer?
+
+        private
+
+        def settled?: (String? env) -> bool?
+
+        def read_byte: (?seconds? timeout) -> (String | :timeout | nil)
+
+        def telnet_data: (Integer byte) -> Integer?
+
+        def telnet_parser: () -> Parser
+
+        def telnet_command: (Integer command, Parser::argument argument) -> void
+
+        def send_raw: (String data) -> Integer?
+
+        def monotonic: () -> Float
+      end
+    end
+  end
+end

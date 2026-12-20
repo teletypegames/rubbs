@@ -7,9 +7,11 @@ module Rubbs
       # hand it down the chain of receivers, tick while the caller is quiet,
       # and end at the idle limit.
       module EventLoop
+        # @type instance: Application
+
         # The receivers an event goes to after the window switching keys, in
         # order; the first that takes it ends the chain.
-        RECEIVERS = %i[window_event menubar_event statusbar_event root_event].freeze
+        RECEIVERS = %i[window_event menubar_event statusbar_event root_event].freeze #: Array[EventLoop::receiver]
 
         # Main event loop. Uses a short read timeout to fire periodic ticks for
         # UI polling (chat, clock) while still detecting hard idle disconnects.
@@ -88,13 +90,14 @@ module Rubbs
         def idle_tick
           @idle_elapsed += TICK_SECONDS
           tick!
-          return unless @idle_max && @idle_elapsed >= @idle_max
+          idle_max = @idle_max
+          return unless idle_max && @idle_elapsed >= idle_max
 
           @kept_on = false
           @on_idle&.call(self)
           return start_idle if @kept_on
 
-          Dialogs.message(self, "Disconnected after #{@idle_max.to_i}s idle.", title: 'Idle')
+          Dialogs.message(self, "Disconnected after #{idle_max.to_i}s idle.", title: 'Idle')
           render_screen
           sleep IDLE_MESSAGE_WAIT
           lose_line
@@ -125,7 +128,8 @@ module Rubbs
         # window's focused widget); otherwise the switching keys, then the
         # RECEIVERS. Returns +:halt+ to end the run.
         def dispatch(event)
-          return (@menubar.handle_event(event) == :halt ? :halt : nil) if @menubar&.open?
+          menubar = @menubar
+          return (menubar.handle_event(event) == :halt ? :halt : nil) if menubar&.open?
           return nil if switch_window(event)
 
           RECEIVERS.each do |receiver|
@@ -152,8 +156,8 @@ module Rubbs
 
         # The focused widget of the root panel, the background UI.
         def root_event(event)
-          @root_focus ||= Widgets::FocusManager.new(@root)
-          @root_focus.handle_focus_key(event) || @root_focus.dispatch(event)
+          focus = (@root_focus ||= Widgets::FocusManager.new(@root))
+          focus.handle_focus_key(event) || focus.dispatch(event)
         end
       end
     end

@@ -32,8 +32,8 @@ module Rubbs
         # on +app+.
         #
         # Returns the Stream window.
-        def self.open(app, **kw)
-          new(app: app, **kw).tap(&:attach)
+        def self.open(app, **)
+          new(app: app, **).tap(&:attach)
         end
 
         # The Rubbs::Modern::Widgets::ScrollView of past lines and the
@@ -42,7 +42,7 @@ module Rubbs
 
         # The options of ::new and their defaults.
         OPTIONS = {
-          initial_lines: [],
+          initial_lines: [], #: Array[_ToS]
           placeholder:   '',
           on_submit:     nil,
           on_poll:       nil,
@@ -78,7 +78,7 @@ module Rubbs
           unknown = options.keys - OPTIONS.keys
           raise ArgumentError, "unknown stream options: #{unknown.inspect}" unless unknown.empty?
 
-          @options = OPTIONS.merge(options)
+          @options = OPTIONS.merge(options) #: options
           super(title: title, modal: false, maximizable: @options[:maximizable])
           self.theme = app.theme
           @app = app
@@ -89,7 +89,7 @@ module Rubbs
         #
         # Returns +self+.
         def attach
-          @app.open_window(self)
+          app.open_window(self)
           reset_focus
           focus_manager.focus(@input)
           self
@@ -99,7 +99,7 @@ module Rubbs
         # returns to the history, drops the oldest beyond +buffer_size+, and
         # scrolls to the end. Does nothing without +on_poll+ or new lines.
         def tick(_app)
-          new_lines = @options[:on_poll]&.call(@app)
+          new_lines = @options[:on_poll]&.call(app)
           return if new_lines.nil? || new_lines.empty?
 
           @history.lines = (@history.lines + Array(new_lines)).last(@options[:buffer_size])
@@ -113,9 +113,9 @@ module Rubbs
         # the requested size, or the screen less 8 columns and 6 rows,
         # centred.
         def normal_rect
-          w = @options[:width]  || (@app.cols - 8)
-          h = @options[:height] || (@app.rows - 6)
-          [((@app.cols - w) / 2) + 1, ((@app.rows - h) / 2) + 1, w, h]
+          w = @options[:width]  || (app.cols - 8)
+          h = @options[:height] || (app.rows - 6)
+          [((app.cols - w) / 2) + 1, ((app.rows - h) / 2) + 1, w, h]
         end
 
         # History on top, the input line under it, the button row at the
@@ -126,7 +126,8 @@ module Rubbs
           scroll_to_end
           @input.layout(x + 2, y + height - 3, width - 4, 1)
           @input.send(:adjust_scroll)
-          ButtonBar.place(self, @bar[:widgets], @bar_descriptors) if @bar
+          bar = @bar
+          ButtonBar.place(self, bar[:widgets], @bar_descriptors) if bar
         end
 
         private
@@ -139,21 +140,22 @@ module Rubbs
           @input.on_submit = method(:handle_input_submit)
           add(@history)
           add(@input)
-          layout(*normal_rect)
+          x, y, width, height = normal_rect
+          layout(x, y, width, height)
           attach_close_button if @options[:close_button]
-          place(*normal_rect)
+          place(x, y, width, height)
         end
 
         def attach_close_button
           @bar_descriptors = [{ label: @options[:close_label], cancel: true }]
-          @bar = ButtonBar.attach(self, @app, @bar_descriptors)
+          @bar = ButtonBar.attach(self, app, @bar_descriptors)
         end
 
         def handle_input_submit(value, _input)
           text = value.to_s
           return :handled if text.strip.empty?
 
-          result = @options[:on_submit]&.call(text, @app)
+          result = @options[:on_submit]&.call(text, app)
           @input.value = '' unless result == :keep
           :handled
         end

@@ -1,0 +1,35 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        class Output
+          @session: _RawWriter
+
+          @telnet: bool
+
+          @crc32: bool
+
+          attr_writer crc32: bool
+
+          def initialize: (_RawWriter session, telnet: bool) -> void
+
+          def hex_header: (Integer type, Array[Integer] bytes) -> void
+
+          def bin_header: (Integer type, Array[Integer] bytes) -> void
+
+          def position_header: (Integer type, Integer pos) -> void
+
+          def offer: (String info) -> void
+
+          def subpacket: (String data, Integer frameend) -> void
+
+          def emit: (String bytes) -> void
+
+          private
+
+          def crc: (String bytes) -> String
+        end
+      end
+    end
+  end
+end

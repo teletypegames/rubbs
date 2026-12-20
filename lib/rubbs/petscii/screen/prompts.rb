@@ -93,8 +93,8 @@ module Rubbs
             width:      @cols - 1,
             height:     page_size,
             hint:       pick_hint(commands.merge(item_commands)),
-            exits:      commands.keys.to_h { |k| [k, k] }.merge('q' => nil),
-            item_exits: item_commands.keys.to_h { |k| [k, k] }
+            exits:      to_themselves(commands.keys).merge('q' => nil),
+            item_exits: to_themselves(item_commands.keys)
           ) do |item|
             plain(label.call(item))
           end
@@ -120,10 +120,18 @@ module Rubbs
         # Returns the key taken; <tt>'q'</tt> for ← or RUN/STOP.
         def actions(*actions)
           puts
-          menu(actions.map { |k, label| Common::Screens::Selector.item(label, key: k, value: k) }, across: true, back: 'q')
+          items = actions.map { |k, label| Common::Screens::Selector.item(label, key: k, value: k) }
+          menu(items, across: true, back: 'q') #: String
         end
 
         private
+
+        # Each of +keys+ mapped to itself.
+        def to_themselves(keys)
+          keys.to_h do |k|
+            [k, k] #: [String, String]
+          end
+        end
 
         # The hint row of #pick: its commands, or PICK_HINT.
         def pick_hint(commands)

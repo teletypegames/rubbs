@@ -1,0 +1,105 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        @session: _Session
+
+        @face: face
+
+        @charset: charset
+
+        @stack: ::Array[Page]
+
+        @done: bool
+
+        @fired: ::Hash[[ ::Integer, ::Integer ], ::Float]
+
+        # Whatever a page gave #quit: the board's own value.
+        @result: top
+
+        @line: Line?
+
+        @announcements: ::Thread::Queue[::String]?
+
+        extend Keymap
+
+        include Answering
+
+        include Printing
+
+        # The Keymap DSL as this class and its subclasses see it: the block runs
+        # in an instance of the class that declares it, and a key matched by
+        # Strings or Regexps only is a String, by Symbols only a Symbol.
+        def self.key: (*::String | ::Regexp | ::Array[::String | ::Regexp] keys) { (::String key) [self: instance] -> void } -> Pages::Keymap::Binding
+                    | (*::Symbol | ::Array[::Symbol] keys) { (::Symbol key) [self: instance] -> void } -> Pages::Keymap::Binding
+                    | (*Pages::Keymap::matcher | ::Array[Pages::Keymap::matcher] keys) { (key key) [self: instance] -> void } -> Pages::Keymap::Binding
+
+        def self.every: (seconds seconds) { () [self: instance] -> void } -> Pages::Keymap::Timer
+
+        QUIT: ::Symbol
+
+        FACES: ::Array[face]
+
+        MODERN_CLEAR: ::String
+
+        MODERN_RESTORE: ::String
+
+        attr_reader session: _Session
+
+        attr_reader face: face
+
+        attr_reader charset: charset
+
+        attr_reader stack: ::Array[Page]
+
+        %a{pure}
+        attr_reader line: Line?
+
+        attr_reader result: top
+
+        def initialize: (_Session session, ?face: face?, ?charset: charset) -> void
+
+        def petscii?: () -> bool
+
+        %a{pure}
+        def page: () -> Page?
+
+        def run: (?Page? page) -> top
+
+        def show_announcements: () -> nil
+
+        def start: (Page page) -> ::String
+
+        def show_notices: () -> nil
+
+        def show_notice: (::Rubbs::Common::Line::Notice notice) -> void
+
+        def press: (key key) -> bool
+
+        def done?: () -> bool
+
+        def handle: (key key) -> Keymap::Binding?
+
+        def draw: (screen screen) -> void
+
+        def push: (Page page) -> Page
+
+        def back: () -> Page
+
+        def replace: (Page page) -> Page
+
+        def reset: (Page page) -> Page
+
+        def quit: (?top value) -> bot
+
+        private
+
+        def listen_announcements: () -> announcer?
+
+        def press!: (key key) -> ::String
+
+        def put: (Page page) -> Page
+      end
+    end
+  end
+end

@@ -1,0 +1,29 @@
+module Rubbs
+  module Common
+    module Files
+      module Xmodem
+        class Sender
+          include Wire
+
+          @cans: Integer?
+
+          def initialize: (_RawLine session, ?telnet: bool) -> void
+
+          def run: (String data, one_k: bool, wait: Integer | Float) -> outcome
+
+          private
+
+          def send_blocks: (String data, bool one_k, Integer | Float wait) -> void
+
+          def handshake: (Integer | Float wait) -> bool
+
+          def deliver: (String bytes) -> void
+
+          def answer: () -> (Integer | :timeout)
+
+          def read: (Integer | Float timeout) -> (Integer | :timeout)
+        end
+      end
+    end
+  end
+end

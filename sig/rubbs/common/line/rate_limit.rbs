@@ -1,0 +1,89 @@
+module Rubbs
+  module Common
+    module Line
+      class RateLimit
+        # What the events are counted by: a caller, an address, a whole board.
+        type key = String | Symbol | Integer
+
+        # Where a limit keeps the times of its events.
+        interface _Events
+          def now: () -> Float
+          def since: (key key, Float start) -> Array[Float]
+          def add: (key key, Float time) -> void
+        end
+
+        # The line a caller's key is made of.
+        interface _Caller
+          def session_id: () -> String
+          def caller_ip: () -> String?
+          def line: () -> _Peered?
+          def respond_to?: (Symbol name) -> bool
+        end
+
+        @limit: Integer
+
+        @per: seconds
+
+        @events: _Events
+
+        LOCK: Monitor
+
+        def self.caller_key: (_Caller session) -> String
+
+        def self.peer: (_Caller session) -> String?
+
+        def self.allow_all?: (Array[[RateLimit, key]] checks) -> bool
+
+        def initialize: (limit: Integer, per: seconds, ?store: Sequel::Database?, ?name: _ToS?) -> void
+
+        attr_reader name: String?
+
+        def allow?: (key key) -> bool
+
+        def room?: (key key) -> bool
+
+        def record: (key key) -> nil
+
+        def wait: (key key) -> Float
+
+        private
+
+        def recent: (key key) -> Array[Float]
+
+        class Memory
+          @times: Hash[key, Array[Float]]
+
+          @pruned: Float
+
+          def initialize: () -> void
+
+          def now: () -> Float
+
+          def since: (key key, Float start) -> Array[Float]
+
+          def add: (key key, Float time) -> Array[Float]
+
+          private
+
+          def prune: (Float start) -> void
+        end
+
+        class Table
+          @events: Sequel::Dataset[Sequel::row]
+
+          @name: String
+
+          NAME: Symbol
+
+          def initialize: (Sequel::Database db, String name) -> void
+
+          def now: () -> Float
+
+          def since: (key key, Float start) -> Array[Float]
+
+          def add: (key key, Float time) -> Integer
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,98 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Desktop < Container
+        type kind = :art | :line | :widget | :button
+
+        # Where an item goes, in the words of
+        # Rubbs::Modern::Application::DesktopBuilder.
+        type place_value = Integer | Symbol | bool
+
+        type place = Hash[Symbol, place_value]
+
+        # The blocks of the declaration; each runs in the application.
+        type text = ^() [self: Application] -> _ToS
+
+        type maker = ^() [self: Application] -> Widget
+
+        type action = ^() [self: Application] -> void
+
+        # What an item holds, by its kind: the lines of an +:art+, the text
+        # of a +:line+ (or the block giving it), the block making a
+        # +:widget+, the label and the block of a +:button+.
+        type content = Array[String] | String | text | maker | [String, action?] | nil
+
+        # A widget of the board that moves with the clock.
+        interface _Ticking
+          def tick: () -> void
+        end
+
+        class Item < Struct[kind | content | Symbol | place | nil]
+          attr_accessor kind: kind
+
+          attr_accessor content: content
+
+          attr_accessor style: Symbol?
+
+          attr_accessor place: place
+
+          def self.new: (kind: kind, content: content, style: Symbol?, place: place) -> instance
+        end
+
+        @app: Application
+
+        @placed: Array[[Item, Array[Widget]]]
+
+        @area: [Integer, Integer, Integer, Integer]?
+
+        @area_rect: Widget::Rect?
+
+        def initialize: (Application app, Array[Item] items) -> void
+
+        def tick: () -> void
+
+        def widget: (?Integer index) -> Widget?
+
+        def render: (FrameBuffer frame) -> void
+
+        private
+
+        def widgets_of: (Item item) -> Array[Widget]
+
+        def art_lines: (Item item) -> Array[String]
+
+        def style_of: (Item item) -> Symbol
+
+        def make_widget: (Item item) -> Widget
+
+        def button_of: (Item item) -> Button
+
+        def text_of: (Item item) -> String
+
+        def refresh_lines: () -> void
+
+        def label_of: (Widget? widget) -> Label
+
+        def art_width: (Widget widget) -> Integer
+
+        def place_all: (Widget::Rect area) -> void
+
+        def place_item: (Item item, Array[Widget] widgets, Widget::Rect area) -> void
+
+        def lay_out: (Item item, Array[Widget] widgets, Integer x, Integer y, Integer width) -> void
+
+        def height_of: (Item item) -> Integer
+
+        def item_width: (Item item, Array[Widget] widgets, Widget::Rect area) -> Integer
+
+        def button_label: (Widget? widget) -> String
+
+        def number: (place place, Symbol key, ?Integer default) -> Integer
+
+        def row: (place place, Widget::Rect area, Integer height) -> Integer
+
+        def column: (place place, Widget::Rect area, Integer width) -> Integer
+      end
+    end
+  end
+end

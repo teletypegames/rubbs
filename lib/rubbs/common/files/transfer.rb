@@ -15,7 +15,7 @@ module Rubbs
       #   screen.say(Rubbs::Common::Files::Transfer.result(result, protocol, 'GAME.PRG'))
       module Transfer
         # The protocols and their names.
-        PROTOCOLS = { zmodem: 'ZMODEM', xmodem_1k: 'XMODEM-1K', xmodem: 'XMODEM' }.freeze
+        PROTOCOLS = { zmodem: 'ZMODEM', xmodem_1k: 'XMODEM-1K', xmodem: 'XMODEM' }.freeze #: Hash[protocol, String]
 
         # The name of +protocol+.
         def self.label(protocol) = PROTOCOLS.fetch(protocol)
@@ -30,9 +30,10 @@ module Rubbs
                    else Xmodem.send_file(session, data)
                    end
           transferred(result, protocol, name, data)
-          raise Line::Hangup if result == :hangup
-
-          result
+          case result
+          when :hangup then raise Line::Hangup
+          else result
+          end
         end
 
         # The message of the +transfer+ line (::send) by the result of a
@@ -97,9 +98,10 @@ module Rubbs
         def self.receive(session, max_bytes:, wait: Xmodem::WAIT)
           result = Xmodem.receive_file(session, max_bytes: max_bytes, wait: wait)
           received(result)
-          raise Line::Hangup if result == :hangup
-
-          result
+          case result
+          when :hangup then raise Line::Hangup
+          else result
+          end
         end
 
         # The +transfer+ line of an upload: +received+ with its +bytes+, or

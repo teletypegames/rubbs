@@ -1,0 +1,90 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        # A line the mouse modes are written to.
+        interface _Written
+          def write: (String data) -> Integer?
+        end
+
+        module Mouse : _Written
+          @client: _Socket
+
+          @mouse_enabled: bool?
+
+          @petscii: Petscii::Encoder?
+
+          MOUSE_ON: String
+
+          MOUSE_OFF: String
+
+          MOUSE_PRESS: String
+
+          MOUSE_RELEASE: String
+
+          SGR_MOUSE: String
+
+          SGR_MOUSE_FIELDS: Integer
+
+          X10_OFFSET: Integer
+
+          MOUSE_BUTTON_BITS: Integer
+
+          X10_RELEASE: Integer
+
+          MOUSE_MOTION: Integer
+
+          MOUSE_WHEEL: Integer
+
+          MOUSE_MODIFIERS: Hash[Integer, MouseEvent::modifier]
+
+          MOUSE_BUTTONS: Array[MouseEvent::button]
+
+          class MouseEvent < Struct[untyped]
+            type kind = :press | :release | :move | :wheel
+
+            type button = :left | :middle | :right | :none | :up | :down
+
+            type modifier = :shift | :meta | :ctrl
+
+            attr_accessor kind: kind
+
+            attr_accessor button: button
+
+            attr_accessor x: Integer
+
+            attr_accessor y: Integer
+
+            attr_accessor mods: Array[modifier]
+
+            def self.new: (kind: kind, button: button, x: Integer, y: Integer, ?mods: Array[modifier]) -> instance
+          end
+
+          def enable_mouse: () -> void
+
+          def mouse_on?: () -> bool
+
+          def disable_mouse: () -> void
+
+          private
+
+          def mouse_report: (String params, String final) -> (MouseEvent | :escape | nil)
+
+          def x10_mouse: () -> MouseEvent
+
+          def sgr_mouse: (String params, String final) -> (MouseEvent | :escape)
+
+          def sgr_mouse?: (String params, String final) -> bool
+
+          def decode_mouse: (Integer b, Integer x, Integer y, pressed: bool) -> MouseEvent
+
+          def mouse_modifiers: (Integer b) -> Array[MouseEvent::modifier]
+
+          def wheel: (Integer b) -> [:wheel, :up | :down]
+
+          def click: (Integer b, bool pressed) -> [:move | :press | :release, MouseEvent::button]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,65 @@
+module Rubbs
+  module Common
+    module Screens
+      class Selector[unchecked out V = untyped, unchecked out X = untyped]
+        class Columns
+          @count: ::Integer
+
+          @columns: ::Integer
+
+          @height: ::Integer
+
+          attr_reader height: ::Integer
+
+          attr_reader columns: ::Integer
+
+          def initialize: (::Integer count, height: ::Integer?, columns: ::Integer, fill: bool) -> void
+
+          def item_rows: () -> ::Integer
+
+          def per_page: () -> ::Integer
+
+          def pages: () -> ::Integer
+
+          def page_of: (::Integer index) -> ::Integer
+
+          def line_of: (::Integer index) -> ::Integer
+
+          def column_of: (::Integer index, ::Integer width) -> ::Integer
+
+          def segments: (::Integer number, _Laid selector) -> ::Array[segment]
+
+          def side: (_Laid selector, ::Integer dir) -> void
+
+          private
+
+          def same_page?: (_Laid selector, ::Integer target) -> bool
+
+          def column_from: (_Laid selector, ::Integer target) -> ::Array[::Integer]
+        end
+
+        class Row
+          @count: ::Integer
+
+          def initialize: (::Integer count) -> void
+
+          def item_rows: () -> ::Integer
+
+          def per_page: () -> ::Integer
+
+          def pages: () -> ::Integer
+
+          def page_of: (::Integer _index) -> ::Integer
+
+          def line_of: (::Integer _index) -> ::Integer
+
+          def column_of: (::Integer _index, ::Integer _width) -> ::Integer
+
+          def segments: (::Integer _number, _Laid selector) -> ::Array[segment]
+
+          def side: (_Laid selector, ::Integer dir) -> void
+        end
+      end
+    end
+  end
+end

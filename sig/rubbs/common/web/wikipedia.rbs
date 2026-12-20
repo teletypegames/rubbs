@@ -1,0 +1,14 @@
+module Rubbs
+  module Common
+    module Web
+      class Wikipedia < MediaWiki
+        class Error < MediaWiki::Error
+        end
+
+        def initialize: (user_agent: String, ?rate: Integer, ?max_wait: Integer | Float) -> void
+
+        def get: (String lang, **MediaWiki::param params) -> MediaWiki::answer
+      end
+    end
+  end
+end

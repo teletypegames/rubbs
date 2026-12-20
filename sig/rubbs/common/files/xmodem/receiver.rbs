@@ -1,0 +1,45 @@
+module Rubbs
+  module Common
+    module Files
+      module Xmodem
+        class Receiver
+          include Wire
+
+          include BlockReader
+
+          @deadline: Float
+
+          @next: Integer
+
+          @errors: Integer
+
+          START_EVERY: Integer
+
+          CRC_TRIES: Integer
+
+          PURGE_QUIET: Integer
+
+          def initialize: (_RawLine session, ?telnet: bool) -> void
+
+          def run: (max_bytes: Integer, wait: Integer | Float, limit: Integer | Float) -> upload
+
+          private
+
+          def receive: (Integer max_bytes, Integer | Float wait, Integer | Float limit) -> String
+
+          def start: (Integer | Float wait) -> Integer
+
+          def next_head: () -> Integer
+
+          def head_within: (Integer | Float seconds, ?keys: bool) -> Integer?
+
+          def cancel_count: (Integer byte, Integer cans, bool keys) -> Integer
+
+          def take: (Integer head, String data, Integer max_bytes) -> void
+
+          def refuse: (singleton(StandardError) error) -> void
+        end
+      end
+    end
+  end
+end

@@ -59,6 +59,13 @@ class BadgesTest < Minitest::Test
     end
   end
 
+  def test_the_boards_may_come_from_any_callable
+    Badges.catalog.boards = %w[a b].method(:dup)
+    assert_equal %w[a b], Badges.catalog.boards
+    Badges.catalog.boards = -> { 'c' }
+    assert_equal %w[c], Badges.catalog.boards
+  end
+
   def test_the_measures
     facts = [fact('read', kind: 'rfc', ref: '1'), fact('read', kind: 'rfc', ref: '1'),
              fact('read', kind: 'rfc', ref: '2', call: 'c2')]

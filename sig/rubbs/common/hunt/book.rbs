@@ -1,0 +1,54 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Book
+        # The files and when each was last changed: what tells a change.
+        type stamp = Array[[String, Float]]
+
+        @dir: String?
+
+        @every: Integer | Float
+
+        @mutex: Thread::Mutex
+
+        @trails: Hash[String, Trail]
+
+        @checked: Time?
+
+        @stamp: stamp?
+
+        %a{pure} attr_reader dir: String?
+
+        def initialize: (String? dir, ?every: Integer | Float) -> void
+
+        def files: () -> Array[String]
+
+        def trails: () -> Hash[String, Trail]
+
+        def []: (_ToS slug) -> Trail?
+
+        def in_season: (?Time now) -> Trail?
+
+        def past: (?Time now) -> Array[Trail]
+
+        def problems: (?Badges::Catalog catalog) -> Array[String]
+
+        def reload!: () -> self
+
+        private
+
+        def refresh: () -> void
+
+        def stamp: () -> stamp
+
+        def load: (stamp stamp) -> void
+
+        def usable: (String path) -> Trail?
+
+        def file_problems: (String path, Trail? trail, Array[String] wrong, Badges::Catalog catalog) -> Array[String]
+
+        def overlaps: (Array[Trail] trails) -> Array[String]
+      end
+    end
+  end
+end

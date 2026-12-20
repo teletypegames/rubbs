@@ -1,0 +1,47 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Button < Widget
+        # What a click runs; +:halt+ from it ends the application, and
+        # anything else it gives (the board's) is let go.
+        interface _OnClick
+          def call: (Button button) -> BasicObject?
+        end
+
+        @label: String
+
+        @on_click: _OnClick?
+
+        include Drawing
+
+        attr_accessor label: String
+
+        attr_accessor on_click: _OnClick?
+
+        def initialize: (?label: String, ?on_click: _OnClick?, **Widget::option kw) -> void
+
+        def focusable?: () -> true
+
+        def hotkey: () -> String?
+
+        def display_label: () -> String
+
+        def render: (FrameBuffer frame) -> void
+
+        def fire: () -> (:handled | :halt)
+
+        def handle_event: (Event event) -> (:handled | :halt | nil)
+
+        private
+
+        def sgr: () -> String?
+
+        def face_text: () -> String
+
+        def hotkey_parts: () -> Common::Text::Hotkey::parts?
+
+        def put_with_hotkey: (FrameBuffer frame, Integer col) -> void
+      end
+    end
+  end
+end

@@ -38,20 +38,22 @@ module Rubbs
 
         # Draws the line being read on +frame+.
         def prompt(frame)
-          label, shown = prompt_parts
-          print_lines(frame, [hint_line, prompt_line(label, shown)], x: look.margin + 1, y: rows - 2, clear: true)
-          cursor(rows - 1, look.margin + label.length + shown.length + 2)
+          read = line or return
+          margin       = look.margin
+          label, shown = prompt_parts(read)
+          print_lines(frame, [hint_line(read), prompt_line(label, shown)], x: margin + 1, y: rows - 2, clear: true)
+          cursor(rows - 1, margin + label.length + shown.length + 2)
         end
 
-        # The label and as much of the words as fits after it.
-        def prompt_parts
-          label = line.label.to_s
-          [label, line.tail(width - label.length - 3)]
+        # The label of +read+ and as much of its words as fits after it.
+        def prompt_parts(read)
+          label = read.label.to_s
+          [label, read.tail(width - label.length - 3)]
         end
 
         def prompt_line(label, shown) = "#{look.accent}#{BOLD}#{label}#{RESET} #{TEXT}#{shown}#{RESET}"
 
-        def hint_line = "#{DIM}#{fit(line.hint.to_s, width)}#{RESET}"
+        def hint_line(read) = "#{DIM}#{fit(read.hint.to_s, width)}#{RESET}"
       end
     end
   end

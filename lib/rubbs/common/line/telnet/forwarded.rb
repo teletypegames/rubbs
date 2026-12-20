@@ -42,7 +42,7 @@ module Rubbs
           # Unlike #forwarded, from any address.
           def login_offer
             name, password = telnet_env.values_at(*Environ::LOGIN)
-            return nil if name.to_s.strip.empty? || password.to_s.empty?
+            return nil if name.nil? || password.nil? || name.strip.empty? || password.empty?
 
             [name.strip, password]
           end
@@ -50,8 +50,10 @@ module Rubbs
           # The face the caller picked on the board the call came through,
           # +:modern+ or +:petscii+; +nil+ when it was not forwarded.
           def forwarded_face
-            face = forwarded['BBS_FACE']
-            %w[modern petscii].include?(face) ? face.to_sym : nil
+            case forwarded['BBS_FACE']
+            when 'modern' then :modern
+            when 'petscii' then :petscii
+            end
           end
 
           # The name of the board the call came through, or +nil+.

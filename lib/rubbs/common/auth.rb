@@ -42,7 +42,7 @@ module Rubbs
       # login) and +terminal_login+ (whether a name and password the caller's
       # terminal sends with telnet NEW-ENVIRON log them in, see Auth.from_line;
       # +false+ unless given).
-      Setup = Data.define(:directory, :login, :guests, :terminal_login) do
+      class Setup < Data.define(:directory, :login, :guests, :terminal_login) # rubocop:disable Style/DataInheritance
         # A Setup; +terminal_login+ is +false+ unless given.
         def initialize(directory:, login:, guests:, terminal_login: false) = super
 
@@ -54,7 +54,7 @@ module Rubbs
       end
 
       # The modes of Setup#login.
-      LOGINS = %i[call menu both].freeze
+      LOGINS = %i[call menu both].freeze #: Array[login_mode]
       # The thread-local key of the board a request to the Central came from
       # (Rubbs::Common::Central::Server), the +asker+ of the events it causes.
       ASKER = :bbs_auth_asker
@@ -73,10 +73,12 @@ module Rubbs
       # Runs the block with +board+ as the asker of the events it logs.
       def self.asked_by(board)
         before = Thread.current[ASKER]
-        Thread.current[ASKER] = board
-        yield
-      ensure
-        Thread.current[ASKER] = before
+        begin
+          Thread.current[ASKER] = board
+          yield
+        ensure
+          Thread.current[ASKER] = before
+        end
       end
 
       # The Identity of the caller on +session+ when the call came: the one a
@@ -88,12 +90,12 @@ module Rubbs
       # guest; a login that is not good leaves a guest too, and the session
       # a notice of why (Rubbs::Common::Line::Notices, titled +Login+).
       def self.from_line(session)
-        key = session.respond_to?(:forwarded) ? session.forwarded['RUBBS_AUTH_KEY'] : nil
+        key = session.respond_to?(:forwarded) ? session.forwarded['RUBBS_AUTH_KEY'] : nil #: String?
         return handed_on(key, session.via.to_s) if key
 
         offer = session.respond_to?(:login_offer) ? session.login_offer : nil
-        setup = Rubbs.config.auth
-        offer && setup&.terminal_login ? on_terminal(setup, session, *offer) : Identity.guest
+        setup = Rubbs.config.auth #: Setup?
+        offer && setup&.terminal_login ? on_terminal(setup, session, offer[0], offer[1]) : Identity.guest
       end
 
       # The Identity of the account +name+ with +password+ in the directory of

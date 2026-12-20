@@ -1,0 +1,70 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Stream < Window
+        # What Enter on a line runs; +:keep+ keeps the line in the input.
+        type on_submit = ^(String text, Application app) -> BasicObject?
+
+        # What a tick asks for new lines.
+        type on_poll = ^(Application app) -> Array[_ToS]?
+
+        # The options of ::new.
+        type options = {
+          initial_lines: Array[_ToS],
+          placeholder: String,
+          on_submit: on_submit?,
+          on_poll: on_poll?,
+          buffer_size: Integer,
+          width: Integer?,
+          height: Integer?,
+          close_button: bool,
+          close_label: String,
+          maximizable: bool
+        }
+
+        # A value of the options, or the title.
+        type option = Array[_ToS] | String | on_submit | on_poll | Integer | bool | _ToS | nil
+
+        @options: options
+
+        @history: Widgets::ScrollView
+
+        @input: Widgets::TextInput
+
+        @bar_descriptors: Array[ButtonBar::descriptor]
+
+        @bar: ButtonBar::bar?
+
+        def self.open: (Application app, **option) -> Stream
+
+        attr_reader history: Widgets::ScrollView
+
+        attr_reader input: Widgets::TextInput
+
+        OPTIONS: Hash[Symbol, option]
+
+        def initialize: (app: Application, title: _ToS, **option options) -> void
+
+        def attach: () -> self
+
+        def tick: (Application _app) -> void
+
+        def resizable?: () -> bool
+
+        def normal_rect: () -> Window::rect
+
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        private
+
+        def scroll_to_end: () -> Integer
+
+        def build: () -> void
+
+        def attach_close_button: () -> void
+
+        def handle_input_submit: (String value, Widgets::TextInput _input) -> :handled
+      end
+    end
+  end
+end

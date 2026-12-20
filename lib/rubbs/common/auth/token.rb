@@ -83,16 +83,20 @@ module Rubbs
             raise WrongAudience, "for #{claims['aud']}" unless claims['aud'] == aud.to_s
 
             remember(claims['jti'].to_s, in_time(claims, now.to_i), now.to_i)
-            Identity.new(id: claims['id'], name: claims['sub'], roles: claims['roles'], source: :token)
+            id    = claims['id'] #: Integer?
+            roles = claims['roles'] #: Array[String]
+            Identity.new(id: id, name: claims['sub'], roles: roles, source: :token)
           end
 
           # The keys of Rubbs.config.auth_secrets for +use+ (an HKDF info: SIGNING
           # for tokens, Rubbs::Common::Auth::API::SIGNING for its requests):
           # <tt>{ kid:, key: }</tt> each, the first the one that signs.
           def keys(use = SIGNING)
-            Array(Rubbs.config.auth_secrets).map do |secret|
+            secrets = Array(Rubbs.config.auth_secrets) #: Array[String]
+            secrets.map do |secret|
               key = OpenSSL::KDF.hkdf(secret, salt: '', info: use, length: 32, hash: 'SHA256')
-              { kid: OpenSSL::Digest::SHA256.hexdigest(key)[0, 8], key: key }
+              kid = OpenSSL::Digest::SHA256.hexdigest(key)[0, 8] #: String
+              { kid: kid, key: key }
             end
           end
 
@@ -108,7 +112,7 @@ module Rubbs
             raise Malformed unless version == VERSION && signature
 
             check_signature(kid, "#{version}.#{kid}.#{payload}", signature)
-            JSON.parse(decode(payload))
+            JSON.parse(decode(payload.to_s)) #: claims
           rescue JSON::ParserError, ArgumentError
             raise Malformed
           end
@@ -124,8 +128,10 @@ module Rubbs
           # The time until which +claims+ are good; raises Expired when +now+ is
           # out of it.
           def in_time(claims, now)
-            last = claims['exp'].to_i + LEEWAY
-            raise Expired unless now.between?(claims['iat'].to_i - LEEWAY, last)
+            issued  = claims['iat'] #: Integer | Float | String | nil
+            expires = claims['exp'] #: Integer | Float | String | nil
+            last = expires.to_i + LEEWAY
+            raise Expired unless now.between?(issued.to_i - LEEWAY, last)
 
             last
           end
@@ -147,7 +153,9 @@ module Rubbs
         def self.encode(bytes) = [bytes].pack('m0').tr('+/', '-_').delete('=')
 
         # The bytes of base64url +text+ (padding optional).
-        def self.decode(text) = (text + ('=' * ((4 - (text.length % 4)) % 4))).tr('-_', '+/').unpack1('m0')
+        def self.decode(text)
+          (text + ('=' * ((4 - (text.length % 4)) % 4))).tr('-_', '+/').unpack1('m0') #: String
+        end
       end
     end
   end

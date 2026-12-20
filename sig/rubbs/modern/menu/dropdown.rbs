@@ -1,0 +1,44 @@
+module Rubbs
+  module Modern
+    class Menubar < Widgets::Widget
+      class Dropdown
+        # The SGR of a theme role.
+        type style = ^(Theme::role key) -> String?
+
+        @menu: Menu
+
+        @style: style
+
+        @width: Integer
+
+        @height: Integer
+
+        @x: Integer
+
+        @y: Integer
+
+        CHROME: Integer
+
+        def self.write_label: (FrameBuffer frame, String label, String? sgr, String? hotkey_sgr) -> void
+
+        def initialize: (Menu menu, Widgets::Widget::Rect bar, style style) -> void
+
+        def render: (FrameBuffer frame, Integer selected) -> void
+
+        def item_at: (Integer x, Integer y) -> Integer?
+
+        private
+
+        def width_of: (Menu menu) -> Integer
+
+        def render_item: (FrameBuffer frame, MenuItem item, Integer row, bool selected) -> void
+
+        def render_label: (FrameBuffer frame, MenuItem item, String? sgr, bool selected) -> void
+
+        def item_sgr: (MenuItem item, bool selected) -> String?
+
+        def render_shortcut: (FrameBuffer frame, String shortcut, Integer row, String? sgr) -> void
+      end
+    end
+  end
+end

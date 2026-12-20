@@ -1,0 +1,44 @@
+module Rubbs
+  module Common
+    module AI
+      class Typewriter
+        # What a Typewriter types on: a Rubbs::Common::FakeOS::Console.
+        interface _Console
+          def cols: () -> Integer
+
+          def print: (?_ToS text, ?delay: FakeOS::seconds?, ?style: Symbol, ?newline: Integer) -> void
+
+          def newline: (?Integer count) -> void
+        end
+
+        @io: _Console
+
+        @style: Symbol
+
+        @indent: String
+
+        @width: Integer
+
+        @col: Integer
+
+        @gap: String?
+
+        @pending: String
+
+        def initialize: (_Console io, ?prefix: String, ?style: Symbol, ?width: Integer?) -> void
+
+        def write: (String piece) -> void
+
+        def finish: (?newlines: Integer) -> void
+
+        private
+
+        def word: (String text) -> void
+
+        def space_before: (String text) -> void
+
+        def out: (String text) -> void
+      end
+    end
+  end
+end

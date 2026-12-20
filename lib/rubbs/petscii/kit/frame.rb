@@ -33,12 +33,12 @@ module Rubbs
         FOCUS_KEYS = %i[left right up down enter].freeze
         # The hint bar while the sub-menu has the focus.
         MENU_HINT = [['CRSR', true], [' Move  ', false], ['RETURN', true], [' Open  ', false], ['CRSR down', true],
-                     [' List', false]].freeze
+                     [' List', false]].freeze #: Array[View::hint_part]
         # The hint bar while the tabs have the focus.
         BAR_HINT = [['CRSR', true], [' Tabs  ', false], ['RETURN', true], [' Open  ', false], ['CRSR down', true],
-                    [' Back', false]].freeze
+                    [' Back', false]].freeze #: Array[View::hint_part]
         # The hint bar of a page shown over the view (#pop_up).
-        PRESS_A_KEY = [['Press a key', false]].freeze
+        PRESS_A_KEY = [['Press a key', false]].freeze #: Array[View::hint_part]
 
         # [focus] +:main+ (the content), +:menu+ (the sub-menu) or +:bar+
         #         (the tabs)
@@ -74,7 +74,7 @@ module Rubbs
         end
 
         # The view on top.
-        def view = page
+        def view = page #: View
 
         # Answers one key: the tabs or the sub-menu while they have the
         # focus, CRSR up to them, RUN/STOP back, then the view's own keys,
@@ -88,7 +88,8 @@ module Rubbs
           @chrome.bar(canvas, active: @tab, cursor: (bar_place.key if @focus == :bar))
           menu? ? @chrome.menu_bar(canvas, lit: lit, focused: @focus == :menu) : top_line(canvas)
           view.draw(canvas)
-          line ? input_line(canvas) : @chrome.hint(canvas, hint)
+          input = line
+          input ? input_line(canvas, input) : @chrome.hint(canvas, hint)
           cursor(Layout::HINT_ROW, Layout::HINT_WIDTH)
         end
 
@@ -111,9 +112,9 @@ module Rubbs
         # Shows +target+ (a TextView) over the view until a key (or until
         # the block answers one, see Rubbs::Common::Screens::Pages#show), with +hint+ on the
         # hint bar; the answer.
-        def pop_up(target, hint: PRESS_A_KEY, &)
+        def pop_up(target, hint: PRESS_A_KEY, &answer)
           target.hint = hint
-          show(target, &)
+          answer ? show(target, &answer) : show(target)
         end
 
         # Shows +notice+ (a Rubbs::Common::Line::Notice) as a pop-up until a
@@ -188,15 +189,16 @@ module Rubbs
 
         # A hotkey opens its place from anywhere.
         def hotkey(key)
-          return unless key.is_a?(String) && @chrome.hotkeys.key?(key.downcase)
+          target = key.is_a?(String) && @chrome.hotkeys[key.downcase]
+          return unless target
 
-          go(@chrome.hotkeys[key.downcase]) || true
+          go(target) || true
         end
 
-        # The line being read, on the hint row: its label (the frame's
+        # The +line+ being read, on the hint row: its label (the frame's
         # +input_label+ when it has none), the words, a reversed cell for the
         # cursor.
-        def input_line(canvas)
+        def input_line(canvas, line)
           label = line.label.to_s.empty? ? @input_label : line.label.to_s
           text  = line.shown
           canvas.text(Layout::HINT_ROW, 0, label, Canvas::LIGHT_GREEN)

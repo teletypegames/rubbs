@@ -1,0 +1,111 @@
+module Rubbs
+  module Common
+    module Badges
+      class Rule
+        type measure = :once | :count | :distinct | :sum | :streak
+
+        type window = :call | :day | :week
+
+        type streak = :days | :weeks
+
+        type number = Integer | Float
+
+        type goal = number | :all_boards
+
+        # What a filter asks of a field: a value (compared as its to_s), any of
+        # a list, a Range that covers it or a Regexp that matches it.
+        type wanted = String | Symbol | Integer | Float | bool | nil | Array[wanted] | Range[Integer] | Range[Float] | Range[String] | Regexp
+
+        # How a measure is taken of the facts and the rule's field (or unit).
+        type measurer = ^(Array[Fact] facts, String? field) -> number
+
+        @event: String
+
+        @filter: Hash[String, wanted]
+
+        @measure: measure
+
+        @field: String?
+
+        @window: window?
+
+        @goal: goal?
+
+        @tiers: Hash[String, goal]
+
+        MEASURE: Hash[measure, measurer]
+
+        MEASURES: Array[measure]
+
+        WINDOWS: Array[window]
+
+        STREAKS: Array[streak]
+
+        ALL_BOARDS: :all_boards
+
+        attr_reader event: String
+
+        attr_reader filter: Hash[String, wanted]
+
+        attr_reader measure: measure
+
+        attr_reader field: String?
+
+        attr_reader window: window?
+
+        attr_reader goal: goal?
+
+        def initialize: (_ToS event, ?Hash[Symbol, wanted] | Hash[String, wanted] filter) -> void
+
+        def once: () -> self
+
+        def count: () -> self
+
+        def distinct: (_ToS field) -> self
+
+        def sum: (_ToS field) -> self
+
+        def streak: (?streak unit) -> self
+
+        def within: (window window) -> self
+
+        def reaches: (goal goal) -> self
+
+        # Without tiers the reader: the goals by tier name.
+        def tiers: (**goal tiers) -> (Hash[String, goal] | self)
+
+        def fields: () -> Array[String]
+
+        def match?: (Fact fact) -> bool
+
+        alias === match?
+
+        # +actual+ is a field of a Fact: a JSON value.
+        def self.match_value?: (wanted wanted, json actual) -> bool
+
+        def self.covers?: (Range[Integer] | Range[Float] | Range[String] range, json actual) -> bool
+
+        def self.number: (json value) -> Float
+
+        def self.date: (Fact fact) -> String?
+
+        def self.longest_run: (Array[String] dates, String? unit) -> Integer
+
+        def self.period: (Date date, Integer step) -> Date
+
+        def value: (Array[Fact] facts) -> number
+
+        def goals: (Integer boards) -> Array[[String?, number]]
+
+        private
+
+        def measured: (measure measure, ?String? field) -> self
+
+        # A call's id, or the fact's date or week: a field of the Fact.
+        def window_key: (Fact fact) -> json
+
+        def measure_of: (Array[Fact] facts) -> number
+      end
+    end
+  end
+end

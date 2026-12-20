@@ -11,7 +11,7 @@ module Rubbs
       #
       #   Rubbs.calls.count { |s| s.activity == Rubbs::Common::Line::Activity.new(:door, 'SERMO') }
       #   Rubbs.calls.map { |s| s.activity.to_s }   # => ["feeds", "door SERMO", "› Alexandria BBS"]
-      Activity = Data.define(:kind, :name) do
+      class Activity < Data.define(:kind, :name) # rubocop:disable Style/DataInheritance
         # A sysop's words for it: the section's name, <tt>door NAME</tt> or
         # <tt>› BOARD</tt>.
         def to_s
@@ -34,6 +34,7 @@ module Rubbs
         #
         #   session.doing(:door, 'SERMO') { sermo.run(session) }
         def doing(kind, name)
+          # @type var before: Activity?
           before = activity
           self.activity = Activity.new(kind: kind, name: name.to_s)
           yield

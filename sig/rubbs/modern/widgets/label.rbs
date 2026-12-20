@@ -1,0 +1,27 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Label < Widget
+        @text: _ToS
+
+        @align: align
+
+        @style_key: Symbol
+
+        attr_accessor text: _ToS
+
+        attr_accessor align: align
+
+        attr_accessor style_key: Symbol
+
+        def initialize: (?text: _ToS, ?align: align, ?style_key: Symbol, **Widget::option kw) -> void
+
+        def render: (FrameBuffer frame) -> void
+
+        private
+
+        def offset: (Integer length) -> Integer
+      end
+    end
+  end
+end

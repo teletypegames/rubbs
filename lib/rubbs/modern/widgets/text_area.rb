@@ -62,7 +62,8 @@ module Rubbs
           return nil unless event.key? && enabled
           return send(KEYS[event.key]).then { :handled } if KEYS.key?(event.key)
 
-          event.char? ? insert(event.key) : nil
+          key = event.key
+          event.char? && key.is_a?(String) ? insert(key) : nil
         end
 
         private

@@ -18,10 +18,7 @@ module Rubbs
           # The trimmed cells of a <tt>| a | b |</tt> row; the leading and the
           # trailing pipe may be missing.
           def self.cells(line)
-            s = line.strip
-            s = s[1..] if s.start_with?('|')
-            s = s[0..-2] if s.end_with?('|')
-            s.split('|').map(&:strip)
+            line.strip.delete_prefix('|').delete_suffix('|').split('|').map(&:strip)
           end
 
           # The table of the +header+ line, the +delimiter+ line and the body
@@ -51,6 +48,7 @@ module Rubbs
           # The alignment of each column (+:left+, +:center+ or +:right+) from
           # the colons of the delimiter row, padded or cut to the columns.
           def aligns(delimiter)
+            # @type var found: Array[align]
             found = Table.cells(delimiter).map do |c|
               next :center if c.start_with?(':') && c.end_with?(':')
 
@@ -65,7 +63,7 @@ module Rubbs
           # fit +room+.
           def shrink(widths, room)
             while widths.sum > room
-              widest = widths.each_index.max_by { |c| widths[c] }
+              widest = widths.each_index.max_by { |c| widths[c] } #: Integer
               break if widths[widest] <= 1
 
               widths[widest] -= 1

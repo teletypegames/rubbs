@@ -1,0 +1,59 @@
+module Rubbs
+  module Common
+    module AI
+      class Client
+        @url: String
+
+        @model: String?
+
+        @api_key: String?
+
+        @open_timeout: Numeric
+
+        @read_timeout: Numeric
+
+        @deadline: Numeric
+
+        @max_bytes: Integer
+
+        STREAM_LINE: Regexp
+
+        DEADLINE: Integer
+
+        MAX_REPLY: Integer
+
+        MAX_LINE: Integer
+
+        QUEUE_WAIT: Integer
+
+        attr_reader url: String
+
+        def initialize: (
+          url: _ToS,
+          ?model: String?,
+          ?api_key: String?,
+          ?open_timeout: Numeric,
+          ?read_timeout: Numeric,
+          ?deadline: Numeric,
+          ?max_bytes: Integer
+        ) -> void
+
+        def enabled?: () -> bool
+
+        # +options+ are fields of the request body.
+        def stream: (Array[message] messages, **yaml options) { (String piece) -> void } -> void
+
+        private
+
+        def request: (Array[message] messages, options options) { (String piece) -> void } -> void
+
+        def read_reply: (Net::HTTPResponse response) { (String piece) -> void } -> void
+
+        def build_request: (URI::Generic uri, Hash[Symbol, yaml | Array[message]] body) -> Net::HTTP::Post
+
+        # Yields each event of the stream, a parsed JSON value.
+        def each_event: (Net::HTTPResponse response, Float deadline) { (json event) -> void } -> void
+      end
+    end
+  end
+end

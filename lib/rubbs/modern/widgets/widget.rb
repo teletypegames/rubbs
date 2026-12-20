@@ -14,11 +14,13 @@ module Rubbs
         # A rectangle of screen cells: +x+ and +y+ are the 1-based top-left cell,
         # +width+ and +height+ the size. <tt>contains?(px, py)</tt> tells whether
         # a cell lies inside it.
-        Rect = Struct.new(:x, :y, :width, :height) do
+        class Rect < Struct.new(:x, :y, :width, :height) # rubocop:disable Style/StructInheritance
+          # Whether the cell (+px+, +py+) lies inside the rectangle.
           def contains?(px, py)
             px >= x && px < x + width && py >= y && py < y + height
           end
 
+          # The rectangle as text: <tt>#x,y widthxheight</tt>.
           def to_s = "##{x},#{y} #{width}x#{height}"
         end
 

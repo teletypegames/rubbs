@@ -18,7 +18,10 @@ module Rubbs
       class Cursor
         # What the keys are called on each face, for the hints: +:enter+
         # takes, +:back+ leaves.
-        KEY_NAMES = { modern: { enter: 'Enter', back: 'Esc' }, petscii: { enter: 'RETURN', back: 'STOP/←' } }.freeze
+        KEY_NAMES = {
+          modern:  { enter: 'Enter', back: 'Esc' },
+          petscii: { enter: 'RETURN', back: 'STOP/←' }
+        }.freeze #: Hash[face, Hash[role, String]]
 
         # The row of the cursor, 1-based (relative to where counting began).
         attr_reader :row

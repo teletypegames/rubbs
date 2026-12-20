@@ -30,12 +30,13 @@ module Rubbs
       end
 
       def restart_next(now)
-        return if @current && busy?(@current)
+        current = @current
+        return if current && busy?(current)
 
-        @current = @queue.shift or return
-        return @current = nil unless @current.up?
+        current = @current = @queue.shift or return
+        return @current = nil unless current.up?
 
-        @current.drains? ? hand_over(@current, now) : @current.stop(:deploy, now)
+        current.drains? ? hand_over(current, now) : current.stop(:deploy, now)
       end
 
       # Whether +child+ is still being restarted: stopping, down, or handing over.

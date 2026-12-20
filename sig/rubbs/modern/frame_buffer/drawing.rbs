@@ -1,0 +1,60 @@
+module Rubbs
+  module Modern
+    class FrameBuffer
+      module Drawing : _Canvas
+        @cols: Integer
+
+        @rows: Integer
+
+        def fill: (x: Integer, y: Integer, width: Integer, height: Integer, ?sgr: String?, ?char: String) -> void
+
+        def hline: (x: Integer, y: Integer, length: Integer, ?char: String, ?sgr: String?) -> void
+
+        def vline: (x: Integer, y: Integer, length: Integer, ?char: String, ?sgr: String?) -> void
+
+        def box: (
+          x: Integer,
+          y: Integer,
+          width: Integer,
+          height: Integer,
+          ?sgr: String?,
+          ?fill_sgr: String?,
+          ?style: Symbol,
+          ?title: _ToS?,
+          ?title_sgr: String?,
+          ?title_indent: Integer
+        ) -> void
+
+        def shadow: (x: Integer, y: Integer, width: Integer, height: Integer, ?sgr: String?) -> void
+
+        private
+
+        class Edge < Struct[Integer | box_chars | String | nil]
+          attr_accessor x: Integer
+
+          attr_accessor width: Integer
+
+          attr_accessor chars: box_chars
+
+          attr_accessor sgr: String?
+
+          def self.new: (Integer x, Integer width, box_chars chars, String? sgr) -> instance
+
+          def []: (box_part part) -> String
+
+          def title_room: (Integer indent) -> Integer
+
+          def rest: (Integer count) -> String
+        end
+
+        def edge_row: (Edge edge, Integer y, box_part left, box_part right) -> void
+
+        def top_edge: (Edge edge, Integer y, String title, String? title_sgr, Integer indent) -> void
+
+        def box_side: (Edge edge, Integer y, String? fill_sgr) -> void
+      end
+
+      include Drawing
+    end
+  end
+end

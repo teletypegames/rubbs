@@ -28,7 +28,7 @@ module Rubbs
 
       # +text+ in the middle of +row+ in +color+; the next row.
       def line(canvas, row, text, color)
-        text = text.to_s[0, COLS - 1]
+        text = text.to_s[0, COLS - 1] || ''
         canvas.text(row, (COLS - 1 - text.length) / 2, text, color)
         row + 1
       end

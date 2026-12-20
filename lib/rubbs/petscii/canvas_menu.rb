@@ -107,7 +107,8 @@ module Rubbs
             raise IOError, 'the caller hung up' if k.nil?
             return k unless k == :idle && @idle
 
-            out = @on_idle.call
+            on_idle = @on_idle #: ^() -> String?
+            out = on_idle.call
             @session.write_raw(out) if out && !out.empty?
           end
         end
@@ -131,7 +132,8 @@ module Rubbs
         lines.each { |l| paint_line(l) }
         rows  = screen_rows(lines)
         cells = @canvas.changes(before).select { |position| rows.include?(position.first) }
-        send_rows(cells.empty? ? ''.b : [@canvas.patch(cells), spans(rows)].min_by(&:bytesize))
+        bytes = cells.empty? ? ''.b : [@canvas.patch(cells), spans(rows)].min_by(&:bytesize) #: String
+        send_rows(bytes)
       end
 
       # The spans of screen rows +rows+, the menu's width each.
@@ -140,7 +142,7 @@ module Rubbs
       def finish(result) = result
 
       # +bytes+ and the cursor to +rest+, raw.
-      def send_rows(bytes) = @session.write_raw(bytes + @canvas.cursor(*@rest))
+      def send_rows(bytes) = @session.write_raw(bytes + @canvas.cursor(@rest[0], @rest[1]))
 
       # The screen rows of menu lines +lines+ that are on the screen.
       def screen_rows(lines) = lines.map { |l| @top + l - 1 }.grep(0..(Canvas::ROWS - 1))

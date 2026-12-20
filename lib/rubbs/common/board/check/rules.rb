@@ -43,7 +43,7 @@ module Rubbs
           start = lines.index { |l| l.match?(Board::DECLARATION_START) }
           next board.fail('bbs.rb', 'no Rubbs.board declaration') unless start
 
-          extra = lines[0...start].grep_v(/\Arequire(?:_relative)?\s/)
+          extra = lines.first(start).grep_v(/\Arequire(?:_relative)?\s/)
           board.fail('bbs.rb', "only requires before Rubbs.board, not: #{extra.first}") if extra.any?
           next if lines[start].start_with?('board') && board.after_declaration == [Board::RUN_LINE]
 
@@ -51,33 +51,33 @@ module Rubbs
         end
 
         rule(:domain, 'the domain object is a Rubbs::Common::Board::Domain, the only place that reads ENV') do |board|
-          roots = board.glob('lib/domain/*.rb').select { |path| board.read(path).include?('include Rubbs::Common::Board::Domain') }
+          roots = board.glob('lib/domain/*.rb').select { |path| board.read(path).to_s.include?('include Rubbs::Common::Board::Domain') }
           board.fail('lib/domain/', 'no domain object (a class that includes Rubbs::Common::Board::Domain)') if roots.empty?
           board.glob('lib/ui/**/*.rb').each do |path|
-            board.fail(path, 'reads ENV: make it a setting of the domain object') if board.read(path).match?(/\bENV\b/)
+            board.fail(path, 'reads ENV: make it a setting of the domain object') if board.read(path).to_s.match?(/\bENV\b/)
           end
         end
 
         rule(:env_prefix, "the domain class reads the board's variables without Rubbs.board too") do |board|
-          domain = board.declaration[:domain]
-          next unless domain && board.env_prefix
+          domain = board.declaration[:domain] or next
+          prefix = board.env_prefix or next
 
           derived = "#{domain.gsub(/([A-Z]+)([A-Z][a-z])/, '\\1_\\2').gsub(/([a-z\d])([A-Z])/, '\\1_\\2').upcase}_"
-          next if derived == board.env_prefix
+          next if derived == prefix
 
           declared = board.glob('lib/domain/*.rb').any? do |path|
-            board.read(path).match?(/^\s*env_prefix\s+['"]#{Regexp.escape(board.env_prefix)}['"]/)
+            board.read(path).to_s.match?(/^\s*env_prefix\s+['"]#{Regexp.escape(prefix)}['"]/)
           end
           next if declared
 
-          board.fail('lib/domain/', "#{domain} reads #{derived}* outside Rubbs.board: say env_prefix '#{board.env_prefix}'")
+          board.fail('lib/domain/', "#{domain} reads #{derived}* outside Rubbs.board: say env_prefix '#{prefix}'")
         end
 
         rule(:names, 'each domain file defines the class of its name') do |board|
           LAYERS.each do |layer|
             board.glob("lib/domain/**/#{layer}/*.rb").each do |path|
               name = Check.class_name(path)
-              unless board.read(path).match?(/(?:class|module)\s+(?:\w+::)*#{name}\b|\b#{name}\s*=/)
+              unless board.read(path).to_s.match?(/(?:class|module)\s+(?:\w+::)*#{name}\b|\b#{name}\s*=/)
                 board.fail(path, "defines no #{name}")
               end
             end
@@ -102,7 +102,7 @@ module Rubbs
           tests = board.glob('test/**/*_test.rb')
           board.fail('test/', 'no tests') if tests.empty?
           tests.each do |path|
-            unless board.read(path).match?(%r{require(?:_relative)?\s+['"](?:\./)?(?:\.\./)*test_helper['"]})
+            unless board.read(path).to_s.match?(%r{require(?:_relative)?\s+['"](?:\./)?(?:\.\./)*test_helper['"]})
               board.fail(path, "does not require 'test_helper'")
             end
           end
@@ -123,9 +123,9 @@ module Rubbs
         TABLE = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?(\w+)|create_table\??\(:(\w+)/i
 
         rule(:models, 'every table has its Rubbs::Common::Storage::Model in lib/domain/model') do |board|
-          tables   = board.glob('lib/**/*.rb').flat_map { |path| board.read(path).scan(TABLE).map(&:compact).flatten }
+          tables   = board.glob('lib/**/*.rb').flat_map { |path| board.read(path).to_s.scan(TABLE).flatten.compact }
           modelled = board.glob('lib/domain/**/model/*.rb').flat_map do |path|
-            board.read(path).scan(/^\s*table\s+:(\w+)/).flatten
+            board.read(path).to_s.scan(/^\s*table\s+:(\w+)/).flatten
           end
           (tables.uniq - modelled).each do |table|
             board.fail('lib/domain/model/', "the table #{table} has no model (table :#{table})")
@@ -137,13 +137,13 @@ module Rubbs
 
         rule(:raw_sql, 'SQL only in the model layer and lib/domain/migrations.rb') do |board|
           board.ruby_files.grep_v(SQL_HOMES).each do |path|
-            board.fail(path, 'SQL outside the model layer: a method of the model') if board.read(path).match?(SQL)
+            board.fail(path, 'SQL outside the model layer: a method of the model') if board.read(path).to_s.match?(SQL)
           end
         end
 
         rule(:old_forms, 'none of the forms rubbs 2 replaced') do |board|
           board.ruby_files.each do |path|
-            text = board.read(path)
+            text = board.read(path).to_s
             OLD_FORMS.each { |pattern, instead|
               board.fail(path, "old form #{pattern.source[0, 30]}: #{instead}") if text.match?(pattern)
             }

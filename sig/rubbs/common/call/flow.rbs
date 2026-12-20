@@ -1,0 +1,117 @@
+module Rubbs
+  module Common
+    module Call
+      # What a call carries from step to step: +:session_id+, +:started_at+
+      # and whatever the board's steps put there.
+      type context = Hash[Symbol, untyped]
+
+      class Flow
+        type result = :halt | :exit_menu | nil
+
+        interface _Step
+          def run: (FlowRunner runner) -> result
+        end
+
+        # A Rubbs::Modern::Application definition (its Builder).
+        interface _Application
+          def run: (session: Line::Session, session_id: String, context: context) -> void
+        end
+
+        interface _Face
+          def run: () -> void
+        end
+
+        # A Rubbs::Petscii::Face subclass, or a class made the same way.
+        interface _FaceClass
+          def new: (Line::Session session, context context, Object? board) -> _Face
+        end
+
+        # Where a +persist+ step saves: a Rubbs::Common::Storage::Model or the like.
+        interface _Store
+          def upsert: (session_id: String, **untyped values) -> void
+        end
+
+        type transform = :upcase | :downcase | ^(String value) -> String
+
+        # A Proc or a Method that answers whether the value passes.
+        interface _Validator
+          def call: (String value) -> boolish
+
+          def ==: (top other) -> bool
+        end
+
+        type validate = :email | :non_empty | _Validator
+
+        # A goodbye note given as a callable that is no block (a Method):
+        # called with the call's context and the session.
+        interface _Note
+          def call: (context context, Line::Session session) -> String?
+        end
+
+        type note = String | ^(context context, Line::Session session) -> String? | (Object & _Note)
+
+        @steps: Array[_Step]
+
+        @screens_dir: String?
+
+        attr_reader steps: Array[_Step]
+
+        attr_reader screens_dir: String?
+
+        def self.define: (?screens_dir: String?) { (Flow flow) [self: Flow] -> void } -> Flow
+
+        def self.steps: () ?{ (Flow flow) [self: Flow] -> void } -> Array[_Step]
+
+        def initialize: (?screens_dir: String?) -> void
+
+        def screen: (String | Symbol name, **untyped vars) -> Steps::Screen
+
+        def banner: (String text, ?style: Symbol) -> Steps::Banner
+
+        def big_banner: (String text, ?style: Symbol, ?font: String) -> Steps::BigBanner
+
+        def say: (String text, ?style: Symbol) -> Steps::Say
+
+        def text: (?String? content, ?style: Symbol) ?{ (context context) -> String? } -> Steps::Text
+
+        def ask: (Symbol name, prompt: String, ?transform: transform?, ?validate: validate?) -> Steps::Ask
+
+        def persist: (*(Symbol | Array[Symbol]) fields, store: _Store) -> Steps::Persist
+
+        def pause: (String message, ?seconds: Board::seconds) -> Steps::Pause
+
+        def gate: (denied: String) { (context context) -> boolish } -> Steps::Gate
+
+        def confirm: (String message, ?denied: String?) ?{ (Flow flow) [self: Flow] -> void } -> Steps::Confirm
+
+        def menu: (String prompt, ?loop: bool) { (Steps::Options options) [self: Steps::Options] -> void } -> Steps::Menu
+
+        def exit_menu: () -> Steps::ExitMenu
+
+        def call: () { () [self: FlowRunner] -> ::Object? } -> Steps::Call
+
+        def login: () -> Steps::Login
+
+        def app: (_Application definition) -> Steps::App
+
+        def face: (_FaceClass face) -> Steps::Face
+
+        # The options are those of Goodbye.show, kept and handed on as they are.
+        def goodbye: (
+          ?(String | (Object & _Note))? note,
+          ?clear: bool,
+          ?color: String,
+          ?bar: String?,
+          ?art: (String | Array[String])?,
+          ?greeting: String
+        ) ?{ (context context, Line::Session session) -> String? } -> Steps::Goodbye
+
+        def flow: (Flow flow) -> Steps::Nested
+
+        private
+
+        def add: [S < _Step] (S step) -> S
+      end
+    end
+  end
+end

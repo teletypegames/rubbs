@@ -6,12 +6,14 @@ module Rubbs
       # What a board's helpers and window blocks call on the application: the
       # dialogs, a wait box, a QR code, the windows by name.
       module Conveniences
+        # @type instance: Application
+
         # Columns the "Please wait" box takes beside its text.
         LOADING_CHROME = 8
         # Columns and rows a QR window takes beside its code.
-        QR_CHROME = [4, 7].freeze
+        QR_CHROME = [4, 7].freeze #: [Integer, Integer]
         # The padding of a QR window.
-        QR_PADDING = { sides: 2, top: 1, bottom: 0 }.freeze
+        QR_PADDING = { sides: 2, top: 1, bottom: 0 }.freeze #: Windows::Info::padding
 
         # Opens a message box with +text+ and OK. Returns the Window.
         def message(text, title: 'Message', width: nil) = Dialogs.message(self, text, title: title, width: width)
@@ -46,8 +48,12 @@ module Rubbs
         #   article = loading('Loading the article…', failed: NO_ANSWER) { articles.article(title) }
         def loading(text = 'Working…', failed: nil, title: 'Sorry', &)
           value = in_thread(text, &)
-          fail_with(failed, title: title) if failed && value.nil?
-          value
+          return value unless failed
+
+          case value
+          when nil then fail_with(failed, title: title)
+          else value
+          end
         rescue Common::Line::Abort, *Common::Line::LINE_DROPPED
           raise
         rescue StandardError => e
@@ -105,12 +111,14 @@ module Rubbs
         # Redraws the detail pane of every open master/detail window (after
         # the data under them changed).
         def reload_details
-          @windows.grep(Windows::MasterDetail).each { |w| w.reload_detail(keep_scroll: true) }
+          @windows.each { |w| w.reload_detail(keep_scroll: true) if w.is_a?(Windows::MasterDetail) }
         end
 
         # +text+ (Markdown) as lines +width+ columns wide in the theme's
         # colours (Rubbs::Common::Text::Markdown).
-        def markdown(text, width = cols - 4) = Common::Text::Markdown.to_lines(text, width: width, theme: theme)
+        def markdown(text, width = cols - 4)
+          Common::Text::Markdown.to_lines(text, width: width, theme: theme)
+        end
 
         # The key the caller is known by for rate limits
         # (Rubbs::Common::Line::Session#caller_key).
@@ -180,17 +188,17 @@ module Rubbs
         def in_thread(text, &block)
           box = message(text, title: 'Please wait', width: text.length + LOADING_CHROME)
           render_screen
-          result     = nil
-          error      = nil
+          error      = nil #: StandardError?
           session_id = Common::Log.session_id
           caller     = Common::Log.caller_session
-          Thread.new do
-            result = Common::Log.with_session(session_id, caller: caller, &block)
+          result = Thread.new do
+            Common::Log.with_session(session_id, caller: caller, &block)
           rescue StandardError => e
             error = e
+            nil
           ensure
             close_window(box)
-          end.join
+          end.value
           raise error if error
 
           result

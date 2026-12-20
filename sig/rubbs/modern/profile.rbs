@@ -1,0 +1,13 @@
+module Rubbs
+  module Modern
+    module Profile
+      def self?.header: (_Terminal session, Common::Auth::Profile profile) -> void
+
+      def self?.art: (Common::Art? art, Integer cols) -> Array[String]
+
+      def self?.text: (Common::Auth::Profile profile, Integer cols) -> Array[String]
+
+      def self?.centred: (String text, Integer width, Integer cols) -> String
+    end
+  end
+end

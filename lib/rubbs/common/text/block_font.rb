@@ -80,8 +80,14 @@ module Rubbs
         # A W five pixels wide, with the middle stroke.
         WIDE_W = { 'W' => %w[#...# #...# #.#.# ##.## #...#] }.freeze
 
+        half = {
+          [true, true]   => '█',
+          [true, false]  => '▀',
+          [false, true]  => '▄',
+          [false, false] => ' '
+        } #: Hash[pixel_pair, String]
         # A pair of pixels, the upper and the lower, => its half block.
-        HALF = { [true, true] => '█', [true, false] => '▀', [false, true] => '▄', [false, false] => ' ' }.freeze
+        HALF = half.freeze
 
         # The five rows of +char+ (looked up as it is, then in capitals) in
         # +glyphs+ over FONT. Raises KeyError for a character the font lacks.
@@ -124,7 +130,7 @@ module Rubbs
         def self.pixel_pairs(rows)
           bits = rows.map { |r| r.chars.map { |c| c == SET } }
           bits << Array.new(bits.first.size, false)
-          bits.each_slice(2).map { |top, bottom| top.zip(bottom) }
+          bits.each_slice(2).map { |pair| pair[0].zip(pair[1]) }
         end
         private_class_method :pixel_pairs
 

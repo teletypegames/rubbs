@@ -39,7 +39,7 @@ module Rubbs
         # Returns an Array of the visible widgets in the tree (this container and
         # every level below) that accept focus, in walk order.
         def focusable_descendants
-          result = []
+          result = [] #: Array[Widget]
           walk { |w| result << w if w.focusable? && w.visible }
           result
         end

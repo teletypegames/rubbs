@@ -1,0 +1,52 @@
+module Rubbs
+  self.@config: Common::Board::Config?
+
+  self.@version: String?
+
+  def self.board: [B < Object?] (
+    String title,
+    ?Common::Board::BoardDefinition::_DomainClass[B]? domain,
+    ?slug: String?
+  ) ?{ (Common::Board::BoardDefinition[B] definition) [self: Common::Board::BoardDefinition[B]] -> void } -> Common::Board::BoardDefinition[B]
+
+  def self.main?: (String file) -> bool
+
+  def self.configure: [T] () { (Common::Board::Config config) -> T } -> T
+
+  def self.config: () -> Common::Board::Config
+
+  def self.config=: (Common::Board::Config config) -> Common::Board::Config
+
+  def self.reset_config: () -> nil
+
+  def self.start: (?port: Integer) -> void
+
+  def self.central: (singleton(Common::Central::Service) service) -> Common::Central::Proxy
+
+  def self.badges: (_ToS board) ?{ (Common::Badges::Set set) [self: Common::Badges::Set] -> void } -> Common::Badges::Set
+
+  def self.achieve: (_ToS name, **untyped fields) -> Common::Badges::Reporter::entry?
+
+  def self.calls: () -> Array[Common::Line::Session]
+
+  def self.log: (_ToS tag, String | Exception message, ?level: Common::Log::level?, **untyped fields) -> nil
+
+  def self.guard: (Common::Guard::event event, ip: (String | IPAddr)?, **_ToS facts) -> nil
+
+  def self.version: () -> String
+
+  private
+
+  def self.gemspec_version: () -> String?
+
+  public
+
+  def self.duration: (Integer | Float | Time seconds) -> String
+
+  def self.background: (
+    String name,
+    ?every: Common::Board::seconds?,
+    ?retry_after: Common::Board::seconds,
+    ?max_retry: Common::Board::seconds
+  ) { () -> void } -> Thread
+end

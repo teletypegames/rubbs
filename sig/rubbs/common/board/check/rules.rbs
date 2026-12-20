@@ -1,0 +1,19 @@
+module Rubbs
+  module Common
+    module Board
+      module Check
+        OLD_FORMS: Hash[Regexp, String]
+
+        LAYERS: Array[String]
+
+        REQUIRED_LAYERS: Array[String]
+
+        SQL: Regexp
+
+        SQL_HOMES: Regexp
+
+        TABLE: Regexp
+      end
+    end
+  end
+end

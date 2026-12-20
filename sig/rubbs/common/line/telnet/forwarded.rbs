@@ -1,0 +1,36 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        # A line that hands out its socket.
+        interface _Lined
+          def line: () -> _Peered
+        end
+
+        module Forwarded : _Lined
+          @peer_ip: String?
+
+          @telnet_env: Hash[String, String]?
+
+          def peer_ip: () -> String?
+
+          def telnet_env: () -> Hash[String, String]
+
+          def forwarded: () -> Hash[String, String]
+
+          def login_offer: () -> [String, String]?
+
+          def forwarded_face: () -> (:modern | :petscii)?
+
+          def via: () -> String?
+
+          def caller_ip: () -> String?
+
+          private
+
+          def take_environ: (Array[Integer] bytes) -> void
+        end
+      end
+    end
+  end
+end

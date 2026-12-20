@@ -1,0 +1,45 @@
+module Rubbs
+  module Common
+    module Auth
+      class Login
+        # Asks the caller for the answer to a label; nil when they gave none.
+        interface _Ask
+          def call: (::String label, ?mask: ::String?) -> ::String?
+        end
+
+        # Tells the caller a line.
+        interface _Tell
+          def call: (::String text) -> void
+        end
+
+        type words = { wrong: ::String, locked: ::String, banned: ::String, busy: ::String, unavailable: ::String }
+
+        @setup: Setup
+
+        @session: Line::Session
+
+        @ask: _Ask
+
+        @tell: _Tell
+
+        TRIES: ::Integer
+
+        WORDS: words
+
+        def initialize: (Setup setup, Line::Session session, ask: _Ask, tell: _Tell) -> void
+
+        def run: (?::String? name) -> Identity?
+
+        def at_call: () -> (:ok | :halt)
+
+        private
+
+        def attempt: (::String name) -> (Identity | ::Symbol | nil)
+
+        def unavailable: () -> (:ok | :halt)
+
+        def guest: (::String? name) -> (:ok | :halt)
+      end
+    end
+  end
+end

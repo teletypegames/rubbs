@@ -104,7 +104,7 @@ module Rubbs
         # Entries a page by default.
         PER_PAGE = 12
         # The keys on the hint bar.
-        HINT = [['CRSR', true], [' Move  ', false], ['RETURN', true], [' Open  ', false]].freeze
+        HINT = [['CRSR', true], [' Move  ', false], ['RETURN', true], [' Open  ', false]].freeze #: Array[View::hint_part]
 
         # An entry: its +name+, the +count+ at the edge, the lines it is
         # +about+, and its +action+ (a callable).
@@ -128,7 +128,10 @@ module Rubbs
         def take(entry) = entry.action.call
 
         # The keys: with more than one page +/- too, else ← back.
-        def hint = pages_count > 1 ? HINT + [['+/-', true], [' Page', false]] : HINT + [['←', true], [' Back', false]]
+        def hint
+          more = pages_count > 1 ? [['+/-', true], [' Page', false]] : [['←', true], [' Back', false]] #: Array[View::hint_part]
+          HINT + more
+        end
 
         # Draws the title row, the entries of the page and the lit one's
         # about lines under a rule.
@@ -145,8 +148,11 @@ module Rubbs
         # The chosen entry's about lines under a rule at +top+.
         def about(canvas, top)
           Layout.rule(canvas, top)
-          Array(selected&.about).first(4).each_with_index do |line, i|
-            canvas.text(top + 1 + i, 1, Layout.plain(line)[0, Layout::EDGE - 1], i.zero? ? Canvas::WHITE : Canvas::LIGHT_GREY)
+          about = selected&.about #: untyped
+          lines = Array(about) #: Array[String]
+          lines.first(4).each_with_index do |line, i|
+            text = Layout.plain(line)[0, Layout::EDGE - 1] || ''
+            canvas.text(top + 1 + i, 1, text, i.zero? ? Canvas::WHITE : Canvas::LIGHT_GREY)
           end
         end
 
@@ -164,7 +170,7 @@ module Rubbs
 
         # The entry's name cut to fit beside +count+, and the dots between.
         def name_and_leader(entry, count)
-          name = Layout.plain(entry.name)[0, Layout::WIDTH - 6 - count.length - 2]
+          name = Layout.plain(entry.name)[0, Layout::WIDTH - 6 - count.length - 2] || ''
           [name, " #{'.' * [Layout::WIDTH - 4 - name.length - count.length - 2, 0].max} "]
         end
       end
@@ -174,7 +180,7 @@ module Rubbs
       # chips under them, [key, word] each.
       class TextView < View
         # The keys on the hint bar by default.
-        HINT = [['←', true], [' Back', false]].freeze
+        HINT = [['←', true], [' Back', false]].freeze #: Array[View::hint_part]
 
         # A page titled +title+ in +color+ of +lines+, lighting +section+,
         # with the chips +keys+ and the hint bar +hint+ (HINT by default).
@@ -202,7 +208,7 @@ module Rubbs
           Layout.band(canvas, @title, '', @color)
           @lines.first(Layout::ROWS - 3).each_with_index do |line, i|
             text, color = line.is_a?(String) ? [line, Canvas::LIGHT_GREY] : line
-            canvas.text(Layout.row(2 + i), 1, Layout.plain(text)[0, Layout::EDGE - 1], color)
+            canvas.text(Layout.row(2 + i), 1, Layout.plain(text)[0, Layout::EDGE - 1] || '', color)
           end
           chips(canvas, Layout.row(3 + @lines.size))
         end

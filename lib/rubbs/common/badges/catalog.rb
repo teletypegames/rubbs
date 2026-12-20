@@ -11,7 +11,11 @@ module Rubbs
         # The events every board reports by itself, with their fields:
         # +call+ (a signed-in caller reached the board), +use+ (a section
         # opened, Rubbs::Common::Log.use), +hangup+ (the call ended).
-        BUILT_IN = { 'call' => [], 'use' => %w[name kind], 'hangup' => %w[minutes] }.freeze
+        BUILT_IN = {
+          'call'   => [], #: Array[String]
+          'use'    => %w[name kind],
+          'hangup' => %w[minutes]
+        }.freeze
 
         # The badges by key, in the order they were declared.
         attr_reader :badges
@@ -29,7 +33,15 @@ module Rubbs
 
         # The boards of the network (technical names): what Rule::ALL_BOARDS
         # counts. Set it with an Array or a block that answers one.
-        def boards = Array(@boards.respond_to?(:call) ? @boards.call : @boards)
+        def boards
+          source = @boards
+          if source.respond_to?(:call)
+            callable = source #: Object & _Boards
+            return Array(callable.call)
+          end
+          listed = source #: Array[String]?
+          Array(listed)
+        end
 
         # Sets the boards of the network (see #boards).
         attr_writer :boards
@@ -38,7 +50,9 @@ module Rubbs
         # ArgumentError for a key already taken.
         def add(set)
           set.events.each { |name, fields| (@events[name] ||= []).concat(fields).uniq! }
-          @declared |= set.events.keys.map { |name| [set.board.to_s, name] }
+          @declared |= set.events.keys.map do |name|
+            [set.board.to_s, name] #: [String, String]
+          end
           set.badges.each do |badge|
             raise ArgumentError, "the badge #{badge.key} is declared twice" if @badges.key?(badge.key)
 
@@ -64,7 +78,7 @@ module Rubbs
         def counts?(name, board, fields = {})
           return true if @declared.include?([board.to_s, name.to_s])
 
-          probe = Fact.new(name: name.to_s, board: board.to_s, fields: fields.to_h { |k, v| [k.to_s, v] }, at: 0, call: nil)
+          probe = Fact.new(name: name.to_s, board: board.to_s, fields: fields.transform_keys(&:to_s), at: 0, call: nil)
           @badges.each_value.any? { |b| b.rule && b.rule.event == probe.name && known_fields_match?(b.rule, probe) }
         end
 
@@ -85,9 +99,11 @@ module Rubbs
         end
 
         def problems_of(badge)
-          [*look_problems(badge), *badge.parts.reject { |p| @badges.key?(p) }.map { |p| "#{p} is no badge" },
-           *('no rule' unless badge.rule || badge.composite? || badge.manual?),
-           *(badge.rule ? rule_problems(badge.rule) : [])]
+          rule     = badge.rule
+          problems = [*look_problems(badge), *badge.parts.reject { |p| @badges.key?(p) }.map { |p| "#{p} is no badge" }]
+          problems << 'no rule' unless rule || badge.composite? || badge.manual?
+          problems.concat(rule_problems(rule)) if rule
+          problems
         end
 
         def look_problems(badge)
@@ -105,7 +121,7 @@ module Rubbs
           problems
         end
 
-        def in_order?(goals) = goals.all?(Numeric) && goals.each_cons(2).all? { |a, b| a < b }
+        def in_order?(goals) = goals.all?(Numeric) && goals.each_cons(2).all? { |a, b| a && b && a < b }
       end
     end
   end

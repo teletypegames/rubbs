@@ -44,16 +44,21 @@ module Rubbs
         private
 
         def configure_badges
-          Rubbs.config.badges = @badges ? Badges::Reporter.new(Rubbs.central(Badges::Service), board: @badges) : nil
+          board = @badges
+          Rubbs.config.badges = board ? Badges::Reporter.new(Rubbs.central(Badges::Service), board: board) : nil
         end
 
         def configure_auth
-          return Rubbs.config.auth = nil unless @auth
+          auth = @auth or return Rubbs.config.auth = nil
 
-          directory, login, guests, terminal_login = @auth
-          directory = directory.call(@board) if directory.respond_to?(:call)
-          directory ||= central_accounts
-          Rubbs.config.auth = Auth::Setup.new(directory: directory, login: login, guests: guests, terminal_login: terminal_login)
+          directory, login, guests, terminal_login = auth
+          if directory.respond_to?(:call)
+            source = directory #: Object & BoardDefinition::_DirectorySource[Object?]
+            directory = source.call(@board)
+          end
+          found = directory #: BoardDefinition::directory?
+          found ||= central_accounts
+          Rubbs.config.auth = Auth::Setup.new(directory: found, login: login, guests: guests, terminal_login: terminal_login)
         end
 
         def central_accounts
@@ -72,32 +77,42 @@ module Rubbs
         end
 
         def configure_central_server
-          return unless @central && !@central[:address]
+          central = @central
+          return unless central && !central[:address]
 
-          server = Central::Server.new(**central_server_options)
+          server = central_server(central)
           Rubbs.config.central = Central::Link.new(server: server)
           server.start if server.port
         end
 
-        def central_server_options
+        def central_server(central)
           accounts = Rubbs.config.auth&.directory
           accounts = nil unless accounts.is_a?(Auth::Directory)
-          services = [*(accounts ? [Auth::Service] : []), *@central[:services]]
-          root     = @domain.respond_to?(:root) ? @domain.root : Dir.pwd
-          {
+          services = [*central[:services]]
+          services.unshift(Auth::Service) if accounts
+          Central::Server.new(
             services: services,
             accounts: accounts,
-            port:     central_port,
-            host:     @central[:host],
-            data:     File.expand_path(@central[:data], root)
-          }
+            port:     central_port(central),
+            host:     central[:host],
+            data:     File.expand_path(central[:data], domain_root)
+          )
         end
 
-        def central_port
-          port = @central[:serve]
-          port = port.call(@board) if port.respond_to?(:call)
-          return nil if port.nil? || port.to_i.zero?
-          return port.to_i unless Rubbs.config.auth_secrets.empty?
+        def domain_root
+          domain = @domain
+          domain.respond_to?(:root) && domain ? domain.root : Dir.pwd
+        end
+
+        def central_port(central)
+          port = central[:serve]
+          if port.respond_to?(:call)
+            source = port #: Object & _Port[Object?]
+            port = source.call(@board)
+          end
+          number = port #: Integer?
+          return nil if number.nil? || number.to_i.zero?
+          return number.to_i unless Rubbs.config.auth_secrets.empty?
 
           Rubbs.log('central', 'no RUBBS_AUTH_SECRET: the Central serves only this board', level: :warn)
           nil

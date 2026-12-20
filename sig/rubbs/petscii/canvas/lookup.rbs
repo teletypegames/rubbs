@@ -1,0 +1,42 @@
+module Rubbs
+  module Petscii
+    class Canvas
+      module Lookup
+        def code: (String ch, ?charset charset) -> [ Integer, bool ]
+
+        def glyph?: (String ch, ?charset charset) -> bool
+
+        def look: (Integer code, ?charset charset) -> String
+
+        def plain: (_ToS text, ?charset charset) -> String
+
+        # An SGR String without a colour in it gives nil.
+        def color: (nil) -> nil
+                 | (Integer | Symbol color) -> Integer
+                 | (color? color) -> Integer?
+
+        def nearest: (rgb rgb) -> Integer
+
+        private
+
+        def plain_char: (String char, charset charset) -> String
+
+        def squared_distance: (rgb rgb, rgb other) -> Integer
+
+        def lower_code: (String ch) -> [ Integer, bool ]
+
+        def lower_letter: (String ch) -> Integer?
+
+        def lower_glyph?: (String ch) -> bool
+
+        def lower_look: (Integer code) -> String
+      end
+
+      UPPER_LOOKS: Hash[Integer, String]
+
+      LOWER_LOOKS: Hash[Integer, String]
+
+      extend Lookup
+    end
+  end
+end

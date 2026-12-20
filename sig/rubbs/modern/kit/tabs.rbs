@@ -1,0 +1,42 @@
+module Rubbs
+  module Modern
+    module Kit
+      class Tabs < Common::Screens::Pages
+        # A tab that runs instead of being shown, given the runner.
+        type action = ^(Tabs tabs) -> void
+
+        @look: Look
+
+        @sides: Hash[Symbol, Common::Screens::Page]
+
+        @actions: Hash[Symbol, action]
+
+        @side: Symbol
+
+        include Style
+
+        include Prompt
+
+        attr_reader look: Look
+
+        attr_reader side: Symbol
+
+        def initialize: (
+          Common::Screens::_Session session,
+          look: Look,
+          sides: Hash[Symbol, Common::Screens::Page],
+          ?actions: Hash[Symbol, action],
+          ?start: Symbol?
+        ) -> void
+
+        def run: (?Common::Screens::Page? page) -> top
+
+        def switch: (?Integer step) -> Common::Screens::Page
+
+        def open_tab: (Symbol key) -> Common::Screens::Page
+
+        def draw: (FrameBuffer frame) -> void
+      end
+    end
+  end
+end

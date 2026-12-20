@@ -1,0 +1,41 @@
+module Rubbs
+  module Common
+    module Screens
+      class Editor
+        class Chrome
+          @cursor: Cursor
+
+          @title: ::String
+
+          @single: bool
+
+          @max: ::Integer?
+
+          @cols: ::Integer
+
+          @rows: ::Integer
+
+          @count: ::String?
+
+          def initialize: (Cursor cursor, title: ::String, single_line: bool, max: ::Integer?, cols: ::Integer, rows: ::Integer) -> void
+
+          def title: () -> ::String
+
+          def hints: () -> ::String
+
+          def question: () -> ::String
+
+          def count: (::Integer length) -> ::String
+
+          private
+
+          def enter_key: () -> ::String
+
+          def bottom: (::String text) -> ::String
+
+          def reversed: (::String text) -> ::String
+        end
+      end
+    end
+  end
+end

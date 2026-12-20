@@ -1,0 +1,16 @@
+module Rubbs
+  module Common
+    module Text
+      module Hotkey
+        # The label round its hotkey: before, letter, after.
+        type parts = [String, String, String]
+
+        def self?.split: (String label) -> parts?
+
+        def self?.letter: (String label) -> String?
+
+        def self?.plain: (String label) -> String
+      end
+    end
+  end
+end

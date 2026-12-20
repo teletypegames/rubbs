@@ -1,0 +1,46 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        module Environ
+          include Codes
+
+          # A piece of a subnegotiation: a code, or a byte of a name or a value.
+          type token = Integer | [:code, Integer]
+
+          IS: Integer
+
+          SEND: Integer
+
+          INFO: Integer
+
+          VAR: Integer
+
+          VALUE: Integer
+
+          ESC: Integer
+
+          USERVAR: Integer
+
+          SPECIAL: Array[Integer]
+
+          MAX_VARIABLES: Integer
+
+          FORWARDED: Array[String]
+
+          LOGIN: Array[String]
+
+          def self.parse: (Array[Integer] bytes) -> Hash[String, String]
+
+          def self.info: (Hash[String, _ToS] variables) -> String
+
+          private def self.escape: (_ToS text) -> Array[Integer]
+
+          private def self.unescape: (Array[Integer] bytes) -> Array[token]
+
+          private def self.pairs: (Array[token] tokens) -> Hash[String, String]
+        end
+      end
+    end
+  end
+end

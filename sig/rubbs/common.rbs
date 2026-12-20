@@ -1,0 +1,10 @@
+module Rubbs
+  module Common
+    # A value as JSON carries it: what JSON.parse gives and JSON.generate takes.
+    type json = nil | bool | ::Integer | ::Float | ::String | ::Array[json] | ::Hash[::String, json]
+
+    # A value as YAML carries it: JSON's, and the Symbols, dates, times and
+    # non-String keys YAML.safe_load may permit.
+    type yaml = json | ::Symbol | ::Date | ::Time | ::Array[yaml] | ::Hash[yaml, yaml]
+  end
+end

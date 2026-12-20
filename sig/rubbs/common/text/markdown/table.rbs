@@ -1,0 +1,44 @@
+module Rubbs
+  module Common
+    module Text
+      module Markdown
+        class Table
+          type align = :left | :center | :right
+
+          @styles: styles
+
+          @ncols: Integer
+
+          @aligns: Array[align]
+
+          @rows: Array[Array[String]]
+
+          # Set by #lines, before the private methods that draw read it.
+          @widths: Array[Integer]
+
+          def self.delimiter?: (String line) -> bool
+
+          def self.cells: (String line) -> Array[String]
+
+          def initialize: (String header, String delimiter, Array[String] rows, styles styles) -> void
+
+          def lines: (Integer width) -> Array[String]
+
+          private
+
+          def aligns: (String delimiter) -> Array[align]
+
+          def natural_widths: () -> Array[Integer]
+
+          def shrink: (Array[Integer] widths, Integer room) -> Array[Integer]
+
+          def border: (String left, String mid, String right) -> String
+
+          def row: (Array[String] cells, ?header: bool) -> String
+
+          def fit: (String cell, Integer c, bool header) -> String
+        end
+      end
+    end
+  end
+end

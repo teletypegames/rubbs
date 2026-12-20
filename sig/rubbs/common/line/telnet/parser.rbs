@@ -1,0 +1,56 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        class Parser
+          # The states of the machine, each a private method that takes a byte.
+          type state = :data | :command | :option | :subnegotiation | :subnegotiation_iac
+
+          # What comes with a command: the option of WILL, WONT, DO and DONT,
+          # the bytes of a subnegotiation (SB).
+          type argument = Integer | Array[Integer]
+
+          @on_command: (^(Integer command, argument argument) -> void)?
+
+          @state: state
+
+          @command: Integer
+
+          @sub: Array[Integer]
+
+          include Codes
+
+          OPTION_COMMANDS: Array[Integer]
+
+          def initialize: () ?{ (Integer command, argument argument) -> void } -> void
+
+          def feed: (Integer byte) -> Integer?
+
+          def parse: (String bytes) -> String
+
+          private
+
+          def data: (Integer byte) -> Integer?
+
+          def command: (Integer byte) -> Integer?
+
+          def option_of: (Integer command) -> Integer?
+
+          def option: (Integer byte) -> nil
+
+          def subnegotiation_start: () -> Integer?
+
+          def subnegotiation: (Integer byte) -> Integer?
+
+          def subnegotiation_iac: (Integer byte) -> Integer?
+
+          def keep: (Integer byte) -> nil
+
+          def emit: (Integer command, argument argument) -> nil
+
+          def to: (state state, ?Integer? out) -> Integer?
+        end
+      end
+    end
+  end
+end

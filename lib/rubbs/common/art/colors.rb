@@ -16,10 +16,12 @@ module Rubbs
 
             Color.new(Petscii::Canvas.nearest(rgb256(value)), value)
           when /\A#\h{6}\z/
-            rgb = value[1..].scan(/../).map(&:hex)
+            pairs = value.to_s.delete_prefix('#').scan(/../) #: Array[String]
+            rgb = pairs.map(&:hex)
             Color.new(Petscii::Canvas.nearest(rgb), ansi256(rgb))
           else
-            c64 = Petscii::Canvas.color(value)
+            name = value #: String | Symbol | nil
+            c64 = Petscii::Canvas.color(name) or raise ArgumentError, "not a palette colour: #{value.inspect}"
             Color.new(c64, ansi256(Petscii::Canvas::RGB[c64]))
           end
         end
@@ -27,7 +29,14 @@ module Rubbs
         # The xterm 256-colour index nearest to +rgb+, [red, green, blue], from
         # the colour cube and the grey ramp (16-255: the first sixteen differ
         # from terminal to terminal).
-        def ansi256(rgb) = (16..255).min_by { |i| rgb256(i).zip(rgb).sum { |a, b| (a - b)**2 } }
+        def ansi256(rgb)
+          (16..255).min_by do |i|
+            rgb256(i).zip(rgb).sum do |a, b|
+              other = b #: Integer
+              (a - other)**2
+            end
+          end #: Integer
+        end
 
         # The [red, green, blue] of xterm 256-colour index +index+ (the first
         # sixteen as xterm's defaults).

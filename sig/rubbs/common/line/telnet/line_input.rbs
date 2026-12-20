@@ -1,0 +1,37 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        module LineInput
+          @client: _Socket
+
+          @petscii: Petscii::Encoder?
+
+          MAX_LINE: Integer
+
+          ERASE: String
+
+          def readline: (?mask: String?) -> String?
+
+          def machine_line: (?timeout: seconds, ?max: Integer) -> (String | :timeout | nil)
+
+          private
+
+          def machine_byte: (Float deadline) -> (String | :timeout | nil)
+
+          def line_key: (Integer byte) -> (String | Symbol | nil)
+
+          def edit_line: (String line, (String | Symbol)? key, String? mask) -> String?
+
+          def finish_line: (String line) -> String
+
+          def erase_char: (String line) -> nil
+
+          def type_char: (String line, String char, String? mask) -> nil
+
+          def echo_of: (String char, String? mask) -> String
+        end
+      end
+    end
+  end
+end

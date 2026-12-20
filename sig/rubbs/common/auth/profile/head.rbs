@@ -1,0 +1,22 @@
+module Rubbs
+  module Common
+    module Auth
+      class Profile
+        module Head
+          @look: Look
+
+          @words: ::Hash[::Symbol, ::String]
+
+          def head_lines: () -> ::Array[[::String, role]]
+
+          private
+
+          # The profile it is mixed into answers it.
+          def identity: () -> Identity
+
+          def status: () -> ::Array[::String]
+        end
+      end
+    end
+  end
+end

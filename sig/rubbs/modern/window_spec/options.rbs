@@ -1,0 +1,64 @@
+module Rubbs
+  module Modern
+    class WindowSpec
+      module Options
+        # The board's item of a list: the window only hands it back.
+        type item = untyped
+
+        @type: kind
+
+        @attrs: Hash[Symbol, attribute]
+
+        @fields: Array[field]
+
+        @actions: Array[descriptor]
+
+        @buttons: Array[descriptor]?
+
+        @errors: Hash[Symbol, String]
+
+        private
+
+        def resolve: (Symbol key, WindowContext context) -> attribute
+
+        def measure: (Symbol key, WindowContext context, Integer total) -> Integer?
+
+        def run_in: (WindowContext context, Proc code, *untyped args) -> untyped
+
+        def options: (WindowContext context) -> options
+
+        def info_options: (WindowContext context) -> info_options
+
+        def form_options: (WindowContext context) -> form_options
+
+        def master_detail_options: (WindowContext context) -> master_detail_options
+
+        def item_callbacks: (WindowContext context) -> { bottom_meta: (^(item) -> String)?, on_activate: (^(item, Window) -> void)? }
+
+        def meta_callback: (attribute meta, WindowContext context) -> ^(item) -> String
+
+        def stream_options: (WindowContext context) -> stream_options
+
+        def stream_submit: (WindowContext context) -> (^(String text, Application app) -> (:keep | nil))?
+
+        def label_callback: (WindowContext context) -> ^(item) -> String
+
+        def detail_callback: (WindowContext context) -> ^(item, Integer width) -> Array[String]
+
+        def fit: (String line, Integer width) -> Array[String]
+
+        def resolved_list_width: (WindowContext context) -> Integer?
+
+        def action_descriptor: (descriptor action, WindowContext context) -> Windows::ButtonBar::descriptor
+
+        def button_descriptor: (descriptor button, WindowContext context) -> Windows::ButtonBar::descriptor
+
+        def submit_callback: (WindowContext context) -> (^(Windows::Form::values values, Windows::Form form) -> (:keep | :close))?
+
+        def refuse: (Windows::Form form, String? message) -> :keep
+
+        def resolve_fields: (WindowContext context) -> Array[Windows::Form::field]
+      end
+    end
+  end
+end

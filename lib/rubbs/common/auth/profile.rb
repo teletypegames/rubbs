@@ -34,7 +34,7 @@ module Rubbs
         #           terminal over COLORS, each an ANSI SGR
         # [c64]     colours of the same roles on a C64 over C64_COLORS, each a
         #           Rubbs::Petscii::Canvas colour (+:white+, +:yellow+ …)
-        Look = Data.define(:modern, :petscii, :title, :note, :words, :colors, :c64) do
+        class Look < Data.define(:modern, :petscii, :title, :note, :words, :colors, :c64) # rubocop:disable Style/DataInheritance
           # A look; every part has its default.
           def initialize(modern: nil, petscii: nil, title: 'PROFILE', note: nil, words: {}, colors: {}, c64: {}) = super
         end
@@ -82,7 +82,7 @@ module Rubbs
         # given the session: whether the caller sees it now, or +nil+ for
         # always) and the +action+ (a callable given the session; it draws
         # its own screens, and the profile is shown again after it).
-        Extra = Data.define(:key, :label, :hotkey, :visible, :action) do
+        class Extra < Data.define(:key, :label, :hotkey, :visible, :action) # rubocop:disable Style/DataInheritance
           # Whether the caller on +session+ sees it.
           def visible_to?(session) = visible.nil? || visible.call(session) ? true : false
         end
@@ -146,7 +146,7 @@ module Rubbs
         # +:register+) is done first, and then SPACE goes back as well, as
         # the hint under the menu says.
         def run(start: nil)
-          return say_once(@words[:no_login]) unless @setup
+          return say_once(@words.fetch(:no_login)) unless @setup
 
           if start
             header
@@ -162,14 +162,14 @@ module Rubbs
           end
         end
 
-        # The look (Look).
-        attr_reader :look
-        # The colours of the head's roles on a modern terminal (COLORS with the look's).
-        attr_reader :colors
-        # The colours of the head's roles on a C64 (C64_COLORS with the look's).
-        attr_reader :c64_colors
+        # The look (Look), and the colours of the head's roles with the look's
+        # over them: on a modern terminal (COLORS) and on a C64 (C64_COLORS).
+        attr_reader :look, :colors, :c64_colors
 
         private
+
+        # The board's Setup: #run goes no further without one.
+        attr_reader :setup
 
         # The head of the caller's face, drawn by that face.
         def header = (petscii? ? Petscii::Profile : Modern::Profile).header(@session, self)
@@ -183,26 +183,31 @@ module Rubbs
         def items
           own    = [*(identity.signed_in? ? %i[password log_out] : %i[log_in register]), :back].map { |key| own_item(key) }
           places = extras.map { |e| Screens::Selector.item(e.label, key: e.hotkey, value: e.key) }
-          [*own[0..-2], *Screens::Selector.distinct(places, taken: own.map(&:key), log: 'profile'), own.last]
+          [*own[0..-2].to_a, *Screens::Selector.distinct(places, taken: own.map(&:key), log: 'profile'), own.last]
         end
 
-        def own_item(key) = Screens::Selector.item(@words.fetch(key), key: @words.fetch(key)[0].downcase, value: key)
+        def own_item(key)
+          hotkey = @words.fetch(key)[0] #: String
+          Screens::Selector.item(@words.fetch(key), key: hotkey.downcase, value: key)
+        end
 
         def extras = Profile.extras.select { |e| e.visible_to?(@session) }
 
         # The menu; with +main+ the hint under it, and SPACE goes back.
         def menu(main: false)
-          width  = [MENU_WIDTH, label_width + 6, main ? @words[:main].length + 2 : 0].max
+          width  = [MENU_WIDTH, label_width.to_i + 6, main ? @words.fetch(:main).length + 2 : 0].max
           cols   = petscii? ? Petscii::COLS - 1 : @session.term_cols.to_i
           indent = [(cols - width) / 2, 0].max
           Screens::Selector.new(@session, items, width: width, indent: indent, back: :back, **main_exit(main))
         end
 
         # The hint and SPACE back to the board, when +main+.
-        def main_exit(main) = main ? { hint: @words[:main], exits: { ' ' => :back } } : {}
+        def main_exit(main) = main ? { hint: @words.fetch(:main), exits: { ' ' => :back } } : {}
 
         # The widest label of the menu.
-        def label_width = [*@words.values_at(*%i[log_in register password log_out back]), *extras.map(&:label)].map(&:length).max
+        def label_width
+          [*@words.fetch_values(:log_in, :register, :password, :log_out, :back), *extras.map(&:label)].map(&:length).max
+        end
 
         def act(choice)
           extra = extras.find { |e| e.key == choice }
@@ -218,33 +223,33 @@ module Rubbs
         end
 
         def log_in
-          found = Login.new(@setup, @session, ask: method(:ask), tell: method(:tell)).run
-          say(format(@words[:welcome], name: found.name)) if found
+          found = Login.new(setup, @session, ask: method(:ask), tell: method(:tell)).run
+          say(format(@words.fetch(:welcome), name: found.name)) if found
         end
 
         def register
           name = ask('name') or return
           password = ask('password', mask: '*') or return
-          found = @setup.directory.register(name, password, ask('again', mask: '*').to_s)
-          return tell(@words.fetch(found, @words[:unavailable])) unless found.is_a?(Identity)
+          found = setup.directory.register(name, password, ask('again', mask: '*').to_s)
+          return tell(@words.fetch(found, @words.fetch(:unavailable))) unless found.is_a?(Identity)
 
           @session.identity = found
-          say(format(@words[:ready], name: found.name))
+          say(format(@words.fetch(:ready), name: found.name))
         end
 
         def password
           old = ask('current password', mask: '*') or return
           fresh = ask('new password', mask: '*').to_s
           result = fresh == ask('again', mask: '*') ? change(old, fresh) : :differ
-          result == :ok ? say(@words[:ok]) : tell(@words.fetch(result, @words[:unavailable]))
+          result == :ok ? say(@words.fetch(:ok)) : tell(@words.fetch(result, @words.fetch(:unavailable)))
         end
 
-        def change(old, fresh) = @setup.directory.change_password(identity.name, old, fresh, caller_key: @session.caller_key)
+        def change(old, fresh) = setup.directory.change_password(identity.name, old, fresh, caller_key: @session.caller_key)
 
         def log_out
           Auth.event(:logout, name: identity.name)
           @session.identity = Identity.guest
-          say(@words[:logged_out])
+          say(@words.fetch(:logged_out))
         end
 
         def ask(label, mask: nil)
@@ -265,7 +270,7 @@ module Rubbs
         end
 
         def pause
-          @runner.line(@words[:key], style: :muted)
+          @runner.line(@words.fetch(:key), style: :muted)
           @session.readkey or raise Line::Hangup
         end
       end

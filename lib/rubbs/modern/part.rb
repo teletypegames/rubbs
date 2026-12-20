@@ -22,6 +22,8 @@ module Rubbs
     module Part
       Application::Builder::DSL.each do |name|
         define_method(name) do |*args, **kw, &block|
+          # @type self: Part
+          # @type var kw: Hash[Symbol, untyped]
           declarations << [name, args, kw, block]
           nil
         end

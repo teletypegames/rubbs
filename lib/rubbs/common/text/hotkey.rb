@@ -18,7 +18,7 @@ module Rubbs
           idx = label.index('&')
           return nil unless idx && idx + 1 < label.length
 
-          [label[0, idx], label[idx + 1], label[(idx + 2)..]]
+          [label[0, idx], label[idx + 1], label[(idx + 2)..]] #: parts
         end
 
         # The hotkey letter of +label+, downcased, or +nil+.

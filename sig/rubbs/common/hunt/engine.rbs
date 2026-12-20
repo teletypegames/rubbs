@@ -1,0 +1,76 @@
+module Rubbs
+  module Common
+    module Hunt
+      # An account is its id; +nil+ is a guest's, whom the Service turns away
+      # before it asks.
+      class Engine
+        # What solving a part led to: the step goes on, the next step opened, the hunt is over.
+        type outcome = :part | :step | :home
+
+        # A finish as the ops answer it: +account_id+, +name+, +started_at+,
+        # +finished_at+, +seconds+, +hints+, +season+ and, of one account, +rank+.
+        type finish = Hash[String, Integer | String | bool | nil]
+
+        @db: Sequel::Database
+
+        class Mark < Data
+          attr_reader hunt: String
+
+          attr_reader step: Integer
+
+          attr_reader part: Integer
+
+          attr_reader opened_at: Integer
+
+          def self.new: (hunt: String, step: Integer, part: Integer, opened_at: Integer) -> instance
+        end
+
+        def initialize: (Sequel::Database db) -> void
+
+        def start: (Integer? account, Trail trail, Integer at) -> self
+
+        def current: (Integer? account, String slug) -> Mark?
+
+        def open_marks: (Integer? account) -> Array[Mark]
+
+        def started_at: (Integer? account, String slug) -> Integer?
+
+        def step_opened_at: (Integer? account, String slug, Integer step) -> Integer?
+
+        def solve: (Integer? account, Trail trail, Mark mark, Integer at) -> outcome
+
+        def hints_seen: (Integer? account, String slug, ?Integer? step) -> Integer
+
+        def see_hint: (Integer? account, String slug, Integer step, Integer hint, Integer at) -> void
+
+        def attempt: (Integer? account, String slug, Integer step, boolish ok, Integer at) -> void
+
+        def attempts: (Integer? account, String slug, Integer since) -> [Integer, Integer?]
+
+        def wait: (Integer? account, String slug, ?Integer now) -> Integer
+
+        def finish: (Integer? account, _ToS name, Trail trail, Integer at, season: boolish, ranked: boolish) -> finish
+
+        def finish_of: (Integer? account, String slug) -> finish?
+
+        def board: (String slug, ?Integer? limit) -> Array[finish]
+
+        def players: (String slug) -> [Integer, Integer]
+
+        def reached: (String slug) -> Hash[Integer, Integer]
+
+        def reset: (Integer? account, String slug) -> void
+
+        private
+
+        def marks: (Integer? account, String slug) -> Sequel::Dataset[Sequel::row]
+
+        def next_of: (Trail trail, Mark mark) -> [Integer, Integer]?
+
+        def shaped: (Sequel::row row) -> finish
+      end
+
+      MIGRATIONS: Array[String]
+    end
+  end
+end

@@ -7,7 +7,7 @@ module Rubbs
       # +board+ it happened on, its +fields+ (String keys: the board's own and
       # the ones of DERIVED), when (+at+, epoch seconds) and the +call+ it
       # came in (a session id, or +nil+).
-      Fact = Data.define(:name, :board, :fields, :at, :call) do
+      class Fact < Data.define(:name, :board, :fields, :at, :call) # rubocop:disable Style/DataInheritance
         # The value of the field +key+: +board+ and +call+ are the fact's own,
         # the rest are in #fields.
         def field(key)
@@ -22,7 +22,7 @@ module Rubbs
         # Time), the +face+ and +via+ of the call, and the fields of DERIVED
         # worked out in time zone +tz+ (Rubbs::Common::Season).
         def self.make(name:, board:, fields: {}, at: Time.now, call: nil, face: nil, via: nil, tz: Badges.time_zone)
-          own = fields.to_h { |k, v| [k.to_s, v] }.reject { |k, _| DERIVED.include?(k) || %w[board call].include?(k) }
+          own = fields.transform_keys(&:to_s).reject { |k, _| DERIVED.include?(k) || %w[board call].include?(k) }
           derived = { 'face' => face&.to_s, 'via' => via&.to_s }.compact.merge(timing(at, tz))
           new(name: name.to_s, board: board.to_s, fields: own.merge(derived), at: at.to_i, call: call&.to_s)
         end

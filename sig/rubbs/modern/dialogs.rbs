@@ -1,0 +1,69 @@
+module Rubbs
+  module Modern
+    module Dialogs
+      # What a dialog's button or field runs: it closes the dialog.
+      type closer = ^(*(Widgets::Button | Widgets::TextInput | String)) -> :handled
+
+      SCREEN_MARGIN: Integer
+
+      PADDING: Integer
+
+      TEXT_TOP: Integer
+
+      TEXT_CHROME: Integer
+
+      CHROME_ROWS: Integer
+
+      BUTTON_ROW: Integer
+
+      BUTTON_WIDTH: Integer
+
+      CANCEL_WIDTH: Integer
+
+      HALF_GAP: Integer
+
+      WRAP_WIDTH: Integer
+
+      MESSAGE_MIN_WIDTH: Integer
+
+      CONFIRM_MIN_WIDTH: Integer
+
+      INPUT_WIDTH: Integer
+
+      INPUT_HEIGHT: Integer
+
+      INPUT_ROW: Integer
+
+      def self.centred_window: (Application app, width: Integer, height: Integer, ?title: _ToS?) -> Window
+
+      def self.message: (Application app, _ToS text, ?title: String, ?width: Integer?) -> Window
+
+      def self.confirm: (Application app, _ToS text, ?title: String, ?on_yes: (^() -> void)?, ?on_no: (^() -> void)?) -> Window
+
+      def self.input: (
+        Application app,
+        prompt: String,
+        ?title: String,
+        ?value: String,
+        ?width: Integer,
+        ?on_submit: (^(String value) -> void)?
+      ) -> Window
+
+      private def self.closer: (Application app, Window window) ?{ () -> void } -> closer
+
+      private def self.wrap: (_ToS text, Integer width) -> Array[String]
+
+      private def self.fit: (Array[String] lines, Integer min) -> Integer
+
+      private def self.text_box: (Application app, Array[String] lines, Integer width, _ToS? title) -> Window
+
+      private def self.place: (Window window, Widgets::Widget widget, Integer col, Integer row, Integer width) -> void
+
+      private def self.pair: (Window window, Widgets::Button left, Widgets::Button right, Integer width) -> void
+
+      private def self.button_row: (Window window) -> Integer
+
+      private def self.show: (Application app, Window window, ?focus: Widgets::Widget?) -> Window
+    end
+  end
+end

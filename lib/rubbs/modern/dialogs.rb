@@ -101,11 +101,11 @@ module Rubbs
         inner  = window.bounds.width - (2 * PADDING)
         place(window, Widgets::Label.new(text: prompt, style_key: :window_text), PADDING, TEXT_TOP, inner)
         field = Widgets::TextInput.new(value: value)
-        field.on_submit = closer(app, window) { on_submit&.call(field.value) }
+        submit = field.on_submit = closer(app, window) { on_submit&.call(field.value) }
         place(window, field, PADDING, INPUT_ROW, inner)
         pair(
           window,
-          Widgets::Button.new(label: '&OK', on_click: field.on_submit),
+          Widgets::Button.new(label: '&OK', on_click: submit),
           Widgets::Button.new(label: '&Cancel', on_click: closer(app, window)),
           CANCEL_WIDTH
         )

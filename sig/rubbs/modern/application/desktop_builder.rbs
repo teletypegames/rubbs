@@ -1,0 +1,29 @@
+module Rubbs
+  module Modern
+    class Application
+      class DesktopBuilder
+        @items: Array[Widgets::Desktop::Item]
+
+        @on_show: (^() [self: Application] -> void)?
+
+        attr_reader items: Array[Widgets::Desktop::Item]
+
+        def initialize: () ?{ (?DesktopBuilder) [self: DesktopBuilder] -> void } -> void
+
+        def art: (String | Array[String] lines, ?style: Symbol, **Widgets::Desktop::place_value place) -> Array[Widgets::Desktop::Item]
+
+        def line: (?String? text, ?style: Symbol, **Widgets::Desktop::place_value place) ?{ () [self: Application] -> _ToS } -> Array[Widgets::Desktop::Item]
+
+        def widget: (?height: Integer, **Widgets::Desktop::place_value place) { () [self: Application] -> Widgets::Widget } -> Array[Widgets::Desktop::Item]
+
+        def button: (String label, **Widgets::Desktop::place_value place) ?{ () [self: Application] -> void } -> Array[Widgets::Desktop::Item]
+
+        def on_show: () { () [self: Application] -> void } -> void
+
+        def install: (Application app) -> void
+
+        def show: (Application app) -> void
+      end
+    end
+  end
+end

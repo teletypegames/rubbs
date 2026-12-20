@@ -1,0 +1,53 @@
+module Rubbs
+  module Common
+    module AI
+      class Persona
+        # A deflect or fallback rule: what it matches and its reply.
+        type rule = [Regexp, String]
+
+        # An example turn or a rule as YAML gives it: String keys.
+        type entry = Hash[String, yaml]
+
+        @system: String
+
+        @examples: Array[message]
+
+        @options: options
+
+        @deflect: Array[rule]
+
+        @replies: Array[rule]
+
+        @default: String
+
+        attr_reader system: String
+
+        attr_reader examples: Array[message]
+
+        attr_reader options: options
+
+        def self.load: (String path) -> Persona
+
+        def initialize: (
+          ?system: _ToS?,
+          ?examples: Array[entry]?,
+          ?options: Hash[String | Symbol, yaml]?,
+          ?deflect: Array[entry]?,
+          ?fallback: entry?
+        ) -> void
+
+        def deflect: (String text) -> String?
+
+        def fallback: (String text) -> String
+
+        def messages: (?String? facts) -> Array[message]
+
+        private
+
+        def turns: (Array[entry]? examples) -> Array[message]
+
+        def rules: (Array[entry]? list) -> Array[rule]
+      end
+    end
+  end
+end

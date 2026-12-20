@@ -1,0 +1,130 @@
+module Rubbs
+  class MultiRunner
+    class Child
+      # A board's settings (Rubbs::MultiRunner.new): parsed YAML, by key.
+      type settings = Hash[String, untyped]
+
+      # Why a board is asked to stop.
+      type stop_reason = :deploy | :health | :memory | :shutdown | :drain
+
+      # Why a board's process ended (Child#ended).
+      type end_reason = stop_reason | :handover | :exit
+
+      # What Child#reaped makes of an ended process.
+      type reap_reason = end_reason | :drained | :previous_ended
+
+      # A board's state in the state file (Status).
+      type facts = Hash[Symbol, Status::fact]
+
+      include Launch
+
+      include Handover
+
+      @ref: BoardRef
+
+      @output: Output
+
+      @backoff: Integer
+
+      @failures: Integer
+
+      @strikes: Integer
+
+      @healthy: bool?
+
+      @callers: Integer?
+
+      @cpu_seconds: Float?
+
+      @rss_bytes: Integer?
+
+      START_GRACE: Integer
+
+      HEALTH_FAILURES: Integer
+
+      MEMORY_STRIKES: Integer
+
+      MAX_BACKOFF: Integer
+
+      STEADY: Integer
+
+      UNITS: Hash[String, Integer]
+
+      attr_reader ref: BoardRef
+
+      attr_reader pid: Integer?
+
+      attr_reader started_at: Time?
+
+      attr_reader fingerprint: String?
+
+      attr_reader healthy: bool?
+
+      attr_reader callers: Integer?
+
+      attr_reader rss_bytes: Integer?
+
+      attr_reader restarts: Hash[Symbol, Integer]
+
+      attr_reader reason: String?
+
+      attr_accessor slug: String?
+
+      attr_accessor revision: String?
+
+      def initialize: (BoardRef ref, settings settings, output: Output) -> void
+
+      def name: () -> String
+
+      def port: () -> Integer
+
+      def max_sessions: () -> Integer
+
+      def memory_limit: () -> Integer?
+
+      def up?: () -> bool
+
+      attr_reader stopping: (stop_reason | :handover)?
+
+      def due?: (seconds now) -> bool
+
+      def start: (String? revision, Float now) -> Integer
+
+      def stop: (stop_reason reason, Float now) -> nil
+
+      def overdue?: (Float now) -> bool
+
+      def kill!: () -> nil
+
+      def ended: (Process::Status status, Float now) -> end_reason
+
+      def wait: (Float now) -> Integer
+
+      def probe: () -> bool
+
+      def unhealthy?: (Float now) -> bool
+
+      attr_reader cpu_seconds: Float?
+
+      def measure: () -> Integer?
+
+      def too_big?: () -> bool
+
+      def self.rss: (Integer pid) -> Integer?
+
+      def self.cpu: (Integer pid) -> Float?
+
+      def to_h: () -> facts
+
+      private
+
+      def measures: () -> { rss_bytes: Integer?, memory_limit_bytes: Integer?, cpu_seconds: Float? }
+
+      def started: (String? revision, Float now) -> void
+
+      def backoff: (Float now) -> Integer
+
+      def signal: (String name) -> nil
+    end
+  end
+end

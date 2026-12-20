@@ -1,0 +1,7 @@
+module Rubbs
+  module Modern
+    class Theme
+      PRESETS: Hash[Symbol, styles]
+    end
+  end
+end

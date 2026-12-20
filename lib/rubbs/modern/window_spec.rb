@@ -75,10 +75,10 @@ module Rubbs
         master_detail: Windows::MasterDetail,
         stream:        Windows::Stream,
         reader:        Windows::Reader
-      }.freeze
+      }.freeze #: windows
 
       # The types whose windows are maximizable unless the spec says.
-      MAXIMIZABLE = %i[master_detail stream reader].freeze
+      MAXIMIZABLE = %i[master_detail stream reader].freeze #: Array[kind]
 
       # Raised inside a form's +on_submit+ by WindowContext#error! to show a
       # message and keep the form open.
@@ -104,7 +104,10 @@ module Rubbs
       end
 
       ATTRS.each do |key|
-        define_method(key) { |value = nil, &block| @attrs[key] = block || value }
+        define_method(key) do |value = nil, &block|
+          # @type self: WindowSpec
+          @attrs[key] = block || value
+        end
       end
 
       # Sets the size attributes of the preset +name+ (a key of SIZES):
@@ -124,7 +127,8 @@ module Rubbs
       # is evaluated when the form opens, and a field without a value takes it
       # from +prefill+.
       def field(key, **opts)
-        @fields << opts.merge(key: key)
+        declared = opts.merge(key: key) #: field
+        @fields << declared
       end
 
       # The messages of a form's refusals: when +on_submit+ returns one of
@@ -141,13 +145,16 @@ module Rubbs
       #
       #   action('Open') { |book| read(book) }
       def action(label, **opts, &block)
-        @actions << opts.merge(label: menu_label(label), run: block)
+        declared = opts.merge(label: menu_label(label), run: block) #: descriptor
+        @actions << declared
       end
 
       # Adds a button to an info window, in place of its OK button. The block
       # runs, then the window closes unless the block calls +keep+.
       def button(label, **opts, &block)
-        (@buttons ||= []) << opts.merge(label: menu_label(label), run: block)
+        buttons = @buttons ||= [] #: Array[descriptor]
+        declared = opts.merge(label: menu_label(label), run: block) #: descriptor
+        buttons << declared
       end
 
       # Opens the window on +app+: a Rubbs::Modern::WindowContext with +extras+, the
@@ -177,11 +184,17 @@ module Rubbs
 
       def resolve(key, context)
         value = @attrs[key]
-        value.is_a?(Proc) ? context.instance_exec(&value) : value
+        value.is_a?(Proc) ? run_in(context, value) : value
+      end
+
+      # Runs the board's block +code+ with +args+ in +context+.
+      def run_in(context, code, *)
+        block = code #: ^(*untyped) [self: WindowContext] -> untyped
+        context.instance_exec(*, &block)
       end
 
       def measure(key, context, total)
-        value = resolve(key, context)
+        value = resolve(key, context) #: Integer?
         value.is_a?(Integer) && value.negative? ? total + value : value
       end
     end

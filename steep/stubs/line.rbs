@@ -1,0 +1,11 @@
+# What BasicSocket#getsockopt returns; the socket signatures of rbs leave it out.
+class Socket::Option
+  def int: () -> Integer
+end
+
+# The level, the option and the value: the signature in rbs puts the value
+# after a rest parameter, which Steep 2.0.0 does not match.
+class BasicSocket
+  def setsockopt: (Symbol | Integer level, Symbol | Integer optname, boolish | Integer | String optval) -> void
+                | ...
+end

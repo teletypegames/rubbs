@@ -41,10 +41,12 @@ module Rubbs
         #     field :name, 'name', max: 30, required: false
         #   end
         def form(&)
-          Form.new(&).fields.each_with_object({}) do |f, answers|
+          answers = {} #: Hash[Symbol, String?]
+          Form.new(&).fields.each do |f|
             answers[f.key] = prompt(f.label, hint: f.hint, max: f.max, mask: f.mask)
             return nil if f.required && answers[f.key].nil?
           end
+          answers
         end
 
         # Tells the caller +text+ in cyan, a piece of information, and waits

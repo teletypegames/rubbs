@@ -47,25 +47,46 @@ module Rubbs
 
         def widgets_of(item)
           case item.kind
-          when :art    then item.content.map { |l| Label.new(text: l, style_key: item.style) }
-          when :line   then [Label.new(text: text_of(item), style_key: item.style)]
-          when :widget then [@app.instance_exec(&item.content)]
-          else
-            label, action = item.content
-            [Button.new(label: label, on_click: ->(_b) { @app.instance_exec(&action) if action; :handled })]
+          when :art    then art_lines(item).map { |l| Label.new(text: l, style_key: style_of(item)) }
+          when :line   then [Label.new(text: text_of(item), style_key: style_of(item))]
+          when :widget then [make_widget(item)]
+          else [button_of(item)]
           end
         end
 
-        def text_of(item) = item.content.is_a?(Proc) ? @app.instance_exec(&item.content).to_s : item.content.to_s
+        def art_lines(item) = item.content #: Array[String]
+
+        def style_of(item) = item.style #: Symbol
+
+        def make_widget(item)
+          make = item.content #: Desktop::maker
+          @app.instance_exec(&make)
+        end
+
+        def button_of(item)
+          pair = item.content #: [String, Desktop::action?]
+          label, action = pair
+          Button.new(label: label, on_click: ->(_b) { @app.instance_exec(&action) if action; :handled })
+        end
+
+        def text_of(item)
+          content = item.content
+          content.is_a?(Proc) ? @app.instance_exec(&content).to_s : content.to_s
+        end
 
         def refresh_lines
+          area = @area_rect
           @placed.each do |item, widgets|
             next unless item.kind == :line && item.content.is_a?(Proc)
 
-            widgets.first.text = text_of(item)
-            place_item(item, widgets, @area_rect) if @area_rect
+            label_of(widgets.first).text = text_of(item)
+            place_item(item, widgets, area) if area
           end
         end
+
+        def label_of(widget) = widget #: Label
+
+        def art_width(widget) = label_of(widget).text.to_s.length
 
         def place_all(area)
           @area      = area.to_a
@@ -83,29 +104,36 @@ module Rubbs
         end
 
         def lay_out(item, widgets, x, y, width)
-          widgets.each_with_index { |w, i| w.layout(x, y + i, item.kind == :art ? w.text.length : width, height_of(item)) }
+          widgets.each_with_index { |w, i| w.layout(x, y + i, item.kind == :art ? art_width(w) : width, height_of(item)) }
         end
 
-        def height_of(item) = item.kind == :widget ? item.place.fetch(:height, 1) : 1
+        def height_of(item) = item.kind == :widget ? number(item.place, :height, 1) : 1
 
         def item_width(item, widgets, area)
           case item.kind
-          when :widget then item.place.fetch(:width, area.width)
-          when :button then "[ #{widgets.first.display_label} ]".length
-          else [widgets.map { |w| FrameBuffer.visible_width(w.text) }.max || 0, area.width].min
+          when :widget then number(item.place, :width, area.width)
+          when :button then "[ #{button_label(widgets.first)} ]".length
+          else [widgets.map { |w| FrameBuffer.visible_width(label_of(w).text.to_s) }.max || 0, area.width].min
           end
         end
 
+        def button_label(widget)
+          button = widget #: Button
+          button.display_label
+        end
+
+        def number(place, key, default = 0) = place.fetch(key, default) #: Integer
+
         def row(place, area, height)
-          top = if place.key?(:top) then place[:top]
-                elsif place.key?(:bottom) then area.height - height - place[:bottom]
-                else (area.height / 2) + place.fetch(:middle, 0)
+          top = if place.key?(:top) then number(place, :top)
+                elsif place.key?(:bottom) then area.height - height - number(place, :bottom)
+                else (area.height / 2) + number(place, :middle)
                 end
           area.y + top.clamp(0, [area.height - 1, 0].max)
         end
 
         def column(place, area, width)
-          margin = place.fetch(:margin, 0)
+          margin = number(place, :margin)
           case place.fetch(:align, :center)
           when :left  then area.x + margin
           when :right then area.x + area.width - margin - width

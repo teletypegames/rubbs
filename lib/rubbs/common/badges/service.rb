@@ -31,11 +31,17 @@ module Rubbs
         def initialize(context, catalog: Badges.catalog)
           super(context)
           @catalog = catalog
-          @engine  = Engine.new(database, catalog)
+          db       = database #: Sequel::Database
+          @engine  = Engine.new(db, catalog)
           Badges.recorder = self
         end
 
         op(:record) do |actor, event:, fields: {}, call: nil, via: nil, board: nil, **|
+          # @type var event: _ToS
+          # @type var fields: Hash[String, json]
+          # @type var call: _ToS?
+          # @type var via: _ToS?
+          # @type var board: _ToS?
           next :guest if actor.guest?
 
           fact = Fact.make(name: event, board: board || asker, fields: fields.to_h, call: call, face: actor.face, via: via)
@@ -51,6 +57,10 @@ module Rubbs
         op(:hall, actor: false) { |_, **| { badges: engine.hall } }
 
         op(:grant, role: :sysop) do |_, account_id:, name:, badge:, tier: nil, **|
+          # @type var account_id: _ToI
+          # @type var name: _ToS
+          # @type var badge: _ToS
+          # @type var tier: _ToS?
           found = @catalog[badge] or next :unknown_badge
 
           engine.grant(account_id.to_i, name, found, tier: tier, board: asker) ? :ok : :had_it

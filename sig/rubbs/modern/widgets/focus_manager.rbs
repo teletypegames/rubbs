@@ -1,0 +1,39 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class FocusManager
+        type move = :next_focus | :prev_focus
+
+        @container: Container
+
+        @focused: Widget?
+
+        attr_reader focused: Widget?
+
+        def initialize: (Container container) -> void
+
+        def candidates: () -> Array[Widget]
+
+        def focus_first: () -> void
+
+        def focus: (Widget? widget) -> void
+
+        def next_focus: () -> void
+
+        def prev_focus: () -> void
+
+        FOCUS_KEYS: Hash[Symbol, move]
+
+        def handle_focus_key: (Event event) -> (:handled | nil)
+
+        def dispatch: (Event event) -> outcome
+
+        private
+
+        def step_focus: (Integer by, Integer none) -> void
+
+        def move_focus: (Widget? widget) -> void
+      end
+    end
+  end
+end

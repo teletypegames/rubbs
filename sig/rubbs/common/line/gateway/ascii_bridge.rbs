@@ -1,0 +1,37 @@
+module Rubbs
+  module Common
+    module Line
+      class Gateway
+        class AsciiBridge
+          @encoder: Petscii::Encoder
+
+          @pending: String
+
+          @cp437: bool
+
+          KEYS: Hash[Symbol, String]
+
+          SIGNS: Hash[String, String]
+
+          IAC: String
+
+          UTF8_LEADS: Hash[Integer, Integer]
+
+          def initialize: () -> void
+
+          def down: (String bytes) -> String
+
+          def up: (String bytes) -> String
+
+          private
+
+          def key: ((String | Symbol)? key) -> String?
+
+          def text: (String data) -> String
+
+          def cut_character: (String data) -> String
+        end
+      end
+    end
+  end
+end

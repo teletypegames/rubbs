@@ -1,0 +1,60 @@
+module Rubbs
+  module Common
+    module Storage
+      class Store
+        # A row as the store gives it: column name => the cleaned text.
+        type row = Hash[String, String?]
+
+        @path: String
+
+        @headers: Array[String]
+
+        @mutex: Thread::Mutex
+
+        @db: Sequel::Database?
+
+        TABLE: :store
+
+        KEY: :session_id
+
+        attr_reader headers: Array[String]
+
+        attr_reader path: String
+
+        def initialize: (path: _ToS, headers: Array[_ToS]) -> void
+
+        def open!: () -> self
+
+        def database_path: () -> String
+
+        def upsert: (session_id: _ToS, **Object? fields) -> self
+
+        def find: (_ToS session_id) -> row?
+
+        def all: () -> Array[row]
+
+        def delete: (_ToS session_id) -> nil
+
+        private
+
+        def db: () -> Sequel::Database
+
+        def rows: () -> Sequel::Dataset[Sequel::row]
+
+        def open: () -> Sequel::Database
+
+        def update: (_ToS session_id, row values) -> Integer?
+
+        def add: (_ToS session_id, Hash[Symbol, Object?] fields) -> Integer
+
+        def insert: (Sequel::Database db, Hash[String | Symbol, String?] row) -> Integer
+
+        def import: (Sequel::Database db) -> void
+
+        def project: (Hash[Symbol, String?] row) -> row
+
+        def clean: (_ToS value) -> String
+      end
+    end
+  end
+end

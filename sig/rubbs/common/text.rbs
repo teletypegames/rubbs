@@ -1,0 +1,24 @@
+module Rubbs
+  module Common
+    module Text
+      BIDI_CONTROLS: String
+
+      CONTROLS: Regexp
+
+      LINE_END: Regexp
+
+      WHITESPACE: Regexp
+
+      PRINTABLE_CHAR: Regexp
+
+      def self?.clean: (_ToS text, ?keep_newlines: bool) -> String
+
+      def self?.line: (_ToS text) -> String
+
+      # Takes anything: only a String of one printable character is printable.
+      def self?.printable?: (untyped char) -> bool
+
+      def self?.utf8: (_ToS text) -> String
+    end
+  end
+end

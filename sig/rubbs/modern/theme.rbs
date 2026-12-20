@@ -1,0 +1,43 @@
+module Rubbs
+  module Modern
+    class Theme
+      # A style role (+:window_border+, +:button_focused+ ...), one of ROLES.
+      type role = Symbol
+
+      # The SGR sequence of each role.
+      type styles = Hash[role, String]
+
+      @name: Symbol
+
+      @styles: styles
+
+      ROLES: Array[role]
+
+      attr_reader styles: styles
+
+      attr_reader name: Symbol
+
+      def self.fetch: (Theme | Symbol | String name) -> Theme
+
+      def self.roles: () -> Array[role]
+
+      def self.synchronet: () -> Theme
+
+      def self.nortoncommander: () -> Theme
+
+      def self.dosnavigator: () -> Theme
+
+      def self.neumanntronics: () -> Theme
+
+      def self.mono: () -> Theme
+
+      def initialize: (Symbol name, styles styles) -> void
+
+      def []: (role key) -> String?
+
+      def style: (role key) -> String?
+
+      def merge: (styles overrides) -> Theme
+    end
+  end
+end

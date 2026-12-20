@@ -1,0 +1,63 @@
+module Rubbs
+  module Petscii
+    module Kit
+      class Frame < Common::Screens::Pages
+        # Where the keys go: the content, the sub-menu or the tabs.
+        type focus = :main | :menu | :bar
+
+        # What Focus asks of the Frame it is included in.
+        interface _Frame
+          def view: () -> View
+
+          def action?: (Symbol? key) -> bool
+
+          def go: (Symbol? key) -> boolish
+        end
+
+        module Focus : _Frame
+          @chrome: Chrome
+
+          @tab: Symbol?
+
+          @section: Symbol?
+
+          @menu: Integer
+
+          @focus: focus
+
+          @bar: Integer
+
+          private
+
+          def menu?: () -> bool?
+
+          def bar_place: () -> Chrome::Place
+
+          def focus_key: (Common::Screens::key key) -> focus
+
+          def climb?: () -> bool?
+
+          def climb: () -> focus
+
+          def lit: () -> Symbol?
+
+          def at_top?: () -> bool
+
+          def to_menu?: () -> bool?
+
+          def to_menu: () -> focus
+
+          def to_bar?: () -> bool?
+
+          def to_bar: () -> focus
+
+          def menu_key: (Common::Screens::key key) -> void
+
+          def bar_key: (Common::Screens::key key) -> void
+
+          def follow_bar: () -> void
+        end
+      end
+    end
+  end
+end

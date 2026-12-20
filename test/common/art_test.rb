@@ -63,6 +63,11 @@ class ArtTest < Minitest::Test
     assert_raises(Rubbs::Common::Art::Error) { Rubbs::Common::Art.parse(ART.sub('size: [4, 2]', 'size: [4]')) }
   end
 
+  def test_a_palette_sgr_without_a_colour_is_an_argument_error
+    error = assert_raises(ArgumentError) { Rubbs::Common::Art.color("\e[2J") }
+    assert_match(/not a palette colour/, error.message)
+  end
+
   def test_layers_cover_the_cells_they_draw
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'house.yml'), ART)

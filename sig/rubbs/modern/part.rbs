@@ -1,0 +1,64 @@
+module Rubbs
+  module Modern
+    module Part
+      # One declaration as it was made: the DSL word, its arguments, its
+      # keywords and its block. The arguments are passed on to the
+      # Application::Builder method of the same name as they came.
+      type declaration = [Symbol, Array[untyped], Hash[Symbol, untyped], (^(?) -> untyped)?]
+
+      @declarations: Array[declaration]?
+
+      # Each word of Application::Builder::DSL, recorded for #install: the
+      # parameters of the Application::Builder method of the same name.
+      def door: (Common::Call::Door door) -> nil
+              | (Symbol | String name, Common::Call::Door::program program, ?label: String?, ?hint: String?) -> nil
+
+      def doors: () { () [self: Application] -> Array[Common::Call::Door]? } -> nil
+
+      def services: (?Application::services? hash) -> nil
+
+      def window: (Symbol | String name, WindowSpec::kind type) ?{ (?WindowSpec) [self: WindowSpec] -> void } -> nil
+
+      def theme: (?(Theme | Symbol | String)? base) ?{ (?Application::ThemeBuilder) [self: Application::ThemeBuilder] -> void } -> nil
+
+      def init: () { () [self: Application] -> void } -> nil
+
+      def on_tick: () { () [self: Application] -> void } -> nil
+
+      def on_idle: () { () [self: Application] -> void } -> nil
+
+      def on_door: () { (Common::Call::Door door, Common::Call::context context) -> void } -> nil
+
+      def helpers: () { (?Module) [self: Module] -> void } -> nil
+
+      def command: (
+        Symbol | String name,
+        String label,
+        ?key: String?,
+        ?hint: Application::Command::hint,
+        ?about: String?,
+        ?role: Common::Auth::role?,
+        ?if: Application::Command::available?
+      ) { () [self: Application] -> BasicObject? } -> nil
+
+      def menu: (String label, *Symbol entries) ?{ (?Application::ItemsBuilder) [self: Application::ItemsBuilder] -> void } -> nil
+
+      def help: (
+        ?Hash[Symbol | String, Application::Builder::page] titled,
+        ?about: Application::Builder::page?,
+        ?keys: String | Array[String],
+        **Application::Builder::page pages
+      ) ?{ (?Application::ItemsBuilder) [self: Application::ItemsBuilder] -> void } -> nil
+
+      def status: (?clock: Application::clock) { () [self: Application] -> _ToS? } -> nil
+
+      def desktop: () ?{ (?Application::DesktopBuilder) [self: Application::DesktopBuilder] -> void } -> nil
+
+      def parts: (*Part | Array[Part] parts) -> nil
+
+      def declarations: () -> Array[declaration]
+
+      def install: (Application::Builder builder) -> void
+    end
+  end
+end

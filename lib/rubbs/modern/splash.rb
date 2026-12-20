@@ -34,11 +34,14 @@ module Rubbs
       private
 
       # The lines under the drawing: the choices and the hint, or the prompt.
-      def under(session, asks) = asks ? [choices(session), *hint(session)] : [prompt(session)]
+      def under(session, asks) = asks ? [choices(session), hint(session)].compact : [prompt(session)]
 
       def prompt(session) = grey(session, @splash.prompt)
 
-      def hint(session) = @splash.hint && grey(session, @splash.hint)
+      def hint(session)
+        text = @splash.hint
+        text && grey(session, text)
+      end
 
       def grey(session, text) = centred(session, text.size, "#{Ansi::GREY}#{text}#{Ansi::RESET}")
 

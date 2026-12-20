@@ -1,0 +1,75 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class ListBox[T] < Widget
+        # What a move of the selection runs, with the item now selected.
+        interface _OnSelect[T]
+          def call: (T? item, ListBox[T] list) -> void
+        end
+
+        # What Enter runs, with the selected item (+nil+ in an empty list);
+        # its result is the event's outcome.
+        interface _OnActivate[T]
+          def call: (T? item, ListBox[T] list) -> outcome
+        end
+
+        # Turns an item into its text in the list.
+        interface _Label[T]
+          def call: (T item) -> String
+        end
+
+        @items: Array[T]
+
+        @selected: Integer
+
+        @scroll: Integer
+
+        @on_select: _OnSelect[T]?
+
+        @on_activate: _OnActivate[T]?
+
+        @label: _Label[T]?
+
+        include Drawing
+
+        attr_accessor items: Array[T]
+
+        attr_accessor selected: Integer
+
+        attr_accessor scroll: Integer
+
+        attr_accessor on_select: _OnSelect[T]?
+
+        attr_accessor on_activate: _OnActivate[T]?
+
+        attr_accessor label: _Label[T]?
+
+        def initialize: (?items: Array[T], ?on_select: _OnSelect[T]?, ?on_activate: _OnActivate[T]?, ?label: _Label[T]?, **Widget::option kw) -> void
+
+        def focusable?: () -> true
+
+        def selected_item: () -> T?
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> outcome
+
+        private
+
+        def key: (Event::key_name? name) -> outcome
+
+        def target_of: (Event::key_name? name) -> Integer?
+
+        def click: (Integer row) -> :handled
+
+        def select_index: (Integer index) -> :handled
+
+        def draw_row: (FrameBuffer frame, Integer row) -> void
+
+        def row_sgr: (Integer index) -> String?
+
+        def adjust_scroll: () -> void
+      end
+    end
+  end
+end

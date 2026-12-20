@@ -1,0 +1,21 @@
+module Rubbs
+  module Common
+    module Auth
+      module Logins
+        type hook = ^(Line::Session session) -> void
+
+        self.@hooks: ::Array[hook]?
+
+        def self.on_login: () { (Line::Session session) -> void } -> hook
+
+        def self.hooks: () -> ::Array[hook]
+
+        def self.clear: () -> ::Array[hook]
+
+        def self.signed_in: (Line::Session session) -> ::Array[hook]?
+
+        def self.run: (hook hook, Line::Session session) -> void
+      end
+    end
+  end
+end

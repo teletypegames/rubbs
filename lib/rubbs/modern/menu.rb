@@ -35,7 +35,7 @@ module Rubbs
         escape: :close,
         f10:    :close,
         enter:  :activate
-      }.freeze
+      }.freeze #: Hash[Symbol, move]
 
       # The Array of Menu entries, in bar order.
       attr_reader :menus
@@ -57,7 +57,10 @@ module Rubbs
       def open? = !@open_index.nil?
 
       # Returns the Menu that is dropped down, or +nil+.
-      def opened_menu = @open_index && @menus[@open_index]
+      def opened_menu
+        index = @open_index
+        index && @menus[index]
+      end
 
       # Returns the highlighted MenuItem of the open menu, or +nil+.
       def selected_item = opened_menu&.items&.[](@item_index)
@@ -72,8 +75,8 @@ module Rubbs
       def open(index)
         return if @menus.empty?
 
-        @open_index = index.clamp(0, @menus.size - 1)
-        @item_index = opened_menu.items.find_index(&:enabled?) || 0
+        @open_index = opened = index.clamp(0, @menus.size - 1)
+        @item_index = @menus[opened].items.find_index(&:enabled?) || 0
       end
 
       # Closes the open menu, if any.
@@ -115,19 +118,26 @@ module Rubbs
 
       private
 
-      def left_press?(event) = event.mouse? && event.mouse.kind == :press && event.mouse.button == :left
+      def left_press?(event)
+        return false unless event.mouse?
+
+        mouse = event.mouse #: Common::Line::Telnet::Mouse::MouseEvent
+        mouse.kind == :press && mouse.button == :left
+      end
 
       # The keys of an open menu.
       def navigate(key)
         return send(KEYS[key]).then { |r| r.is_a?(Symbol) ? r : :handled } if KEYS.key?(key)
         return :handled unless Common::Text.printable?(key)
 
-        by_hotkey(key) || :handled
+        char = key #: String
+        by_hotkey(char) || :handled
       end
 
       # F10 opens the first menu, an Alt-letter the menu of that hotkey.
       def open_by_key(event)
-        index = event.key == :f10 ? 0 : event.alt_char && @menus.find_index { |m| m.hotkey == event.alt_char.downcase }
+        char  = event.alt_char
+        index = event.key == :f10 ? 0 : char && @menus.find_index { |m| m.hotkey == char.downcase }
         return nil unless index
 
         self.open(index)
@@ -137,10 +147,14 @@ module Rubbs
       # A left click: on the bar it toggles a menu; in the open dropdown it
       # picks an item; anywhere else it closes the menu.
       def press(event)
-        return click_bar(event.x) if event.y == bounds.y
-        return nil unless open?
+        x = event.x #: Integer
+        y = event.y #: Integer
+        return click_bar(x) if y == bounds.y
 
-        row = dropdown.item_at(event.x, event.y)
+        box = dropdown
+        return nil unless box
+
+        row = box.item_at(x, y)
         return close.then { :handled } if row.nil?
 
         pick(row)
@@ -154,7 +168,9 @@ module Rubbs
 
       # Activates item +row+ of the open menu when it can be chosen.
       def pick(row)
-        return :handled unless row.between?(0, opened_menu.items.size - 1) && opened_menu.items[row].enabled?
+        menu  = opened_menu #: Menu
+        items = menu.items
+        return :handled unless row.between?(0, items.size - 1) && items[row].enabled?
 
         @item_index = row
         activate
@@ -171,16 +187,23 @@ module Rubbs
       end
 
       def by_hotkey(char)
-        index = opened_menu.items.find_index { |i| i.enabled? && i.hotkey == char.downcase }
+        menu  = opened_menu #: Menu
+        index = menu.items.find_index { |i| i.enabled? && i.hotkey == char.downcase }
         return nil unless index
 
         @item_index = index
         activate
       end
 
-      def previous_menu = self.open((@open_index - 1) % @menus.size)
+      def previous_menu = step_menu(-1)
 
-      def next_menu = self.open((@open_index + 1) % @menus.size)
+      def next_menu = step_menu(1)
+
+      # Opens the menu +dir+ (1 or -1) from the open one, round the end.
+      def step_menu(dir)
+        index = @open_index #: Integer
+        self.open((index + dir) % @menus.size)
+      end
 
       def previous_item = @item_index = step_item(-1)
 
@@ -189,7 +212,8 @@ module Rubbs
       # The next enabled item in direction +dir+, round the end; the current
       # one when there is none.
       def step_item(dir)
-        items = opened_menu.items
+        menu  = opened_menu #: Menu
+        items = menu.items
         (1..items.size).map { |n| (@item_index + (dir * n)) % items.size }.find { |i| items[i].enabled? } || @item_index
       end
 

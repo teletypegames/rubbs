@@ -1,0 +1,46 @@
+module Rubbs
+  module Petscii
+    class Face[unchecked out B < Object? = Object?]
+      # What Sayings asks of the Face it is included in.
+      interface _Face
+        def class: () -> singleton(Face)
+
+        def say: (_ToS text, ?color: String) -> void
+
+        def alert: (_ToS text, ?color: String) -> Common::Screens::key
+
+        def notice: (_ToS text) -> Common::Screens::key
+
+        def prompt: (_ToS label, ?hint: _ToS?, ?text: _ToS, ?max: Integer?, ?mask: String?) -> String?
+      end
+
+      module Sayings : ::Object, _Face, Common::Auth::Conveniences
+        @session: Common::Line::Session
+
+        @context: Common::Call::context
+
+        include Colors
+
+        def sub_menu: (Symbol name) -> nil
+
+        def fail_with: (_ToS text, ?color: String) -> bot
+
+        def loading: [T < Object] (?String text, ?failed: _ToS?) { () -> T } -> T
+
+        def report: (Symbol result, Hash[Symbol, _ToS] messages) -> Symbol
+
+        def open_door: (Common::Call::Door door) -> void
+
+        def caller_key: () -> String
+
+        def open_profile: () -> nil
+
+        def log_in: () -> Common::Auth::Identity?
+
+        private
+
+        def login_prompt: (String label, ?mask: String?) -> String?
+      end
+    end
+  end
+end

@@ -1,0 +1,95 @@
+module Rubbs
+  module Modern
+    class FrameBuffer
+      # A part of a frame: a corner (:tl, :tr, :bl, :br) or an edge (:h, :v).
+      type box_part = :tl | :tr | :bl | :br | :h | :v
+
+      # The characters of a frame style, by part.
+      type box_chars = Hash[box_part, String]
+
+      # A clip: left, top, right, bottom, 0-based, the right and bottom edges outside.
+      type rect = [Integer, Integer, Integer, Integer]
+
+      # A changed cell: its 0-based row and column, and the cell.
+      type change = [Integer, Integer, Cell]
+
+      # Where a diff stands: the style last written (:none before the first) and
+      # the cell the cursor is at.
+      type diff_state = { sgr: (String | :none)?, at: [Integer, Integer]? }
+
+      # What the drawing helpers draw with: a FrameBuffer.
+      interface _Canvas
+        def move: (Integer col, Integer row) -> void
+
+        def write: (_ToS text, ?sgr: String?) -> void
+      end
+
+      @cols: Integer
+
+      @rows: Integer
+
+      @cells: Array[Array[Cell]]
+
+      @cx: Integer
+
+      @cy: Integer
+
+      @clip: rect?
+
+      BLANK: Cell
+
+      SHORT_RESET: String
+
+      RESETS: Array[String]
+
+      CONTROL_CHAR: Regexp
+
+      ANSI_TOKEN: Regexp
+
+      BOX_CHARS: Hash[Symbol, box_chars]
+
+      attr_reader cols: Integer
+
+      attr_reader rows: Integer
+
+      def initialize: (Integer cols, Integer rows) -> void
+
+      def clear: () -> void
+
+      def clip: [T] (Integer x, Integer y, Integer width, Integer height) { () -> T } -> T
+
+      def move: (Integer col, Integer row) -> void
+
+      def write: (_ToS text, ?sgr: String?) -> void
+
+      def write_ansi: (_ToS text, ?base_sgr: String?) -> void
+
+      def diff: (FrameBuffer from) -> String
+
+      # Protected in the code: one buffer reads another's cells.
+      def visible?: () -> bool
+
+      def cell_at: (Integer row, Integer col) -> Cell
+
+      def row_at: (Integer row) -> Array[Cell]
+
+      private
+
+      def inside?: (Integer left, Integer top, Integer right, Integer bottom) -> bool
+
+      def meet: (rect? outer, rect inner) -> rect
+
+      def span: (Integer length) -> [Integer, Integer]
+
+      def lay: (String text, String? sgr, Integer left, Integer right) -> void
+
+      def put: (String char, String? sgr) -> void
+
+      def csi: (String seq, String? sgr, String? base_sgr) -> String?
+
+      def changes: (FrameBuffer from) -> Array[change]
+
+      def diff_cell: (Integer row, Integer col, Cell cell, diff_state state) -> String
+    end
+  end
+end

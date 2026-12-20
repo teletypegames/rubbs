@@ -1,0 +1,84 @@
+module Rubbs
+  module Common
+    module Screens
+      class Editor
+        type ending = :save | :quit
+
+        @session: _Line
+
+        @screen: Cursor
+
+        @buffer: TextBuffer
+
+        @single: bool
+
+        @cols: ::Integer
+
+        @rows: ::Integer
+
+        @width: ::Integer
+
+        @height: ::Integer
+
+        @goal: ::Integer?
+
+        @top: ::Integer
+
+        @chrome: Chrome
+
+        @autosave: seconds?
+
+        @on_autosave: (^(::String text) -> void)?
+
+        @saved_text: ::String
+
+        # The text of each screen row as it shows; nil for a row not drawn yet.
+        @shown: ::Array[::String?]
+
+        include Autosave
+
+        SAVE_KEYS: ::Array[key]
+
+        MENU_KEYS: ::Array[key]
+
+        ROW_MOVES: ::Hash[key, ::Integer]
+
+        PAGE_MOVES: ::Hash[key, ::Integer]
+
+        def initialize: (_Line session, ?text: _ToS, ?title: _ToS, ?single_line: bool, ?max: ::Integer?, ?cols: ::Integer?, ?rows: ::Integer?, ?autosave: seconds?) ?{ (::String text) -> void } -> void
+
+        def run: () -> ::String?
+
+        private
+
+        def finish: (key key) -> ending?
+
+        def handle: (key key) -> void
+
+        def row_key: (key key) -> void
+
+        def vertical: (::Integer delta) -> void
+
+        def layout: () -> Layout
+
+        def current_row: (?Layout layout) -> ::Integer
+
+        def first_paint: () -> void
+
+        def menu: () -> ending?
+
+        def paint: () -> void
+
+        def park: (Layout::row cells, ::Integer row) -> ::String
+
+        def scroll_to: (::Integer row) -> void
+
+        def row_text: (Layout::row? row) -> ::String
+
+        def paint_row: (::Integer index, Layout::row? row) -> ::String
+
+        def fit: (::String text, ::Integer width) -> ::String
+      end
+    end
+  end
+end

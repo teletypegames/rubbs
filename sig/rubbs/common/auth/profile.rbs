@@ -1,0 +1,149 @@
+module Rubbs
+  module Common
+    module Auth
+      class Profile
+        # What a line of the head is drawn as.
+        type role = :title | :text | :dim
+
+        # Whether a caller sees a place of the menu.
+        interface _Visible
+          def call: (Line::Session session) -> boolish
+        end
+
+        # What a place of the menu does.
+        interface _Action
+          def call: (Line::Session session) -> void
+        end
+
+        self.@extras: ::Array[Extra]?
+
+        @session: Line::Session
+
+        @setup: Setup?
+
+        @look: Look
+
+        @words: ::Hash[::Symbol, ::String]
+
+        @colors: ::Hash[::Symbol, ::String]
+
+        @c64_colors: ::Hash[::Symbol, ::Symbol]
+
+        @runner: Call::FlowRunner
+
+        include Head
+
+        class Look < Data
+          attr_reader modern: Art?
+
+          attr_reader petscii: Art?
+
+          attr_reader title: ::String
+
+          attr_reader note: ::String?
+
+          attr_reader words: ::Hash[::Symbol, ::String]
+
+          attr_reader colors: ::Hash[::Symbol, ::String]
+
+          attr_reader c64: ::Hash[::Symbol, ::Symbol]
+
+          def self.new: (?modern: Art?, ?petscii: Art?, ?title: ::String, ?note: ::String?, ?words: ::Hash[::Symbol, ::String], ?colors: ::Hash[::Symbol, ::String], ?c64: ::Hash[::Symbol, ::Symbol]) -> instance
+
+          def initialize: (?modern: Art?, ?petscii: Art?, ?title: ::String, ?note: ::String?, ?words: ::Hash[::Symbol, ::String], ?colors: ::Hash[::Symbol, ::String], ?c64: ::Hash[::Symbol, ::Symbol]) -> void
+        end
+
+        DEFAULT: Look
+
+        WORDS: ::Hash[::Symbol, ::String]
+
+        COLORS: ::Hash[::Symbol, ::String]
+
+        C64_COLORS: ::Hash[::Symbol, ::Symbol]
+
+        MENU_WIDTH: ::Integer
+
+        PETSCII_ROWS: ::Integer
+
+        class Extra < Data
+          attr_reader key: ::Symbol
+
+          attr_reader label: ::String
+
+          attr_reader hotkey: ::String
+
+          attr_reader visible: (::Object & _Visible)?
+
+          attr_reader action: _Action
+
+          def self.new: (key: ::Symbol, label: ::String, hotkey: ::String, visible: (::Object & _Visible)?, action: _Action) -> instance
+
+          def visible_to?: (Line::Session session) -> bool
+        end
+
+        def self.extra: (::_ToSym key, ::_ToS label, ?hotkey: ::_ToS?, ?if: (::Object & _Visible)?) { (Line::Session session) -> void } -> Extra
+
+        def self.extras: () -> ::Array[Extra]
+
+        def self.clear_extras: () -> ::Array[Extra]
+
+        def self.run: (Line::Session session, ?setup: Setup?, ?look: Look, ?start: (:log_in | :register)?) -> nil
+
+        def initialize: (Line::Session session, Setup? setup, Look look) -> void
+
+        def run: (?start: (:log_in | :register)?) -> nil
+
+        attr_reader look: Look
+
+        attr_reader colors: ::Hash[::Symbol, ::String]
+
+        attr_reader c64_colors: ::Hash[::Symbol, ::Symbol]
+
+        private
+
+        # Read only once #run saw that the board has one.
+        attr_reader setup (): Setup
+
+        def header: () -> void
+
+        def identity: () -> Identity
+
+        def petscii?: () -> bool
+
+        def items: () -> ::Array[Screens::Selector::Item]
+
+        def own_item: (::Symbol key) -> Screens::Selector::Item
+
+        def extras: () -> ::Array[Extra]
+
+        def menu: (?main: bool) -> Screens::Selector
+
+        def main_exit: (bool main) -> { ?hint: ::String, ?exits: ::Hash[::String, ::Symbol] }
+
+        def label_width: () -> ::Integer?
+
+        def act: (::Symbol choice) -> void
+
+        def log_in: () -> void
+
+        def register: () -> void
+
+        def password: () -> void
+
+        def change: (::String old, ::String fresh) -> ::Symbol
+
+        def log_out: () -> void
+
+        def ask: (::String label, ?mask: ::String?) -> ::String?
+
+        def tell: (::String text) -> void
+
+        def say: (::String text) -> void
+
+        def say_once: (::String text) -> nil
+
+        def pause: () -> void
+      end
+    end
+  end
+end

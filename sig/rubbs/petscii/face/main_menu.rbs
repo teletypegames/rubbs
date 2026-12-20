@@ -1,0 +1,111 @@
+module Rubbs
+  module Petscii
+    class Face[unchecked out B < Object? = Object?]
+      class MainMenu
+        # What is drawn above the menu each round.
+        # A text, or a block run in the face that gives it.
+        type label = String | ^() [self: Face] -> _ToS | (Object & _Label)
+
+        # A label given as a callable that is no block (a Method): run in
+        # the face.
+        interface _Label
+          def call: () -> _ToS
+
+          def to_proc: () -> ^() [self: Face] -> _ToS
+        end
+
+        type home = :title | :masthead | [ _ToS, label ]
+
+        # Where the empty line goes.
+        type gap = :before | :after | false
+
+        # What an item runs in the face.
+        type action = ^() [self: Face] -> void
+
+        # The objects an each_of makes items of (whatever the board lists).
+        type source = ^() [self: Face] -> untyped
+
+        # Declares the items of one object of a source.
+        type build = ^(untyped object, Integer index) [self: MainMenu] -> void
+
+        class Entry < Struct[String | label | action | :log_off | [ source, build ] | bool | :dynamic | Common::Screens::Selector::color | (^() [self: Face] -> boolish) | nil]
+          attr_accessor key: String?
+
+          attr_accessor label: label?
+
+          attr_accessor about: label?
+
+          attr_accessor action: action | :log_off | [ source, build ] | nil
+
+          attr_accessor heading: bool | :dynamic | nil
+
+          attr_accessor color: Common::Screens::Selector::color?
+
+          attr_accessor shown: (^() [self: Face] -> boolish)?
+
+          def self.new: (
+            ?key: String?,
+            ?label: label?,
+            ?about: label?,
+            ?action: action | :log_off | [ source, build ] | nil,
+            ?heading: bool | :dynamic | nil,
+            ?color: Common::Screens::Selector::color?,
+            ?shown: (^() [self: Face] -> boolish)?
+          ) -> instance
+        end
+
+        @hint: String
+
+        @back: menu_key
+
+        @home: home
+
+        @above: above?
+
+        @gap: gap
+
+        @entries: Array[Entry]
+
+        include Colors
+
+        def initialize: (String hint, ?String? back, ?home: home, ?above: above?, ?gap: gap) { (MainMenu menu) [self: MainMenu] -> void } -> void
+
+        def item: (String key, label label, ?label? about, ?color: Common::Screens::Selector::color?, ?if: (^() [self: Face] -> boolish)?) ?{ () [self: Face] -> void } -> void
+
+        def each_of: (source source) { (untyped object, Integer index) [self: MainMenu] -> void } -> void
+
+        def heading: (?String label) -> void
+
+        attr_reader entries: Array[Entry]
+
+        def log_off: (?label? about, ?label: label, ?key: String) -> void
+
+        def back: (?label? about, ?label: label, ?key: String) -> void
+
+        def take: (Face face) -> menu_key?
+
+        private
+
+        def draw_home: (Face face) -> void
+
+        def draw_top: (Face face) -> void
+
+        def expand: (Face face) -> Array[Entry]
+
+        def made_by: (Face face, source source, build build) -> Array[Entry]
+
+        def items: (Face face, Array[Entry] entries) -> Array[Common::Screens::Selector::Item[String?]]
+
+        def evaluate: (Face face, label? value) -> _ToS?
+
+        def heading_of: (Entry entry) -> String
+
+        def used: (Face face, Entry entry) -> nil
+
+        def index_of: (Array[Entry] entries, menu_key? key) -> Integer?
+
+        def run: (Face face, Array[Entry] entries, menu_key? key) -> menu_key?
+      end
+    end
+  end
+end

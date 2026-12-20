@@ -20,12 +20,13 @@ module Rubbs
             item = hotkey(key)
             return unless item
 
-            light(@items.index(item))
+            index = @items.index(item) #: Integer
+            light(index)
             [item.value]
           end
 
           def hotkey(key)
-            return unless letter?(key)
+            return unless key.is_a?(String) && letter?(key)
 
             @items.find { |i| i.selectable? && i.key.to_s.downcase == key.downcase }
           end
@@ -36,9 +37,9 @@ module Rubbs
 
           def react(key)
             case key
-            when *STEP_KEYS.keys then move(STEP_KEYS[key])
-            when *SIDE_KEYS.keys then @layout.side(self, SIDE_KEYS[key])
-            when *PAGE_KEYS.keys then turn(PAGE_KEYS[key])
+            when *STEP_KEYS.keys then move(STEP_KEYS.fetch(key))
+            when *SIDE_KEYS.keys then @layout.side(self, SIDE_KEYS.fetch(key))
+            when *PAGE_KEYS.keys then turn(PAGE_KEYS.fetch(key))
             when :home then light(step(-1, 1))
             when :end then light(step(@items.size, -1))
             else typing(key)

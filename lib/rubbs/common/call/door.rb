@@ -70,6 +70,8 @@ module Rubbs
         # error of the program). A line that drops in the door writes none; its
         # +call ended+ line follows.
         def run(session, context = {})
+          # @type var started: Float
+          # @type var result: String?
           started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
           result  = 'ok'
           session.disable_mouse
@@ -96,7 +98,10 @@ module Rubbs
           session.doing(:door, @name, &)
         end
 
-        def program_for(session) = session.respond_to?(:petscii?) && session.petscii? && @petscii ? @petscii : @program
+        def program_for(session)
+          petscii = @petscii
+          petscii && session.respond_to?(:petscii?) && session.petscii? ? petscii : @program
+        end
 
         def crossed(session, started, result)
           return if program_for(session).is_a?(Line::Gateway)

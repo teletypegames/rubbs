@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Storage
+      module Database
+        # A migration step given as code: called with the database.
+        interface _Step
+          def call: (Sequel::Database db) -> void
+        end
+
+        # One migration step: SQL (one or more statements) or a callable.
+        type step = String | (Object & _Step)
+
+        # The keywords of Database.open after the migrations, as a domain's
+        # +database+ keeps them.
+        type options = { ?timeout: Integer, ?transaction_mode: Sequel::Database::transaction_mode? }
+
+        BUSY_TIMEOUT: Integer
+
+        def self.open: (_ToS path, ?Array[step] migrations, ?timeout: Integer, ?transaction_mode: Sequel::Database::transaction_mode?) -> Sequel::Database
+
+        def self.version: (Sequel::Database db) -> Integer
+
+        def self.migrate: (Sequel::Database db, Array[step] migrations) -> Integer
+      end
+    end
+  end
+end

@@ -15,7 +15,7 @@ module Rubbs
       #
       #   actor = Actor.of(session)                 # the caller on the line
       #   actor = Actor.of(session, name: 'Joe')    # a guest who gave a name
-      Actor = Data.define(:id, :name, :roles, :caller_key, :face) do
+      class Actor < Data.define(:id, :name, :roles, :caller_key, :face) # rubocop:disable Style/DataInheritance
         # The actor of the caller on +session+: their account, or a guest
         # with +name+ (else the name their identity has, if any).
         def self.of(session, name: nil)

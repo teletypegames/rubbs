@@ -1,0 +1,198 @@
+module Rubbs
+  module Modern
+    class Window < Widgets::Container
+      # A rectangle as <tt>[x, y, width, height]</tt>, 1-based.
+      type rect = [Integer, Integer, Integer, Integer]
+
+      # Moving or sizing.
+      type mode = :move | :size
+
+      # A mouse drag under way: its mode, where it started and the bounds then.
+      type drag = { mode: mode, x: Integer, y: Integer, rect: rect }
+
+      # What runs when the window closes.
+      type on_close = ^(Window window) -> void
+
+      # A gadget on the frame: its column, its row, its text and its style.
+      type gadget = [Integer, Integer, String, String?]
+
+      # What a window says of an event.
+      type outcome = Widgets::outcome
+
+      # What Frame, Placement and Events ask of the window they are in.
+      interface _Window
+        def bounds: () -> Widgets::Widget::Rect
+
+        def style: (Theme::role key) -> String?
+
+        def focused: () -> bool
+
+        def focus_manager: () -> Widgets::FocusManager
+
+        def hit_test: (Integer x, Integer y) -> Widgets::Widget?
+
+        def walk: () { (Widgets::Widget) -> void } -> void
+
+        def focusable_descendants: () -> Array[Widgets::Widget]
+
+        def close: () -> :close_window
+
+        def resizable?: () -> bool
+
+        def zoomable?: () -> bool
+
+        def movable?: () -> bool
+
+        def sizable?: () -> bool
+
+        def toggle_maximize: () -> :handled
+
+        def move_to: (Integer x, Integer y, ?Integer width, ?Integer height) -> void
+
+        def shift: (Integer dx, Integer dy) -> void
+      end
+
+      @title: _ToS?
+
+      @modal: bool
+
+      @shadow: bool
+
+      @on_close: (on_close | false)?
+
+      @close_key: Widgets::Event::key_name?
+
+      @maximizable: bool
+
+      @movable: bool
+
+      @number: Integer?
+
+      @accent: Theme::styles?
+
+      @app: Application?
+
+      @maximized: bool
+
+      @placed: rect?
+
+      @drag: drag?
+
+      @kbd_mode: mode?
+
+      @focus_manager: Widgets::FocusManager?
+
+      ZOOM_KEYS: Array[Symbol]
+
+      MOVE_KEYS: Array[Symbol]
+
+      ARROWS: Hash[Symbol, [Integer, Integer]]
+
+      DOUBLE_CLICK: Float
+
+      MIN_WIDTH: Integer
+
+      MIN_HEIGHT: Integer
+
+      KBD_TITLES: Hash[mode, String]
+
+      GADGET_WIDTH: Integer
+
+      CLOSE_X: Integer
+
+      ZOOM_FROM_RIGHT: Integer
+
+      NUMBER_BEFORE_ZOOM: Integer
+
+      NUMBER_FROM_RIGHT: Integer
+
+      TITLE_INDENT: Integer
+
+      CLOSE_MIN_WIDTH: Integer
+
+      ZOOM_MIN_WIDTH: Integer
+
+      NUMBER_MIN_WIDTH: Integer
+
+      CORNER_MIN_WIDTH: Integer
+
+      TITLE_ROOM_ZOOM: Integer
+
+      TITLE_ROOM: Integer
+
+      NUMBER_ROOM: Integer
+
+      CORNER_HIT: Integer
+
+      MODIFIED_MOVE_KEY: Regexp
+
+      ALT_KEY: Regexp
+
+      attr_accessor title: _ToS?
+
+      attr_accessor modal: bool
+
+      attr_accessor shadow: bool
+
+      attr_accessor on_close: (on_close | false)?
+
+      attr_accessor close_key: Widgets::Event::key_name?
+
+      attr_accessor maximizable: bool
+
+      attr_accessor movable: bool
+
+      attr_accessor number: Integer?
+
+      attr_accessor accent: Theme::styles?
+
+      attr_writer app: Application?
+
+      include Frame
+
+      include Placement
+
+      include Events
+
+      def initialize: (
+        ?title: _ToS?,
+        ?modal: bool,
+        ?shadow: bool,
+        ?on_close: (on_close | false)?,
+        ?close_key: Widgets::Event::key_name?,
+        ?maximizable: bool,
+        ?movable: bool,
+        **Widgets::Widget::option kw
+      ) -> void
+
+      def style: (Theme::role key) -> String?
+
+      def busy?: () -> bool
+
+      def maximized?: () -> bool
+
+      def resizable?: () -> bool
+
+      def zoomable?: () -> bool
+
+      def movable?: () -> bool
+
+      def sizable?: () -> bool
+
+      def focus_manager: () -> Widgets::FocusManager
+
+      def reset_focus: () -> Widgets::FocusManager
+
+      def hit_test: (Integer x, Integer y) -> Widgets::Widget?
+
+      def close: () -> :close_window
+
+      def tick: (Application app) -> void
+
+      private
+
+      # nil until the window is opened (see #app=); read only after.
+      attr_reader app (): Application
+    end
+  end
+end

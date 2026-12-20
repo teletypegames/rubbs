@@ -61,7 +61,7 @@ module Rubbs
                     elsif pages > 1 then "#{page + 1}/#{pages}"
                     else ''
                     end
-            left = " #{plain(@hint)}"[0, [@width - right.length - 1, 0].max]
+            left = " #{plain(@hint)}"[0, [@width - right.length - 1, 0].max].to_s
             [["#{left}#{' ' * (@width - left.length - right.length)}#{right}", :hint]]
           end
 
@@ -75,7 +75,7 @@ module Rubbs
           end
 
           def key_width
-            @key_width ||= @numbers ? @items.size.to_s.length : @items.map { |i| i.key.to_s.length }.max
+            @key_width ||= @numbers ? @items.size.to_s.length : @items.map { |i| i.key.to_s.length }.max.to_i
           end
 
           def key_text(index)
@@ -83,7 +83,7 @@ module Rubbs
             key.rjust(key_width)
           end
 
-          def fit(text, width) = text.length > width ? text[0, width] : text.ljust(width)
+          def fit(text, width) = text.length > width ? text[0, width].to_s : text.ljust(width)
 
           # +text+ without its colours.
           def plain(text) = Modern::FrameBuffer.plain(text)
@@ -110,10 +110,11 @@ module Rubbs
           # +segments+ (<tt>[text, colour, reversed]</tt>, the colour a role of
           # COLORS or an item's own) as ANSI text.
           def paint(segments)
+            plain = @colors[:text] #: String
             segments.map do |text, color, reversed|
               sgr = color.is_a?(Symbol) ? @colors[color] : color
-              reversed ? "#{sgr}#{Modern::Ansi::REVERSE}#{text}#{Modern::Ansi::REVERSE_OFF}#{@colors[:text]}" : "#{sgr}#{text}"
-            end.join << @colors[:text]
+              reversed ? "#{sgr}#{Modern::Ansi::REVERSE}#{text}#{Modern::Ansi::REVERSE_OFF}#{plain}" : "#{sgr}#{text}"
+            end.join << plain
           end
 
           def repaint(lines)

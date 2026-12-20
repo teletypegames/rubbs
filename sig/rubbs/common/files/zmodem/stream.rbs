@@ -1,0 +1,39 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        class Stream
+          @in: Input
+
+          @out: Output
+
+          @window: Integer
+
+          @budget: Integer
+
+          @start: Integer
+
+          @acked: Integer
+
+          def initialize: (Input input, Output output, Integer window) -> void
+
+          def send_file: (String data, Integer pos) -> void
+
+          private
+
+          def end_of_file: (String data, Integer pos) -> (Integer | :done)
+
+          def send_data: (String data, Integer pos) -> Integer?
+
+          def send_chunk: (String chunk, Integer pos, bool last) -> Integer?
+
+          def acknowledged: (String chunk, Integer pos) -> Integer?
+
+          def rewind: () -> Integer?
+
+          def spend: (String chunk) -> String
+        end
+      end
+    end
+  end
+end

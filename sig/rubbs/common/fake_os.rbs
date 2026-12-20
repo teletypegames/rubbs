@@ -1,0 +1,24 @@
+module Rubbs
+  module Common
+    module FakeOS
+      # The SGR sequence of each colour role.
+      type colors = Hash[Symbol, String]
+
+      # What a board hands a Console and its handlers read as +ctx+: the board's own keys and values.
+      type context = Hash[Symbol, untyped]
+
+      # A command or the on_unknown block: the arguments (or the whole input) and the console.
+      type handler = ^(String, Console) -> void
+
+      # A boot or ready block, run in the Console.
+      type script = ^(Console) [self: Console] -> void
+
+      # Seconds to sleep.
+      type seconds = Integer | Float
+
+      DEFAULT_COLORS: colors
+
+      def self.define: () { (Definition) [self: Definition] -> void } -> Definition
+    end
+  end
+end

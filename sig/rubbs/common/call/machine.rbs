@@ -1,0 +1,17 @@
+module Rubbs
+  module Common
+    module Call
+      module Machine
+        type handler[B] = ^(Line::Session session, B board) -> void
+
+        VARIABLE: String
+
+        SETTLE: Float
+
+        def self.flow: [B] (Hash[String, handler[B]] handlers, B board, Flow people) -> Flow
+
+        def self.protocol: (Line::Session session) -> String?
+      end
+    end
+  end
+end

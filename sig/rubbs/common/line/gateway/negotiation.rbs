@@ -1,0 +1,72 @@
+module Rubbs
+  module Common
+    module Line
+      class Gateway
+        class Negotiation
+          # A line that knows its caller's window size.
+          interface _Window
+            def term_cols: () -> Integer
+            def term_rows: () -> Integer
+          end
+
+          # Takes the bytes for one end of the crossing.
+          type sender = ^(String bytes) -> void
+
+          @session: _Window
+
+          @terminal: String
+
+          @petscii: bool
+
+          @remote: sender
+
+          @client: sender
+
+          @answered: Hash[[Integer, Integer], bool]
+
+          @binary: Hash[Integer, bool]
+
+          @naws: bool?
+
+          include Telnet::Codes
+
+          AGREE: Hash[Integer, Integer]
+
+          TTYPE: Integer
+
+          TTYPE_SEND: Integer
+
+          TTYPE_IS: Integer
+
+          BYTE_MASK: Integer
+
+          def initialize: (_Window session, terminal: String, petscii: bool, remote: sender, client: sender) -> void
+
+          def command: (Integer command, Telnet::Parser::argument argument) -> void
+
+          def window: (Integer cols, Integer rows) -> nil
+
+          private
+
+          def answer: (Integer command, Integer option) -> void
+
+          def reply_will: (Integer option) -> void
+
+          def reply_do: (Integer option) -> void
+
+          def will?: (Integer option) -> bool
+
+          def start_naws: () -> void
+
+          def binary: (Integer command) -> void
+
+          def subnegotiation: (Array[Integer] sub) -> void
+
+          def naws: (Integer cols, Integer rows) -> void
+
+          def send_remote: (*Integer bytes) -> void
+        end
+      end
+    end
+  end
+end

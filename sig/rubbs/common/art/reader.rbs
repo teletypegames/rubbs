@@ -1,0 +1,64 @@
+module Rubbs
+  module Common
+    class Art
+      # What a Reader asks of the Art it is included in.
+      interface _Charset
+        def petscii?: () -> bool
+      end
+
+      module Reader : _Charset
+        # The grids of a file as rows of text; the optional ones nil when left out.
+        type grids = { chars: Array[String], colors: Array[String], reverse: Array[String]?, background: Array[String]? }
+
+        @path: String
+
+        @cols: Integer
+
+        @rows: Integer
+
+        @charset: String
+
+        @palette: palette
+
+        private
+
+        def fail!: (String message) -> bot
+
+        def read_size: (data data, Art? base) -> [Integer, Integer]
+
+        def read_at: (data data) -> [Integer, Integer]
+
+        def pair: (yaml value) -> [Integer, Integer]?
+
+        def read_charset: (data data, Art? base) -> String
+
+        def read_palette: (yaml palette) -> palette
+
+        def palette_entry: (String letter, yaml value) -> [String, Color]
+
+        def read_grid: (data data) -> grid
+
+        def read_cell: (grids grids, Integer row, Integer col) -> Cell
+
+        def lines: (data data, String key, required: true) -> Array[String]
+                 | (data data, String key, ?required: false) -> Array[String]?
+
+        def check_rows: (String key, Array[String] rows) -> Array[String]
+
+        def glyph: (String ch, Integer row, Integer col) -> String
+
+        def cp437?: (String ch) -> bool
+
+        def paint: (String letter, String key, Integer row, Integer col) -> Color?
+
+        def reversed?: (String? letter, Integer row, Integer col) -> bool
+
+        def read_hotspots: (yaml spots) -> Hash[Symbol, Hotspot]
+
+        def hotspot_at: (yaml name, yaml place) -> Hotspot
+      end
+
+      include Reader
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module Rubbs
+  module Common
+    module Board
+      # A domain object that has services (a Domain does): asked with
+      # respond_to?(:services) first.
+      interface _Services
+        def services: () -> Hash[Symbol, untyped]
+      end
+    end
+  end
+end

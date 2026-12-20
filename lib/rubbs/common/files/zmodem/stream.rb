@@ -23,8 +23,10 @@ module Rubbs
           def send_file(data, pos)
             @budget = BUDGET_FACTOR * [data.bytesize, SUBPACKET].max
             RESTARTS.times do
-              pos = send_data(data, pos) || end_of_file(data, pos)
-              return if pos == :done
+              after = send_data(data, pos) || end_of_file(data, pos)
+              return unless after.is_a?(Integer)
+
+              pos = after
             end
             raise Cancelled
           end
@@ -51,7 +53,7 @@ module Rubbs
             @start = @acked = pos
             @out.position_header(ZDATA, pos)
             while pos < data.bytesize
-              chunk = spend(data.byteslice(pos, SUBPACKET))
+              chunk = spend(data.byteslice(pos, SUBPACKET).to_s)
               pos  += chunk.bytesize
               again = send_chunk(chunk, pos, pos >= data.bytesize)
               return again if again
@@ -80,7 +82,7 @@ module Rubbs
           # Where the receiver asks to start again, when it does.
           def rewind
             header = @in.poll_header
-            header.position if header&.type == ZRPOS && header.position != @start
+            header.position if header && header.type == ZRPOS && header.position != @start
           end
 
           def spend(chunk)

@@ -1,0 +1,15 @@
+module Rubbs
+  module Rake
+    extend ::Rake::DSL
+
+    def self.board: (**Common::Board::Check::option options) -> ::Rake::Task
+
+    def self.multi: (?root: String, ?only: _ToS) -> ::Rake::Task
+
+    def self.folders: (String root, _ToS only) -> Array[String]
+
+    def self.each_folder: (Array[String] dirs, String task) -> void
+
+    def self.check: (String root, **Common::Board::Check::option) -> void
+  end
+end

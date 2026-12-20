@@ -1,0 +1,95 @@
+module Rubbs
+  module Common
+    module Call
+      class Flow
+        module Steps
+          type option = [ String, Array[_Step] ]
+
+          class Ask < Struct[(Symbol | String | transform | validate)?]
+            attr_accessor name: Symbol
+
+            attr_accessor prompt: String
+
+            attr_accessor transform: transform?
+
+            attr_accessor validate: validate?
+
+            def self.new: (Symbol name, String prompt, transform? transform, validate? validate) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+
+            private
+
+            def refuse: (FlowRunner runner) -> :halt
+          end
+
+          class Persist < Struct[Array[Symbol] | _Store]
+            attr_accessor fields: Array[Symbol]
+
+            attr_accessor store: _Store
+
+            def self.new: (Array[Symbol] fields, _Store store) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class Gate < Struct[String | ^(context context) -> boolish]
+            attr_accessor check: ^(context context) -> boolish
+
+            attr_accessor denied: String
+
+            def self.new: (^(context context) -> boolish check, String denied) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Confirm < Struct[(String | Array[_Step])?]
+            attr_accessor message: String
+
+            attr_accessor denied: String?
+
+            attr_accessor steps: Array[_Step]?
+
+            def self.new: (String message, String? denied, Array[_Step]? steps) -> instance
+
+            def run: (FlowRunner runner) -> result
+
+            private
+
+            def deny: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Menu < Struct[String | bool | Array[option]]
+            attr_accessor prompt: String
+
+            attr_accessor repeat: bool
+
+            attr_accessor options: Array[option]
+
+            def self.new: (String prompt, bool repeat, Array[option] options) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Options
+            @list: Array[option]
+
+            def self.collect: () { (Options options) [self: Options] -> void } -> Array[option]
+
+            attr_reader list: Array[option]
+
+            def initialize: () -> void
+
+            def option: (String label) ?{ (Flow flow) [self: Flow] -> void } -> Array[option]
+          end
+
+          EMAIL: Regexp
+
+          def self.transform: (String value, transform? transform) -> String
+
+          def self.valid?: (String value, validate? validate) -> bool
+        end
+      end
+    end
+  end
+end

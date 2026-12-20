@@ -60,20 +60,26 @@ module Rubbs
         # nil when the model gave nothing, so the caller falls back; a reply
         # cut short mid-way is kept as it is.
         def think(text, ctx, facts, &)
-          history = ctx.is_a?(Hash) ? (ctx[@key] ||= []) : []
+          # @type var history: Array[message]
+          history = case ctx
+                    when Hash then ctx[@key] ||= []
+                    else []
+                    end
           reply   = +''
           listen([*@persona.messages(facts), *history, { role: 'user', content: text }], reply, &)
           remember(history, text, reply.strip)
         rescue StandardError => e
           Rubbs.log('ai', e, level: :warn)
-          reply.to_s.strip.empty? ? nil : reply.strip
+          partial = reply.to_s.strip
+          partial.empty? ? nil : partial
         end
 
         # Streams the model's answer to +messages+ into +reply+, filtered,
         # each piece also to +on_text+.
         def listen(messages, reply, &on_text)
+          filter = @filter
           @client.stream(messages, **@options) do |piece|
-            piece = piece.gsub(@filter, '') if @filter
+            piece = piece.gsub(filter, '') if filter
             next if piece.empty?
 
             reply << piece

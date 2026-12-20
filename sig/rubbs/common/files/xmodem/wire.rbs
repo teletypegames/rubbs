@@ -1,0 +1,25 @@
+module Rubbs
+  module Common
+    module Files
+      module Xmodem
+        module Wire
+          @session: _RawLine
+
+          @telnet: bool
+
+          private
+
+          def abort_with: [O] (O outcome) -> (O | :hangup)
+
+          def settled: [O] (O outcome) -> (O | :hangup)
+
+          def quiet: (?Integer | Float seconds, ?Integer | Float most) -> bool
+
+          def emit: (String bytes) -> void
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,40 @@
+module Rubbs
+  class MultiRunner
+    module Restarts
+      @root: String
+
+      @children: Array[Child]
+
+      @revision: String?
+
+      @queue: Array[Child]
+
+      @current: Child?
+
+      REVISION: String
+
+      DEPLOYING: String
+
+      DEPLOYING_STALE: Integer
+
+      private
+
+      # Draining's, beside it in the supervisor.
+      def hand_over: (Child child, Float now) -> void
+
+      def watch_revision: () -> void
+
+      def restart_next: (Float now) -> void
+
+      def busy?: (Child child) -> boolish
+
+      def probe_all: (Float now) -> void
+
+      def measure_all: (Float now) -> void
+
+      def read_revision: () -> String?
+
+      def deploying?: () -> bool
+    end
+  end
+end

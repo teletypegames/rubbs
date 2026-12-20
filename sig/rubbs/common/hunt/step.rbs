@@ -1,0 +1,30 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Step < Data
+        attr_reader clue: String
+
+        attr_reader hints: Array[String]
+
+        attr_reader fragment: String?
+
+        attr_reader parts: Array[Part]
+
+        def self.new: (clue: String, hints: Array[String], fragment: String?, parts: Array[Part]) -> instance
+
+        def self.own_keys: () -> Array[String]
+
+        # +hash+ is a step of the YAML, whatever was written there.
+        def self.read: (yaml hash) -> [Step?, Array[String]]
+
+        def self.build: (Hash[String, yaml] hash) -> Step
+
+        def self.rows: (String line, ?Integer width) -> Integer
+
+        def shape_problems: (?Array[String] unknown) -> Array[String]
+
+        def c64_lines: () -> Integer
+      end
+    end
+  end
+end

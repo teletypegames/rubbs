@@ -42,7 +42,8 @@ module Rubbs
           return nil if @queue.size >= QUEUE
 
           start
-          entry = [session, Central::Actor.of(session), name.to_s, fields.to_h, session_id(session), via(session)]
+          actor = Central::Actor.of(session)
+          entry = [session, actor, name.to_s, fields.to_h, session_id(session), via(session)] #: entry
           @queue << entry
           entry
         end
@@ -62,12 +63,13 @@ module Rubbs
         def hung_up(session)
           return nil unless @called[session] && session.respond_to?(:started_at)
 
-          report(session, :hangup, minutes: ((Time.now - session.started_at) / 60).floor)
+          timed = session #: _Call & _Timed
+          report(session, :hangup, minutes: ((Time.now - timed.started_at) / 60).floor)
         end
 
         # Sends what is queued now, in this thread (for a test or a stop).
         def flush
-          send_one(@queue.pop) until @queue.empty?
+          send_one(take) until @queue.empty?
         end
 
         private
@@ -85,21 +87,36 @@ module Rubbs
         def start
           @mutex.synchronize do
             @thread = nil unless @thread&.alive?
-            @thread ||= Thread.new { loop { send_one(@queue.pop) } }
+            @thread ||= Thread.new { loop { send_one(take) } }
           end
         end
 
-        def send_one((session, actor, name, fields, call, via))
-          answer = @proxy.call(:record, actor, event: name, fields: fields, call: call, via: via, board: @board)
-          Array(answer['earned']).each { |badge| session.announce(Badges.announcement(badge)) }
-          Array(answer['notices']).each { |text| session.announce(text) }
+        def take = @queue.pop #: entry
+
+        def send_one(entry)
+          session, actor, name, fields, call, via = entry
+          sent   = fields.transform_keys(&:to_s)
+          answer = @proxy.call(:record, actor, event: name, fields: sent, call: call, via: via, board: @board)
+          Array(answer['earned']).each do |earned|
+            badge = earned #: Hash[String, json]
+            session.announce(Badges.announcement(badge))
+          end
+          Array(answer['notices']).each do |notice|
+            text = notice #: String
+            session.announce(text)
+          end
         rescue StandardError => e
           Rubbs.log('badges', e, level: :warn)
         end
 
         def session_id(session) = session.respond_to?(:session_id) ? session.session_id : nil
 
-        def via(session) = session.respond_to?(:call_via) ? session.call_via : nil
+        def via(session)
+          return nil unless session.respond_to?(:call_via)
+
+          routed = session #: _Call & _Routed
+          routed.call_via
+        end
       end
     end
   end

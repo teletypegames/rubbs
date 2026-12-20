@@ -71,7 +71,9 @@ module Rubbs
       # +nil+ when no hint matches.
       def handle_event(event)
         hint = event.key? ? match_key(event.key) : clicked(event)
-        hint && (hint.on_activate&.call || :handled)
+        return nil unless hint
+
+        hint.on_activate&.call || :handled
       end
 
       private
@@ -79,12 +81,13 @@ module Rubbs
       # The text of +hint+ on the bar: its key, then its label between spaces.
       def hint_text(hint) = [hint.key.to_s, " #{hint.label} "]
 
-      def hint_width(hint) = hint_text(hint).sum(&:length)
+      def hint_width(hint) = hint_text(hint).join.length
 
       # The shown hints that fit, each with the column it starts at.
       def placed
         x = bounds.x + 1
-        shown.each_with_object([]) do |hint, list|
+        fitting = [] #: Array[placement]
+        shown.each_with_object(fitting) do |hint, list|
           break list if x + hint_width(hint) > bounds.x + bounds.width - 1
 
           list << [hint, x]
@@ -127,7 +130,8 @@ module Rubbs
       def clicked(event)
         return nil unless event.click? && event.y == bounds.y
 
-        placed.find { |hint, x| event.x >= x && event.x < x + hint_width(hint) }&.first
+        col = event.x #: Integer
+        placed.find { |hint, x| col >= x && col < x + hint_width(hint) }&.first
       end
 
       def match_key(key)
@@ -136,8 +140,8 @@ module Rubbs
           label = hint.key.to_s
           case label
           when FKEY_LABEL then key == :"f#{::Regexp.last_match(1)}"
-          when ALT_LABEL  then key == :"alt_#{::Regexp.last_match(1).downcase}"
-          when CTRL_LABEL then key == :"ctrl_#{::Regexp.last_match(1).downcase}"
+          when ALT_LABEL  then key == :"alt_#{::Regexp.last_match(1).to_s.downcase}"
+          when CTRL_LABEL then key == :"ctrl_#{::Regexp.last_match(1).to_s.downcase}"
           when ESC_LABEL  then key == :escape
           when TAB_LABEL  then key == :tab
           else                 key_str.casecmp?(label)

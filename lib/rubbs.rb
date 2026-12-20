@@ -139,7 +139,7 @@ module Rubbs
   # a Rubbs::MultiRunner loads the file (Rubbs::MultiRunner.capture), the
   # definition is handed to it too.
   def self.board(title, domain = nil, slug: nil, &)
-    definition = Common::Board::BoardDefinition.new(title, domain, slug: slug, &)
+    definition = Common::Board::BoardDefinition.new(title, domain, slug: slug, &) # steep:ignore UnsatisfiableConstraint
     MultiRunner.declare(definition) if MultiRunner.loading?
     definition
   end
@@ -253,7 +253,7 @@ module Rubbs
   #   Rubbs.guard(:login_failed, ip: session.caller_ip, name: 'root')
   #
   # Returns +nil+.
-  def self.guard(event, ip:, **facts) = Common::Guard.report(event, ip: ip, **facts)
+  def self.guard(...) = Common::Guard.report(...)
 
   # The version of rubbs running, a String (+"2.8.0"+): the loaded gem's,
   # else the one in the checkout's rubbs.gemspec; +"unknown"+ without either.
@@ -264,7 +264,7 @@ module Rubbs
 
   # The version written in the rubbs.gemspec next to +lib+, or +nil+.
   def self.gemspec_version
-    File.read(File.expand_path('../rubbs.gemspec', __dir__))[/\.version\s*=\s*['"]([^'"]+)['"]/, 1]
+    File.read(File.expand_path('../rubbs.gemspec', __dir__.to_s))[/\.version\s*=\s*['"]([^'"]+)['"]/, 1]
   rescue SystemCallError
     nil
   end

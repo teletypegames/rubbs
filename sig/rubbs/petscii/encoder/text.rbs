@@ -1,0 +1,36 @@
+module Rubbs
+  module Petscii
+    class Encoder
+      module Text
+        @col: Integer
+
+        @wrapped: bool
+
+        @rvs: bool
+
+        private
+
+        # The encoder's, which it is mixed into.
+        def bytes: (String codes) -> String
+
+        def text: (String ch, String out) -> void
+
+        def advance: () -> void
+
+        def quote_off: (String out) -> void
+
+        def glyph: (String ch) -> String
+
+        def substitute: (String ch) -> String
+
+        def ascii_form: (String ch) -> String?
+
+        def half_block: (String ch) -> String?
+
+        def accentless: (String ch) -> String
+      end
+
+      include Text
+    end
+  end
+end

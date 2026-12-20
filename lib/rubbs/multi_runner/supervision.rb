@@ -100,9 +100,9 @@ module Rubbs
       end
 
       def shutdown
-        Rubbs.log('multi_runner', 'stopping', boards: @children.count(&:up?))
+        Rubbs.log('multi_runner', 'stopping', boards: @children.select(&:up?).size)
         stop_all
-        wait_for_children(monotonic + Rubbs.config.shutdown_seconds + 5)
+        wait_for_children(Rubbs.config.shutdown_seconds + 5 + monotonic)
         @children.select(&:alive?).each { |child| child.kill! || child.signal_others('KILL') }
         wait_for_children(monotonic + 1)
         write_status

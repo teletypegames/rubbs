@@ -7,6 +7,8 @@ module Rubbs
       # front, and switching between them Turbo Vision style (F6, Shift-F6,
       # Alt-1 ... Alt-9, a click on one behind).
       module WindowStack
+        # @type instance: Application
+
         # The keys that cycle the windows, and which way.
         CYCLE_KEYS = { f6: 1, shift_f6: -1 }.freeze
         # An Alt-digit key, <tt>:alt_3</tt>; the group is the digit.
@@ -35,7 +37,7 @@ module Rubbs
         def raise_window(window)
           return window if window == top_window || !@windows.include?(window)
 
-          top_window.focused = false
+          top_window&.focused = false
           @windows.delete(window)
           @windows << window
           window.focused = true
@@ -72,7 +74,8 @@ module Rubbs
           @windows.delete(window)
           window.focused = false
           top_window&.focused = true
-          window.on_close.call(window) if window.on_close.respond_to?(:call)
+          on_close = window.on_close
+          on_close.call(window) if on_close.respond_to?(:call) && on_close
         end
 
         # The window in front, or +nil+ when none is open.
@@ -104,7 +107,7 @@ module Rubbs
           return nil if top_window&.busy?
           return switch_key(event.key) if event.key?
 
-          raise_clicked(event) if event.mouse? && event.mouse.kind == :press
+          raise_clicked(event) if event.mouse? && event.mouse&.kind == :press
           nil
         end
 
@@ -117,7 +120,7 @@ module Rubbs
         end
 
         def raise_clicked(event)
-          target = @windows.reverse.find { |w| w.bounds.contains?(event.x, event.y) }
+          target = @windows.reverse.find { |w| event.inside?(w.bounds) }
           raise_window(target) if target && switchable_windows.include?(target)
         end
       end

@@ -121,7 +121,7 @@ module Rubbs
     # less those disabled in the settings or left out by +only+.
     def boards
       (@boards || self.class.discover(@root)).map { |board| BoardRef.of(board) }.select do |ref|
-        @settings.fetch(ref.name, {}).fetch('enabled', true) && (@only.empty? || @only.include?(ref.name))
+        settings_for(ref.name).fetch('enabled', true) && (@only.empty? || @only.include?(ref.name))
       end
     end
 
@@ -130,7 +130,7 @@ module Rubbs
     # board has stopped.
     def run!
       Rubbs.config.log_tag = @name
-      @children = boards.map { |ref| Child.new(ref, @settings.fetch(ref.name, {}), output: output) }
+      @children = boards.map { |ref| Child.new(ref, settings_for(ref.name), output: output) }
       raise ArgumentError, "no boards in #{@root}" if @children.empty?
 
       supervise
@@ -140,5 +140,10 @@ module Rubbs
     private
 
     def output = @output ||= Output.new
+
+    def settings_for(name)
+      none = {} #: Child::settings
+      @settings.fetch(name, none)
+    end
   end
 end

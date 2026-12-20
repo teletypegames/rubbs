@@ -31,7 +31,15 @@ module Rubbs
 
         # Draws the box on +screen+: a Rubbs::Petscii::Canvas on a C64, a
         # Rubbs::Modern::FrameBuffer on a modern terminal.
-        def draw(screen) = pages.petscii? ? draw_petscii(screen) : draw_modern(screen)
+        def draw(screen)
+          if pages.petscii?
+            canvas = screen #: Petscii::Canvas
+            draw_petscii(canvas)
+          else
+            frame = screen #: Modern::FrameBuffer
+            draw_modern(frame)
+          end
+        end
 
         private
 
@@ -60,7 +68,7 @@ module Rubbs
           cols  = Petscii::COLS - 4
           lines = petscii_lines(cols - 2)
           rows  = [[" #{@title} ", Petscii::Canvas::YELLOW], *lines.map { |l| [" #{l}", Petscii::Canvas::WHITE] },
-                   [" #{PRESS}", Petscii::Canvas::GREY]]
+                   [" #{PRESS}", Petscii::Canvas::GREY]] #: Array[[String, Integer]]
           top = [(Petscii::ROWS - rows.size) / 2, 2].max
           rows.each_with_index { |(text, color), i| canvas.text(top + i, 2, text.ljust(cols), color, rvs: true) }
         end

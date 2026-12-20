@@ -7,7 +7,17 @@ module Rubbs
       # menu label, its key, its word on the statusbar, the block it runs, the
       # +role+ it is for (Rubbs::Common::Auth; +nil+: everyone) and +available+, a block
       # evaluated in the application that says whether it can run now.
-      Command = Struct.new(:name, :label, :key, :hint, :about, :action, :role, :available, keyword_init: true) do
+      class Command < Struct.new( # rubocop:disable Style/StructInheritance
+        :name,
+        :label,
+        :key,
+        :hint,
+        :about,
+        :action,
+        :role,
+        :available,
+        keyword_init: true
+      )
         # Runs the action in +app+. Returns +:halt+ when the action did, else
         # +:handled+. A command for a role the caller lacks says so instead.
         # Each run but the menubar's (+:menu+) writes a +use+ line (Log.use).
@@ -63,12 +73,14 @@ module Rubbs
             key:    'Alt-X',
             hint:   'Bye',
             about:  'Hang up',
-            action: proc { log_off }
+            action: in_app { log_off }
           )
-          bar = new(name: :menu, label: 'Menu', key: 'F10', hint: 'Menu', action: proc { menubar&.open(0) })
+          bar = new(name: :menu, label: 'Menu', key: 'F10', hint: 'Menu', action: in_app { menubar&.open(0) })
           commands = (with_menubar ? [bar, bye] : [bye])
           commands += auth
-          commands.to_h { |c| [c.name, c] }
+          commands.to_h do |c|
+            [c.name, c] #: [Symbol, Command]
+          end
         end
 
         # The +:profile+, +:log_in+ and +:log_out+ commands, each available
@@ -79,25 +91,28 @@ module Rubbs
               name:      :profile,
               label:     'Profile…',
               about:     'Your account: log in, a new account, the password',
-              action:    proc { open_profile },
-              available: proc { Rubbs.config.auth }
+              action:    in_app { open_profile },
+              available: in_app { Rubbs.config.auth }
             ),
             new(
               name:      :log_in,
               label:     'Log in…',
               about:     'Log in to your account',
-              action:    proc { log_in },
-              available: proc { Rubbs.config.auth && !signed_in? }
+              action:    in_app { log_in },
+              available: in_app { Rubbs.config.auth && !signed_in? }
             ),
             new(
               name:      :log_out,
               label:     'Log out',
               about:     'Log out, staying on the line',
-              action:    proc { log_out_now },
-              available: proc { signed_in? }
+              action:    in_app { log_out_now },
+              available: in_app { signed_in? }
             )
           ]
         end
+
+        # The block as it is: a Proc the commands run in the application.
+        def self.in_app(&block) = block
 
         # +label+ without its <tt>&</tt> and a trailing <tt>…</tt>.
         def self.plain(label) = label.to_s.delete('&').delete_suffix('…').strip
@@ -118,7 +133,7 @@ module Rubbs
         # The lines of the Keys page: each command with a key, the board's
         # +extra+ lines, then GENERIC_KEYS.
         def self.keys_page(commands, extra = [])
-          own = commands.select(&:key).map { |c| "#{c.key.ljust(KEY_WIDTH)}#{plain(c.label)}" }
+          own = commands.select(&:key).map { |c| "#{c.key.to_s.ljust(KEY_WIDTH)}#{plain(c.label)}" }
           [*own, *extra, '', *GENERIC_KEYS]
         end
       end

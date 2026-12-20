@@ -21,7 +21,7 @@ module Rubbs
       # Seconds a board must have run for its next end to be waited out from 1 second again.
       STEADY = 60
       # The units of a +memory+ setting (<tt>160m</tt>).
-      UNITS = { '' => 1, 'k' => 1024, 'm' => 1024**2, 'g' => 1024**3 }.freeze
+      UNITS = { '' => 1, 'k' => 1024, 'm' => 1024 * 1024, 'g' => 1024 * 1024 * 1024 }.freeze
 
       # The board (a BoardRef).
       attr_reader :ref
@@ -47,6 +47,7 @@ module Rubbs
         @next     = 0
         @failures = 0
         @strikes  = 0
+        @started  = @deadline = 0.0
         @restarts = Hash.new(0)
       end
 
@@ -83,14 +84,14 @@ module Rubbs
         @ready = @waiting = false
         @healthy = nil
         reader, writer = IO.pipe
-        @pid = fork do
+        pid = @pid = fork do
           reader.close
           run_board(writer)
         end
         writer.close
         @output.pump(reader, self)
         started(revision, now)
-        @pid
+        pid
       end
 
       # Asks the board to stop (SIGTERM: it tells its callers and waits
@@ -100,7 +101,7 @@ module Rubbs
         return unless up? && !@stopping
 
         @stopping = reason
-        @deadline = now + Rubbs.config.shutdown_seconds + 5
+        @deadline = Rubbs.config.shutdown_seconds + 5 + now
         signal('TERM')
       end
 
@@ -115,7 +116,7 @@ module Rubbs
       # else after a wait that doubles while it keeps ending soon. Returns the
       # reason (a Symbol: the stop's, or +:exit+).
       def ended(status, now)
-        reason = @stopping || :exit
+        reason = @stopping || :exit #: Child::end_reason
         @restarts[reason] += 1 unless reason == :shutdown
         @reason   = reason == :exit ? "exit #{status.exitstatus || status.termsig}" : reason.to_s
         @pid      = nil
@@ -148,11 +149,12 @@ module Rubbs
       # Reads the board's resident memory and CPU time (Linux, <tt>/proc</tt>)
       # and counts the checks over its memory limit. Returns the bytes, or +nil+.
       def measure
-        @cpu_seconds = up? ? self.class.cpu(@pid) : nil
-        @rss_bytes = up? ? self.class.rss(@pid) : nil
-        limit      = memory_limit
-        @strikes   = limit && @rss_bytes && @rss_bytes > limit ? @strikes + 1 : 0
-        @rss_bytes
+        pid          = @pid
+        @cpu_seconds = pid && self.class.cpu(pid)
+        rss = @rss_bytes = pid && self.class.rss(pid)
+        limit        = memory_limit
+        @strikes     = limit && rss && rss > limit ? @strikes + 1 : 0
+        rss
       end
 
       # Whether the board has been over its memory limit MEMORY_STRIKES checks in a row.
@@ -169,7 +171,7 @@ module Rubbs
       # The CPU time (user and system) of process +pid+ in seconds, or +nil+ off Linux.
       def self.cpu(pid)
         fields = File.read("/proc/#{pid}/stat").split(') ', 2).last.split
-        (Integer(fields[11]) + Integer(fields[12])).fdiv(Etc.sysconf(Etc::SC_CLK_TCK)).round(2)
+        (Integer(fields[11]) + Integer(fields[12])).fdiv(Integer(Etc.sysconf(Etc::SC_CLK_TCK))).round(2) #: Float
       rescue SystemCallError, ArgumentError, TypeError
         nil
       end
@@ -208,12 +210,7 @@ module Rubbs
         @backoff = now - @started > STEADY ? 1 : (@backoff * 2).clamp(1, MAX_BACKOFF)
       end
 
-      def signal(name)
-        Process.kill(name, @pid) if @pid
-        nil
-      rescue Errno::ESRCH
-        nil
-      end
+      def signal(name) = process_signal(name, @pid)
     end
   end
 end

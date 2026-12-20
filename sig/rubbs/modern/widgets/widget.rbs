@@ -1,0 +1,79 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Widget
+        # The keywords of Widget.new, which a subclass's own +new+ passes on.
+        type option = Symbol | Rect | Theme | nil
+
+        @id: Symbol?
+
+        @bounds: Rect
+
+        @parent: Container?
+
+        @visible: bool
+
+        @focused: bool
+
+        @enabled: bool
+
+        @theme: Theme?
+
+        class Rect < Struct[Integer]
+          attr_accessor x: Integer
+
+          attr_accessor y: Integer
+
+          attr_accessor width: Integer
+
+          attr_accessor height: Integer
+
+          def self.new: (Integer x, Integer y, Integer width, Integer height) -> instance
+
+          def contains?: (Integer px, Integer py) -> bool
+
+          def to_s: () -> String
+
+          def to_a: () -> [Integer, Integer, Integer, Integer]
+        end
+
+        attr_accessor bounds: Rect
+
+        attr_accessor parent: Container?
+
+        attr_accessor id: Symbol?
+
+        attr_accessor visible: bool
+
+        attr_accessor focused: bool
+
+        attr_accessor enabled: bool
+
+        attr_accessor theme: Theme?
+
+        def initialize: (?id: Symbol?, ?bounds: Rect?, ?theme: Theme?) -> void
+
+        def focusable?: () -> bool
+
+        def on_focus: () -> void
+
+        def on_blur: () -> void
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> outcome
+
+        def each: () { (Widget) -> void } -> nil
+
+        def hit_test: (Integer x, Integer y) -> Widget?
+
+        def layout: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        def redraw!: () -> void
+
+        # Protected in the code: called by the widget and its subclasses.
+        def style: (Symbol key) -> String?
+      end
+    end
+  end
+end

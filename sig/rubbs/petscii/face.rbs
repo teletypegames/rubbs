@@ -1,0 +1,180 @@
+module Rubbs
+  module Petscii
+    # +B+ is the class of the board's domain object.
+    class Face[unchecked out B < Object? = Object?]
+      # A text a face works out when it is shown: a block run in the face.
+      type dynamic = ^() [self: Face] -> _ToS
+
+      # The lines above a menu: a block run in the face.
+      type above = ^() [self: Face] -> (String | Array[String])?
+
+      # The menu key of an item: its key, or :log_off for the log-off item
+      # and RUN/STOP.
+      type menu_key = String | Symbol
+
+      self.@title: [ String, dynamic? ]?
+
+      self.@masthead: Masthead?
+
+      self.@main_menu: MainMenu?
+
+      self.@sub_menus: Hash[Symbol, MainMenu]?
+
+      @session: Common::Line::Session
+
+      @context: Common::Call::context
+
+      # The board's domain object, +nil+ for a board without one.
+      @board: B?
+
+      @screen: Screen
+
+      @cursors: Hash[MainMenu, menu_key?]?
+
+      @masthead_up: bool?
+
+      extend Forwardable
+
+      include Colors
+
+      include Common::Screens::Paint
+
+      include Sayings
+
+      include Common::Auth::Conveniences
+
+      ROLES: Hash[Symbol, String]
+
+      MENU_HINT: String
+
+      COLS: Integer
+
+      WIDTH: Integer
+
+      def self.inherited: (Class subclass) -> void
+
+      def self.title: (?String? text) ?{ () [self: Face] -> _ToS } -> [ String, dynamic? ]?
+
+      def self.masthead: () ?{ (Masthead masthead) [self: Masthead] -> void } -> Masthead?
+
+      def self.main_menu: (?hint: String, ?back: String?, ?home: MainMenu::home, ?above: above?, ?gap: MainMenu::gap) ?{ (MainMenu menu) [self: MainMenu] -> void } -> MainMenu?
+
+      def self.sub_menu: (Symbol name, title: _ToS, ?right: MainMenu::label, ?hint: String, ?above: above?, ?gap: MainMenu::gap) { (MainMenu menu) [self: MainMenu] -> void } -> MainMenu
+
+      def self.sub_menus: () -> Hash[Symbol, MainMenu]
+
+      # The value of the superclass's reader +name+, nil when it has none.
+      def self.superclass_value: (:title name) -> [ String, dynamic? ]?
+                               | (:masthead name) -> Masthead?
+                               | (:main_menu name) -> MainMenu?
+
+      def puts: (?_ToS text) -> void
+
+      def say: (_ToS text, ?color: String) -> void
+
+      def write: (String text) -> void
+
+      def cls: () -> void
+
+      def bell: () -> void
+
+      def title_bar: (_ToS text, ?String right) -> String
+
+      def rule: (?color: String) -> void
+
+      def rule_line: (?indent: Integer, ?color: String) -> String
+
+      def wrap: (_ToS text, ?Integer width) -> Array[String]
+
+      def fit: (Array[String] lines, ?Integer width) -> Array[String]
+
+      def plain: (_ToS text) -> String
+
+      def key: (?timeout: Common::Screens::seconds?) -> Common::Screens::key
+
+      def page: (_ToS heading, Array[String] lines, ?right: String, ?wait: bool, ?room: Integer, ?numbers: bool) -> nil
+
+      def pick: [T] (_ToS heading, Array[T] items, ?empty: _ToS, ?right: String, ?commands: Hash[String, String], ?item_commands: Hash[String, String]) ?{ (T item) -> _ToS } -> (T | String | [ String, T ])?
+
+      def ask: (String prompt, ?text: _ToS, ?mask: String?, ?max: Integer?) -> String
+
+      def edit: (?_ToS text, title: _ToS, ?single_line: bool, ?max: Integer?, ?autosave: Common::Screens::seconds?) ?{ (String text) -> void } -> String?
+
+      def pause: (?String text) -> Common::Screens::key
+
+      def choose: (String prompt, Array[Common::Screens::key] keys, ?back: Common::Screens::key) -> Common::Screens::key
+
+      def actions: (*[ String, String ] actions) -> String
+
+      def menu: [V, X] (Array[Common::Screens::Selector::Item[V]] items, ?back: X?, **untyped) -> Common::Screens::Selector::result[V, X]
+
+      def within: [T] (_ToS text, ?String right) { () -> T } -> T
+
+      def alert: (_ToS text, ?color: String) -> Common::Screens::key
+
+      def notice: (_ToS text) -> Common::Screens::key
+
+      def prompt: (_ToS label, ?hint: _ToS?, ?text: _ToS, ?max: Integer?, ?mask: String?) -> String?
+
+      def confirm?: (_ToS question) -> bool
+
+      def number: (_ToS label, Range[Integer] range, ?max: Integer) -> Integer?
+
+      def each_pick: [T < Object] (
+        _ToS heading,
+        Array[T] | ^() -> Array[T] | (Object & Screen::Helpers::_Items[T]) items,
+        ?label: Symbol | ^(T item) -> _ToS,
+        ?empty: (Object & _ToS) | ^() -> _ToS,
+        ?right: String | ^() -> String,
+        ?commands: Hash[String, String] | ^() -> Hash[String, String],
+        ?item_commands: Hash[String, String] | ^() -> Hash[String, String]
+      ) { (T | String | [ String, T ] picked) -> void } -> nil
+
+      def markdown: (_ToS text, ?width: Integer, ?indent: Integer) -> Array[String]
+
+      def qr: (_ToS text) -> Array[String]?
+
+      def page_size: () -> Integer
+
+      attr_reader screen: Screen
+
+      attr_reader session: Common::Line::Session
+
+      attr_reader context: Common::Call::context
+
+      attr_reader board: B?
+
+      def cursors: () -> Hash[MainMenu, menu_key?]
+
+      def menu_cursor: () -> menu_key?
+
+      attr_writer masthead_up (@masthead_up): bool?
+
+      def masthead_up?: () -> bool
+
+      def initialize: (Common::Line::Session session, ?Common::Call::context context, ?B? board) -> void
+
+      def run: () -> void
+
+      def title: (?_ToS? text, ?String right) -> void
+
+      def home: () -> void
+
+      def show_masthead: () -> void
+
+      def make_screen: (Common::Line::Session session) -> Screen
+
+      def main_menu_choice: () -> menu_key?
+
+      def main_menu_loop: () -> void
+
+      private
+
+      def paint_style: (Symbol role) -> String
+
+      def paint_reset: () -> String
+
+      def define_service_readers: () -> void
+    end
+  end
+end

@@ -11,6 +11,8 @@ module Rubbs
         # Rubbs.config.drain_seconds; then it stops in order
         # (Rubbs::Common::Line::Server::Stopping#stop).
         module Draining
+          # @type instance: Server
+
           # The signal that drains a server.
           DRAIN_SIGNAL = 'USR2'
           # Seconds between two looks at the callers while the server drains.

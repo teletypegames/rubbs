@@ -1,0 +1,30 @@
+module Rubbs
+  module Common
+    module Screens
+      module Paint
+        # The colours of an includer that keeps the default styles: a
+        # Rubbs::Modern::Theme, or anything answering an SGR for a role.
+        interface _Theme
+          def []: (::Symbol role) -> ::String?
+        end
+
+        def paint: (::Symbol role, _ToS text) -> ::String
+
+        def dim: (_ToS text) -> ::String
+
+        def bright: (_ToS text) -> ::String
+
+        def accent: (_ToS text) -> ::String
+
+        private
+
+        # Answered by the includer, unless it answers paint_style and paint_reset itself.
+        def theme: () -> _Theme
+
+        def paint_style: (::Symbol role) -> ::String?
+
+        def paint_reset: () -> ::String?
+      end
+    end
+  end
+end

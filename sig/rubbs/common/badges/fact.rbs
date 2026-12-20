@@ -1,0 +1,33 @@
+module Rubbs
+  module Common
+    module Badges
+      class Fact < Data
+        # The fields of an event as a board sends them: JSON values by name.
+        type fields = Hash[String, json]
+
+        # The fields the Central works out of the time of a fact.
+        type timing = Hash[String, Integer | String | Array[String]]
+
+        attr_reader name: String
+
+        attr_reader board: String
+
+        attr_reader fields: fields
+
+        attr_reader at: Integer
+
+        attr_reader call: String?
+
+        def self.new: (name: String, board: String, fields: fields, at: Integer, call: String?) -> instance
+
+        def self.make: (name: _ToS, board: _ToS, ?fields: Hash[Symbol, json] | fields, ?at: Time, ?call: _ToS?, ?face: _ToS?, ?via: _ToS?, ?tz: Season::zone) -> Fact
+
+        def self.timing: (Time at, Season::zone tz) -> timing
+
+        def field: (_ToS key) -> json
+      end
+
+      DERIVED: Array[String]
+    end
+  end
+end

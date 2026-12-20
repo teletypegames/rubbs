@@ -1,0 +1,59 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Scene < Widget
+        type valign = :top | :middle | :bottom
+
+        # What fills a hotspot at a render: its text, or +nil+ to leave the
+        # art as it is.
+        type fill = ^(Common::Art::Hotspot spot) -> String?
+
+        @art: Common::Art
+
+        @align: align
+
+        @valign: valign
+
+        @crop: bool
+
+        @fill_parent: bool
+
+        @fills: Hash[Symbol, fill]
+
+        attr_accessor art: Common::Art
+
+        attr_accessor align: align
+
+        attr_accessor valign: valign
+
+        attr_accessor crop: bool
+
+        attr_accessor fill_parent: bool
+
+        def initialize: (art: Common::Art, ?fills: Hash[Symbol | String, fill], ?align: align, ?valign: valign, ?crop: bool, ?fill_parent: bool, **Widget::option kw) -> void
+
+        def fill: (Symbol | String name) { (Common::Art::Hotspot spot) -> String? } -> self
+
+        def fits?: () -> bool
+
+        def render: (FrameBuffer frame) -> void
+
+        private
+
+        def drawable?: () -> bool
+
+        def view: () -> Widget::Rect
+
+        def corner: () -> [Integer, Integer]
+
+        def shift: (Integer free, Symbol align, Symbol start, Symbol finish) -> Integer
+
+        def paint: (FrameBuffer frame, Common::Art::Hotspot spot, String? content, Widget::Rect view) -> void
+
+        def paint_line: (FrameBuffer frame, String line, Common::Art::Hotspot spot, Widget::Rect view, Integer index) -> void
+
+        def rows_shown: (Common::Art::Hotspot spot, Widget::Rect view) -> Integer
+      end
+    end
+  end
+end

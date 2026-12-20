@@ -48,8 +48,14 @@ module Rubbs
         MAX_VERSION = 40
         # The pen of a code: white light modules on black dark ones.
         PEN = "\e[97;40m"
+        half_blocks = {
+          [false, false] => '█',
+          [false, true]  => '▀',
+          [true, false]  => '▄',
+          [true, true]   => ' '
+        } #: Hash[pixel_pair, String]
         # A half-block cell of #ansi by its modules, <tt>[top dark?, bottom dark?]</tt>.
-        HALF_BLOCKS = { [false, false] => '█', [false, true] => '▀', [true, false] => '▄', [true, true] => ' ' }.freeze
+        HALF_BLOCKS = half_blocks.freeze
         # The quadrant cells the C64 has a character for, by the bits of their
         # light modules: 8 upper left, 4 upper right, 2 lower left, 1 lower
         # right. Every other cell is the reverse of the one with the opposite
@@ -88,8 +94,8 @@ module Rubbs
         # +text+ does not fit in +width+ × +height+.
         def self.ansi(text, width: 80, height: 24, quiet: QUIET, level: LEVEL)
           grid = framed(text, [width, height * 2].min, quiet, level)
-          grid.each_slice(2).map do |top, bottom|
-            PEN + top.zip(bottom).map { |pair| HALF_BLOCKS.fetch(pair) }.join + Modern::Ansi::RESET
+          grid.each_slice(2).map do |pair|
+            PEN + pair[0].zip(pair[1]).map { |cell| HALF_BLOCKS.fetch(cell) }.join + Modern::Ansi::RESET
           end
         end
 
@@ -127,8 +133,12 @@ module Rubbs
         # Raises TooLong when +text+ does not fit in +cols+ × +rows+.
         def self.quadrants(text, cols: Petscii::COLS - 1, rows: Petscii::ROWS - 5, quiet: QUIET, level: LEVEL)
           grid = framed(text, [cols, rows].min * 2, quiet, level)
-          grid.each_slice(2).map do |top, bottom|
-            top.each_slice(2).zip(bottom.each_slice(2)).map { |(a, b), (c, d)| quadrant(a, b, c, d) }
+          grid.each_slice(2).map do |pair|
+            pair[0].each_slice(2).zip(pair[1].each_slice(2)).map do |top, bottom|
+              a, b = top
+              c, d = bottom
+              quadrant(a, b, c, d)
+            end
           end
         end
 

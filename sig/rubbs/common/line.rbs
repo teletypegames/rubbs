@@ -1,0 +1,28 @@
+module Rubbs
+  module Common
+    module Line
+      # A time span in seconds.
+      type seconds = Integer | Float
+
+      # The socket of a call as the line asks it: a TCPSocket in a running
+      # board. +timeout=+, +recv_nonblock+ and +remote_address+ are asked only
+      # of a socket that has them, or with a rescue.
+      interface _Socket
+        def read: (Integer length) -> String?
+        def readpartial: (Integer maxlen) -> String
+        def write: (*_ToS data) -> Integer
+        def close: () -> void
+        def wait_readable: (?seconds? timeout) -> boolish
+        def timeout=: (seconds? duration) -> void
+        def recv_nonblock: (Integer maxlen, ?Integer flags, ?String buf, ?exception: boolish) -> (String | :wait_readable)
+        def remote_address: () -> Addrinfo
+        def respond_to?: (Symbol name) -> bool
+      end
+
+      # Anything that knows the address of its other end.
+      interface _Peered
+        def remote_address: () -> Addrinfo
+      end
+    end
+  end
+end

@@ -1,0 +1,58 @@
+module Rubbs
+  module Modern
+    class Application
+      module Conveniences
+        @session: Common::Line::Session
+
+        @windows: Array[Window]
+
+        LOADING_CHROME: Integer
+
+        QR_CHROME: [Integer, Integer]
+
+        QR_PADDING: Windows::Info::padding
+
+        def message: (_ToS text, ?title: String, ?width: Integer?) -> Window
+
+        def ask: (String prompt, ?title: String, ?value: String, ?width: Integer) { (String text) [self: Application] -> void } -> Window
+
+        def confirm: (_ToS text, ?title: String) ?{ () [self: Application] -> void } -> Window
+
+        def loading: [T] (?String text, ?failed: String?, ?title: String) { () -> T } -> T
+
+        def report: (Symbol result, Hash[Symbol, String] messages, ?title: String) -> Symbol
+
+        def fail_with: (String text, ?title: String) -> bot
+
+        def qr: (String text, ?title: String) -> Window
+
+        # The extras go through to the board's own window blocks.
+        def show: (Symbol | String | Window name, **untyped extras) -> Window
+
+        def window: (Symbol | String name) -> Window?
+
+        def close_all: () -> void
+
+        def reload_details: () -> void
+
+        def markdown: (_ToS text, ?Integer width) -> Array[String]
+
+        def caller_key: () -> String
+
+        def log_in: (?title: String) ?{ (Common::Auth::Identity who) [self: Application] -> void } -> Window
+
+        def open_profile: () -> nil
+
+        def log_out_now: () -> Window
+
+        private
+
+        def submit_login: (Common::Auth::Setup setup, Windows::Form::values values, Windows::Form form, ?(^(Common::Auth::Identity who) [self: Application] -> void)? after) -> (:keep | :close)
+
+        def qr_code: (String text) -> Array[String]?
+
+        def in_thread: [T] (String text) { () -> T } -> T
+      end
+    end
+  end
+end

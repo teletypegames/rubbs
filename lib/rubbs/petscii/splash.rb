@@ -21,9 +21,10 @@ module Rubbs
       def show(session, asks)
         art    = @splash.petscii
         canvas = Art.draw(art, Canvas.new, col: (COLS - art.cols) / 2)
+        hint   = @splash.hint
         if asks
-          choices(canvas, @splash.hint ? ROWS - 2 : ROWS - 1)
-          bottom(canvas, @splash.hint.upcase) if @splash.hint
+          choices(canvas, hint ? ROWS - 2 : ROWS - 1)
+          bottom(canvas, hint.upcase) if hint
         else
           bottom(canvas, @splash.prompt)
         end

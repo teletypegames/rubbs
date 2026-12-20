@@ -61,6 +61,7 @@ Upgrading from 1.x: see [UPGRADING.md](UPGRADING.md). A complete small board to 
 20. [Doors (`Rubbs::Common::Call::Door`)](#20-doors-bbsdoor) — telnet gateways (`Rubbs::Common::Line::Gateway`), file downloads and XMODEM uploads (`Rubbs::Common::Files::Zmodem`, `Rubbs::Common::Files::Xmodem`, `Rubbs::Common::Files::Transfer`)
 21. [Telnet, sessions & input model](#21-telnet-sessions--input-model) — and testing a board (`rubbs/test`)
 22. [Source layout](#22-source-layout)
+23. [Types (RBS)](#23-types-rbs)
 
 ---
 
@@ -3568,3 +3569,19 @@ either face; a C64 line turns it into PETSCII (`Rubbs::Petscii::Encoder`).
 | `lib/rubbs/test.rb`, `lib/rubbs/rake.rb` | `Rubbs::Test`, `Rubbs::Rake` | a board's tests (`require 'rubbs/test'`) and rake tasks (`require 'rubbs/rake'`) |
 | `bin/bbs-health`, `bin/art-preview` | | the health probe of a container, an art's preview |
 | `test/{common,modern,petscii}/` | | minitest suite: `bundle exec rake test`; style: `bundle exec rubocop` |
+
+## 23. Types (RBS)
+
+The whole gem has RBS signatures in `sig/`, shipped with it: every class,
+module, constant and method of `lib/`, the private ones included.
+[`rbs collection`](https://github.com/ruby/rbs/blob/master/docs/collection.md)
+picks them up from a board's `Gemfile.lock`, so Steep checks the board's DSL
+calls, hooks and face code against them. The duck-typed parts a board writes
+are interfaces next to their user (`_Name` in the `.rbs` files), and the
+values a board passes through untouched stay `untyped`.
+
+`bundle exec rake types` validates `sig/` and runs Steep over all of `lib/` at
+the strict level (`Steepfile`); a method without a signature is an error, and
+CI runs it as the `steep` step. `steep/stubs` holds what only the check needs
+(the signatures of `sequel` and `artii`, which have none) and is not shipped;
+`rbs_collection.lock.yaml` pins the signatures of the other gems.

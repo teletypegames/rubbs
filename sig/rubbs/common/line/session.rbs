@@ -1,0 +1,73 @@
+module Rubbs
+  module Common
+    module Line
+      class Session
+        # The face of a call.
+        type face = :modern | :petscii
+
+        # Shows the caller what the board announces while a screen runs.
+        interface _Announcer
+          def call: (String text) -> void
+        end
+
+        @client: _Socket
+
+        @identity: Auth::Identity?
+
+        @caller_key: String?
+
+        include Telnet
+
+        include Notices
+
+        include Activities
+
+        include Goto
+
+        attr_reader session_id: String
+
+        attr_reader term_cols: Integer
+
+        attr_reader term_rows: Integer
+
+        attr_reader idle_seconds: seconds?
+
+        attr_reader started_at: Time
+
+        def initialize: (_Socket client) -> void
+
+        def idle_seconds=: (seconds? seconds) -> void
+
+        def hang_up: () -> nil
+
+        def announce: (String text) -> nil
+
+        def on_announce: (_Announcer? handler) -> _Announcer?
+
+        def identity: () -> Auth::Identity
+
+        def identity=: (Auth::Identity identity) -> void
+
+        attr_accessor login_seen: Integer?
+
+        attr_reader face: face?
+
+        def face=: (face? face) -> void
+
+        def achieve: (Symbol name, **untyped fields) -> Badges::Reporter::entry?
+
+        attr_reader announcer: _Announcer?
+
+        def caller_name: () -> String?
+
+        def call_via: () -> String
+
+        def caller_key: () -> String
+
+        def hand_over: [T] () { (self) -> T } -> T
+
+        def run: () -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,21 @@
+module Rubbs
+  module Common
+    module Line
+      class Nodes
+        @taken: Array[Integer]
+
+        @lock: Thread::Mutex
+
+        def initialize: () -> void
+
+        def take: [T] () { (Integer node) -> T } -> T
+
+        def taken: () -> Array[Integer]
+
+        private
+
+        def free_node: () -> Integer
+      end
+    end
+  end
+end

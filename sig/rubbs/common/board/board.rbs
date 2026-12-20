@@ -1,0 +1,170 @@
+module Rubbs
+  module Common
+    module Board
+      # +B+ is the class of the domain object (+nil+ for a board without one):
+      # the blocks of the declaration are given it.
+      class BoardDefinition[unchecked out B < Object? = Object?]
+        # The class of the domain object: made without arguments. +root+ is
+        # asked only of one that answers respond_to?(:root) (a Domain).
+        interface _DomainClass[out D]
+          def new: () -> D
+
+          def respond_to?: (Symbol name, ?boolish include_all) -> bool
+
+          def root: () -> String
+        end
+
+        # What #configure asks of a domain object that answers it.
+        interface _Starts
+          def start: () -> void
+        end
+
+        # What #configure asks of a domain object that answers it.
+        interface _Health
+          def health: () -> Array[String]
+        end
+
+        # What DrainWiring#drain! asks of a domain object that answers it.
+        interface _Drains
+          def drain: () -> void
+        end
+
+        # What DrainWiring#stop asks of a domain object that answers it.
+        interface _Stops
+          def stop: () -> void
+        end
+
+        type face[B] = Call::Flow
+                     | Modern::Application::Builder
+                     | singleton(Petscii::Face)
+                     | ^(B board) [self: Call::Flow] -> void
+
+        # A board's goodbye note given as a callable that is no block (a
+        # Method): called with the call's context and the session.
+        interface _Note
+          def call: (Call::context context, Line::Session session) -> String?
+
+          def to_proc: () -> ^(Call::context context, Line::Session session) -> String?
+        end
+
+        # The idle seconds given as a callable that is no block (a Method):
+        # called with the domain object at boot.
+        interface _Idle[in D]
+          def call: (D board) -> seconds?
+        end
+
+        type note = String | ^(Call::context context, Line::Session session) -> String? | (Object & _Note)
+
+        type hook[B] = ^(B board) -> void
+
+        type idle[B] = seconds | ^(B board) -> seconds? | (Object & _Idle[B])
+
+        type directory = Auth::Directory | Auth::Remote
+
+        # The directory given as a callable that is no block (a Method):
+        # called with the domain object at boot.
+        interface _DirectorySource[in D]
+          def call: (D board) -> directory?
+        end
+
+        type directory_source[B] = directory | ^(B board) -> directory? | (Object & _DirectorySource[B])
+
+        type login = :call | :menu | :both
+
+        type auth[B] = [ directory_source[B]?, login, bool, bool ]
+
+        include CentralWiring[B]
+
+        include DrainWiring[B]
+
+        include MachineWiring[B]
+
+        IDLE: Integer
+
+        @domain: _DomainClass[B]?
+
+        @faces: Hash[Call::Terminal::face, face[B]]
+
+        @preset: Preset
+
+        @idle: idle[B]?
+
+        @mouse: bool
+
+        @goodbye: bool
+
+        @note: note?
+
+        @goodbye_options: Call::Goodbye::options?
+
+        @on_start: Array[hook[B]]
+
+        @on_stop: Array[hook[B]]
+
+        @on_end: (^(Line::Session session, B board) -> void)?
+
+        @auth: auth[B]?
+
+        @own_goodbye: Array[Call::Terminal::face]
+
+        attr_reader title: String
+
+        attr_reader slug: String
+
+        # Set by #configure: +nil+ before it, and for a board without a domain.
+        @board: B
+
+        attr_reader board (): B?
+
+        def initialize: (String title, ?_DomainClass[B]? domain, ?slug: String?) ?{ (BoardDefinition[B] definition) [self: BoardDefinition[B]] -> void } -> void
+
+        def self.slug: (String title) -> String
+
+        def preset: (Preset preset) -> Preset
+
+        def modern: (?face[B]? face, ?goodbye: bool) ?{ (B board) [self: Call::Flow] -> void } -> void
+
+        def petscii: (?face[B]? face, ?goodbye: bool) ?{ (B board) [self: Call::Flow] -> void } -> void
+
+        def goodbye: (
+          ?(String | false | (Object & _Note))? note,
+          ?clear: bool,
+          ?color: String,
+          ?bar: String?,
+          ?art: (String | Array[String])?,
+          ?greeting: String
+        ) ?{ (Call::context context, Line::Session session) -> String? } -> void
+
+        def idle: (?(seconds | (Object & _Idle[B]))? seconds) ?{ (B board) -> seconds? } -> idle[B]?
+
+        def auth: (?directory? directory, ?login: login, ?guests: bool, ?terminal_login: bool) ?{ (B board) -> directory? } -> void
+
+        def mouse: (bool on) -> bool
+
+        def on_start: () { (B board) -> void } -> Array[hook[B]]
+
+        def on_stop: () { (B board) -> void } -> Array[hook[B]]
+
+        def on_session_end: () { (Line::Session session, B board) -> void } -> void
+
+        def configure: () -> self
+
+        def run!: () -> self
+
+        private
+
+        def take_face: (Call::Terminal::face name, face[B]? face, bool goodbye) -> void
+
+        def configure_names: () -> void
+
+        def configure_line: () -> void
+
+        def idle_seconds: () -> seconds?
+
+        def face_flow: (face[B] face, bool says_goodbye) -> Call::Flow
+
+        def face_steps: (face[B] face) -> Call::Flow
+      end
+    end
+  end
+end

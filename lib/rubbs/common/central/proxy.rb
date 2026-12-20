@@ -37,7 +37,9 @@ module Rubbs
 
         # A proxy of +service+ through +client+, a Client of the Central.
         def self.remote(service, client)
-          new(service) { |path, op, actor, fields| client.ask(path, op, actor: actor, **fields) }
+          new(service) do |path, op, actor, fields|
+            client.ask(path, op, actor: actor, **fields) # steep:ignore ArgumentTypeMismatch
+          end
         end
 
         # A proxy that always answers UNAVAILABLE: what a board without a

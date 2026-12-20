@@ -1,0 +1,31 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Find < Part
+        @board: String
+
+        @event: String
+
+        # The wanted values are the YAML's.
+        @filter: Hash[String, yaml]
+
+        attr_reader board: String
+
+        attr_reader event: String
+
+        attr_reader filter: Hash[String, yaml]
+
+        def initialize: (yaml value) -> void
+
+        def problems: (Badges::Catalog catalog) -> Array[String]
+
+        def match?: (Badges::Fact fact) -> bool
+
+        private
+
+        # A value of the YAML against a field of a Fact (a JSON value).
+        def same?: (yaml wanted, yaml actual) -> bool
+      end
+    end
+  end
+end

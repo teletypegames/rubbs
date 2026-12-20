@@ -1,0 +1,13 @@
+module Rubbs
+  module Common
+    module Text
+      module Markdown
+        module Inline
+          SPANS: Array[[Regexp, Symbol]]
+
+          def self.style: (_ToS text, styles styles) -> String
+        end
+      end
+    end
+  end
+end

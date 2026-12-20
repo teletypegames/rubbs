@@ -20,13 +20,10 @@ module Rubbs
       # [profile]    the look of the caller's profile (a
       #              Rubbs::Common::Auth::Profile::Look: the drawing over it, the title,
       #              the words, the colours), or +nil+ for the plain one
-      Preset = Data.define(:splash, :url, :qr, :user_agent, :profile) do
+      class Preset < Data.define(:splash, :url, :qr, :user_agent, :profile)
         # Creates a preset; every part is optional.
         def initialize(splash: nil, url: nil, qr: nil, user_agent: nil, profile: nil) = super
-      end
 
-      # The preset of a board without one.
-      class Preset
         # The preset of a board that picks none: no splash, no address, no QR code.
         NONE = new
       end

@@ -92,9 +92,10 @@ module Rubbs
           # The extract's lines by level-2 section, as <tt>[heading, lines]</tt>
           # pairs, the lead under +title+.
           def parts(title, extract)
-            formulas(extract.to_s).each_line(chomp: true).with_object([[title, []]]) do |line, parts|
+            lead = [[title, []]] #: Array[[String, Array[String]]]
+            formulas(extract.to_s).each_line(chomp: true).with_object(lead) do |line, parts|
               level, name = heading(line)
-              if level == 2 then parts << [name, []]
+              if level == 2 then parts << [name.to_s, []]
               else parts.last[1] << (level ? "#{'#' * (level - 1)} #{name}" : line)
               end
             end
@@ -112,7 +113,7 @@ module Rubbs
           # before the next one of its level goes; a line the renderer would take
           # for a heading, a code fence or a quote is escaped.
           def markdown(lines)
-            out = []
+            out = [] #: Array[String]
             lines.each do |line|
               line = line.gsub(/[ \t]{2,}/, ' ').strip
               next if line.empty?
@@ -139,9 +140,9 @@ module Rubbs
           # then its TeX; it is put back in its line as the TeX, made readable.
           def formulas(text)
             text = text.gsub(/\n[ \t]+\n(?:[ \t]*[^\n]*\n)*?[ \t]*\{\\displaystyle ?([^\n]*)\}[ \t]*\n(?:[ \t]*\n)?/) do
-              " #{tex(::Regexp.last_match(1))} "
+              " #{tex(::Regexp.last_match(1).to_s)} "
             end.gsub(/ +(?=[,.;:)])/, '')
-            text.gsub(/\{\\displaystyle ?([^\n]*?)\}(?=\s|\z)/) { tex(::Regexp.last_match(1)) }
+            text.gsub(/\{\\displaystyle ?([^\n]*?)\}(?=\s|\z)/) { tex(::Regexp.last_match(1).to_s) }
           end
 
           # The TeX +source+ of a formula as plain text: symbols, fractions and

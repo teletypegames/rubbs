@@ -15,7 +15,7 @@ module Rubbs
       # (Step objects), and the +file+.
       #
       #   content/hunts/2026/w46-avian-route.yml   # the 46th week of 2026
-      Trail = Data.define(:slug, :title, :intro, :opens, :closes, :authors, :steps, :file) do
+      class Trail < Data.define(:slug, :title, :intro, :opens, :closes, :authors, :steps, :file) # rubocop:disable Style/DataInheritance
         # The keys of a hunt's YAML.
         def self.keys = %w[title intro opens closes authors steps]
 
@@ -23,10 +23,10 @@ module Rubbs
         # <tt>[trail, problems]</tt>; the trail is +nil+ when the file cannot
         # be read as one.
         def self.read(path)
-          data = YAML.safe_load_file(path, permitted_classes: [Date, Time])
+          data = YAML.safe_load_file(path, permitted_classes: [Date, Time]) #: yaml
           return [nil, ['not a mapping']] unless data.is_a?(Hash)
 
-          build(path, data.to_h { |k, v| [k.to_s, v] })
+          build(path, data.transform_keys(&:to_s))
         rescue Psych::Exception, SystemCallError => e
           [nil, ["cannot be read: #{e.message.lines.first.strip}"]]
         end
@@ -63,13 +63,14 @@ module Rubbs
         def self.build(path, data)
           steps, problems = read_steps(data['steps'])
           opens, closes   = season_of(path, data)
+          authors         = Array(data['authors']) #: Array[yaml]
           trail = new(
             slug:    slug_of(path),
             title:   data['title'].to_s.strip,
             intro:   data['intro'].to_s.strip,
             opens:   opens,
             closes:  closes,
-            authors: Array(data['authors']).map(&:to_s),
+            authors: authors.map(&:to_s),
             steps:   steps,
             file:    path
           )
@@ -87,7 +88,8 @@ module Rubbs
         def self.read_steps(list)
           return [[], ['no steps']] unless list.is_a?(Array) && !list.empty?
 
-          list.each_with_index.with_object([[], []]) do |(hash, i), (steps, problems)|
+          found = [[], []] #: [Array[Step], Array[String]]
+          list.each_with_index.with_object(found) do |(hash, i), (steps, problems)|
             step, wrong = Step.read(hash)
             steps << step if step
             problems.concat(wrong.map { |p| "step #{i + 1}: #{p}" })
@@ -97,7 +99,7 @@ module Rubbs
         # What is wrong with the hunt as a whole: no title, no season, and
         # the +unknown+ keys.
         def shape_problems(unknown = [])
-          [*('no title' if title.empty?), *season_problems, *unknown.map { |k| "unknown key #{k}" }]
+          [('no title' if title.empty?), *season_problems, *unknown.map { |k| "unknown key #{k}" }].compact
         end
 
         # What is wrong with the season: none, or it closes before it opens.
@@ -116,7 +118,7 @@ module Rubbs
         end
 
         # Whether the hunt is in its season at +now+.
-        def season?(now = Time.now) = !opens.nil? && opens <= now && now < closes
+        def season?(now = Time.now) = !opens.nil? && !closes.nil? && opens <= now && now < closes
 
         # Whether its season is over at +now+ (it can still be played).
         def past?(now = Time.now) = !closes.nil? && closes <= now

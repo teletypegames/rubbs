@@ -24,7 +24,8 @@ module Rubbs
         def drain!
           drain_hooks.each { |hook| hook.call(@board) }
           Rubbs.config.central&.server&.drain
-          @board.drain if @board.respond_to?(:drain)
+          draining = domain_answering(:drain) #: (Object & BoardDefinition::_Drains)?
+          draining&.drain
           nil
         rescue StandardError => e
           Rubbs.log('drain', e)
@@ -36,7 +37,8 @@ module Rubbs
         def stop
           @on_stop.each { |hook| hook.call(@board) }
           Rubbs.config.central&.server&.stop
-          @board.stop if @board.respond_to?(:stop)
+          stopping = domain_answering(:stop) #: (Object & BoardDefinition::_Stops)?
+          stopping&.stop
           nil
         rescue StandardError => e
           Rubbs.log('stop', e)
@@ -45,6 +47,12 @@ module Rubbs
         private
 
         def drain_hooks = @drain_hooks ||= []
+
+        # The domain object when it answers the method +name+, else +nil+.
+        def domain_answering(name)
+          domain = @board #: Object?
+          domain if domain.respond_to?(name)
+        end
 
         def configure_drain = (Rubbs.config.on_drain = -> { drain! })
       end

@@ -60,8 +60,8 @@ module Rubbs
             target = selector.index + (dir * @height)
             return selector.turn(dir) unless same_page?(selector, target)
 
-            column = column_from(selector, target)
-            selector.jump(column.min_by { |i| [(i - target).abs, i < target ? 1 : 0] }) unless column.empty?
+            nearest = column_from(selector, target).min_by { |i| [(i - target).abs, i < target ? 1 : 0] }
+            selector.jump(nearest) if nearest
           end
 
           private

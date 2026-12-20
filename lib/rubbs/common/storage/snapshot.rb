@@ -44,7 +44,8 @@ module Rubbs
           @path   = path
           @source = source
           @meta   = meta
-          @build  = build || ->(records) { records }
+          same    = ->(records) { records } #: untyped
+          @build  = build || same
           @lock   = Mutex.new
           @value, @generated_at = [read(@path), read(@seed)].compact.max_by(&:last) || [@build.call({}), NEVER]
         end
@@ -104,7 +105,8 @@ module Rubbs
         def read(path)
           return nil unless path && File.exist?(path)
 
-          data = JSON.parse(Zlib::GzipReader.open(path, &:read))
+          text = Zlib::GzipReader.open(path, &:read) #: String
+          data = JSON.parse(text)
           [@build.call(data), Time.iso8601(data.fetch('generated'))]
         rescue StandardError => e
           Rubbs.log('snapshot', e, level: :warn, path: path.to_s)

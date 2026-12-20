@@ -1,0 +1,49 @@
+module Rubbs
+  module Petscii
+    module Goodbye
+      # What the goodbye writes on: a Screen, or a board's screen that
+      # answers the same.
+      interface _Screen
+        def cls: () -> void
+
+        def puts: (?_ToS text) -> void
+
+        def say: (_ToS text, ?color: String) -> void
+
+        def respond_to?: (Symbol name) -> bool
+      end
+
+      # A screen that knows its width.
+      interface _Sized
+        include _Screen
+
+        def cols: () -> Integer
+      end
+
+      PAUSES: Array[Float]
+
+      def self.show: (
+        _Screen | Common::Screens::_Line screen,
+        ?title: String?,
+        ?bar: String?,
+        ?note: String?,
+        ?url: String?,
+        ?color: String,
+        ?width: Integer?,
+        ?qr: String?,
+        ?art: (String | Array[String])?,
+        ?greeting: String
+      ) ?{ (_Screen screen) -> void } -> nil
+
+      def self.screen_for: (_Screen | Common::Screens::_Line target) -> _Screen
+
+      def self.bar_width: (_Screen screen) -> Integer
+
+      def self.code: (_Screen screen, String? qr, Integer width) -> void
+
+      def self.bar_line: (String text, String color, Integer width) -> String
+
+      def self.hang_up: (_Screen screen) -> void
+    end
+  end
+end

@@ -1,0 +1,149 @@
+module Rubbs
+  module Modern
+    class Application
+      # A block the application runs with itself (+on_tick+, +on_idle+).
+      type hook = ^(Application app) -> void
+
+      # The status block: its text is the right end of the statusbar.
+      type status = ^() [self: Application] -> _ToS?
+
+      # Whether the clock is on the statusbar, and +:before+ the status text.
+      type clock = bool | :before
+
+      # The board's service objects by name; the application only hands
+      # them to the board's own code.
+      type services = Hash[Symbol, untyped]
+
+      @session: Common::Line::Session
+
+      @session_id: String
+
+      @context: Common::Call::context
+
+      @theme: Theme
+
+      @root: Widgets::Container
+
+      @windows: Array[Window]
+
+      @on_idle: hook?
+
+      @on_tick: hook?
+
+      @services: services
+
+      @window_specs: Hash[Symbol, WindowSpec]
+
+      @doors: Hash[Symbol, Common::Call::Door]
+
+      @status: status?
+
+      @clock: clock
+
+      @menubar: Menubar?
+
+      @statusbar: Statusbar?
+
+      @kept_on: bool
+
+      @committed: FrameBuffer?
+
+      @desktop: Widgets::Desktop?
+
+      WINDOW_NUMBERS: Range[Integer]
+
+      UNNUMBERED: Integer
+
+      BAR_HEIGHT: Integer
+
+      MIN_DESKTOP_ROWS: Integer
+
+      TICK_SECONDS: Float
+
+      IDLE_MESSAGE_WAIT: Float
+
+      attr_reader session: Common::Line::Session
+
+      attr_reader session_id: String
+
+      attr_reader context: Common::Call::context
+
+      attr_reader root: Widgets::Container
+
+      attr_reader menubar: Menubar?
+
+      attr_reader statusbar: Statusbar?
+
+      attr_reader windows: Array[Window]
+
+      attr_reader theme: Theme
+
+      attr_reader services: services
+
+      attr_reader window_specs: Hash[Symbol, WindowSpec]
+
+      attr_reader doors: Hash[Symbol, Common::Call::Door]
+
+      attr_accessor desktop: Widgets::Desktop?
+
+      include WindowStack
+
+      include EventLoop
+
+      include Announcements
+
+      include Screen
+
+      include Conveniences
+
+      include Common::Auth::Conveniences
+
+      include Common::Screens::Paint
+
+      def self.define: () ?{ (?Builder) [self: Builder] -> void } -> Builder
+
+      def initialize: (
+        session: Common::Line::Session,
+        session_id: String,
+        ?context: Common::Call::context,
+        ?theme: Theme?,
+        ?on_idle: hook?,
+        ?on_tick: hook?,
+        ?helpers: Module?,
+        ?services: services,
+        ?window_specs: Hash[Symbol, WindowSpec],
+        ?doors: Hash[Symbol, Common::Call::Door],
+        ?status: status?,
+        ?clock: clock
+      ) -> void
+
+      def cols: () -> Integer
+
+      def rows: () -> Integer
+
+      def menubar=: (Menubar? menubar) -> void
+
+      def statusbar=: (Statusbar? statusbar) -> void
+
+      def add: [W < Widgets::Widget] (W child) -> W
+
+      def open_door: (Symbol | String name) -> :halt
+
+      # The board's domain object: the board's own class, whose shape
+      # rubbs does not know.
+      def board: () -> untyped
+
+      def keep_on: () -> bool
+
+      def log_off: () -> :halt
+
+      def refresh_status: () -> void
+
+      def with_line: [T] () { (Common::Line::Session session) -> T } -> T
+
+      private
+
+      def define_service_readers: () -> void
+    end
+  end
+end

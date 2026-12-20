@@ -20,7 +20,7 @@ module Rubbs
           banned:      'This account is closed.',
           busy:        'The board is busy. Try again in a moment.',
           unavailable: 'Logging in is not possible right now. Try again later.'
-        }.freeze
+        }.freeze #: words
 
         # A login with +setup+ (a Setup) for the caller on +session+.
         def initialize(setup, session, ask:, tell:)
@@ -34,7 +34,7 @@ module Rubbs
         # On success the Identity is the session's and is returned; else +nil+.
         def run(name = nil)
           name ||= @ask.call('name')
-          return nil if name.to_s.strip.empty?
+          return nil if name.nil? || name.strip.empty?
 
           TRIES.times do
             result = attempt(name.strip) or return nil

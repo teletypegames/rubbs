@@ -1,0 +1,133 @@
+module Rubbs
+  module Petscii
+    module Kit
+      class View < Common::Screens::Page
+        # A piece of the hint bar: its text, and whether it is a key.
+        type hint_part = [ String, bool ]
+
+        def hint: () -> Array[hint_part]
+
+        def section: () -> Symbol?
+      end
+
+      class Picker[T] < View
+        @items: Array[T]
+
+        @per_page: Integer
+
+        @page: Integer
+
+        @index: Integer
+
+        attr_reader items (): Array[T]
+
+        attr_reader index: Integer
+
+        attr_reader page: Integer
+
+        def initialize: (Array[T] items, per_page: Integer) -> void
+
+        def pages_count: () -> Integer
+
+        def on_page: () -> Array[T]
+
+        def selected: () -> T?
+
+        def at_top?: () -> bool
+
+        def move: (Integer delta) -> void
+
+        def turn: (Integer delta) -> void
+
+        def reload_items: (Array[T] items) -> void
+
+        def take: (T _item) -> void
+
+        def page_mark: () -> String
+      end
+
+      class MenuView < Picker[MenuView::Entry]
+        PER_PAGE: Integer
+
+        HINT: Array[View::hint_part]
+
+        class Entry < Data
+          attr_reader name: _ToS
+
+          attr_reader count: _ToS?
+
+          attr_reader about: (String | Array[String])?
+
+          attr_reader action: ^() -> void
+
+          def self.new: (_ToS name, _ToS? count, (String | Array[String])? about, ^() -> void action) -> instance
+                      | (name: _ToS, count: _ToS?, about: (String | Array[String])?, action: ^() -> void) -> instance
+
+          def initialize: (_ToS name, _ToS? count, (String | Array[String])? about, ^() -> void action) -> void
+                        | (name: _ToS, count: _ToS?, about: (String | Array[String])?, action: ^() -> void) -> void
+        end
+
+        @title: _ToS
+
+        @color: Canvas::color?
+
+        @section: Symbol?
+
+        @empty: String
+
+        attr_reader section: Symbol?
+
+        attr_reader title: _ToS
+
+        def initialize: (Array[Entry] entries, title: _ToS, color: Canvas::color?, section: Symbol?, ?empty: String, ?per_page: Integer) -> void
+
+        def take: (Entry entry) -> void
+
+        def hint: () -> Array[View::hint_part]
+
+        def draw: (Canvas canvas) -> void
+
+        private
+
+        def about: (Canvas canvas, Integer top) -> void
+
+        def row: (Canvas canvas, Integer row, Entry entry, Integer slot) -> void
+
+        def name_and_leader: (Entry entry, String count) -> [ String, String ]
+      end
+
+      class TextView < View
+        # A line of the page: light grey text, or text in a colour.
+        type line = String | [ String, Canvas::color? ]
+
+        HINT: Array[View::hint_part]
+
+        @title: _ToS
+
+        @lines: Array[line]
+
+        @color: Canvas::color?
+
+        @section: Symbol?
+
+        @keys: Array[[ String, String ]]
+
+        @hint: Array[View::hint_part]?
+
+        def initialize: (_ToS title, Array[line] lines, color: Canvas::color?, ?section: Symbol?, ?keys: Array[[ String, String ]], ?hint: Array[View::hint_part]?) -> void
+
+        attr_reader section: Symbol?
+
+        attr_writer hint: Array[View::hint_part]?
+
+        def hint: () -> Array[View::hint_part]
+
+        def draw: (Canvas canvas) -> void
+
+        private
+
+        def chips: (Canvas canvas, Integer row) -> void
+      end
+    end
+  end
+end

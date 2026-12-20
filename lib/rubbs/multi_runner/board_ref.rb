@@ -6,7 +6,7 @@ module Rubbs
     # folder (+dir+), with the +bbs.rb+ that declares it, or a +definition+
     # already made (a Rubbs::Common::Board::BoardDefinition, its folder the
     # current one).
-    BoardRef = Data.define(:name, :dir, :definition) do
+    class BoardRef < Data.define(:name, :dir, :definition) # rubocop:disable Style/DataInheritance
       # The board in the folder +dir+.
       def self.at(dir)
         dir = File.expand_path(dir)

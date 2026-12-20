@@ -1,0 +1,26 @@
+module Rubbs
+  module Common
+    module Badges
+      class Set
+        @board: String
+
+        @badges: Array[Badge]
+
+        @events: Hash[String, Array[String]]
+
+        attr_reader board: String
+
+        attr_reader badges: Array[Badge]
+
+        attr_reader events: Hash[String, Array[String]]
+
+        def initialize: (_ToS board) ?{ (Set set) [self: Set] -> void } -> void
+
+        # What a field holds is for the reader of the board's file: a class, a word.
+        def event: (_ToS name, **top fields) -> Array[String]
+
+        def badge: (_ToS key, ?secret: bool, ?manual: bool) ?{ (Badge badge) [self: Badge] -> void } -> Array[Badge]
+      end
+    end
+  end
+end

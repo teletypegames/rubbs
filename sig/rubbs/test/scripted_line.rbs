@@ -1,0 +1,47 @@
+module Rubbs
+  module Test
+    class ScriptedLine < Session
+      @queue: Thread::Queue[Common::Line::Telnet::key]
+
+      @mutex: Thread::Mutex
+
+      @asked: Thread::ConditionVariable
+
+      @waiting: bool
+
+      WAIT: Integer
+
+      class Stuck < StandardError
+      end
+
+      def initialize: (
+        ?keys: Array[Session::key],
+        ?petscii: bool,
+        ?cols: Integer,
+        ?rows: Integer,
+        ?session_id: String,
+        ?identity: Common::Auth::Identity?,
+        ?forwarded: Hash[String, String],
+        ?login_offer: [String, String]?
+      ) -> void
+
+      def readkey: (?timeout: Common::Line::seconds?, **top) -> Common::Line::Telnet::key?
+
+      def readline: (**top) -> String?
+
+      def press: (Common::Line::Telnet::key key, ?runner: Thread?) -> void
+
+      def until_asked: (?Integer before, ?Thread? runner) -> void
+
+      def hang_up: () -> Thread::Queue[Common::Line::Telnet::key]
+
+      private
+
+      def stuck_words: (Thread? runner) -> String
+
+      def next_key: (Common::Line::seconds? timeout) -> Common::Line::Telnet::key?
+
+      def monotonic: () -> Float
+    end
+  end
+end

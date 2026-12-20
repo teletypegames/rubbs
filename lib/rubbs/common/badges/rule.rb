@@ -22,18 +22,18 @@ module Rubbs
         # enough, how many, how many different values of a field, the sum of
         # a field, the longest run of days or weeks.
         MEASURE = {
-          once:     ->(facts, _) { facts.empty? ? 0 : 1 },
-          count:    ->(facts, _) { facts.size },
-          distinct: ->(facts, field) { facts.map { |f| f.field(field) }.compact.map(&:to_s).uniq.size },
-          sum:      ->(facts, field) { facts.sum { |f| f.field(field).to_f } },
-          streak:   ->(facts, unit) { Rule.longest_run(facts.map { |f| f.field('date') }.compact, unit) }
-        }.freeze
+          once:     ->(facts, _) { facts.empty? ? 0 : 1 }, #: measurer
+          count:    ->(facts, _) { facts.size }, #: measurer
+          distinct: ->(facts, field) { facts.map { |f| f.field(field) }.compact.map(&:to_s).uniq.size }, #: measurer
+          sum:      ->(facts, field) { facts.sum { |f| Rule.number(f.field(field)) } }, #: measurer
+          streak:   ->(facts, unit) { Rule.longest_run(facts.filter_map { |f| Rule.date(f) }, unit) } #: measurer
+        }.freeze #: Hash[measure, measurer]
         # The measures, by name.
         MEASURES = MEASURE.keys.freeze
         # The windows a measure can be taken in: one call, one day, one week.
-        WINDOWS = %i[call day week].freeze
+        WINDOWS = %i[call day week].freeze #: Array[window]
         # The units of a streak.
-        STREAKS = %i[days weeks].freeze
+        STREAKS = %i[days weeks].freeze #: Array[streak]
         # The goal that grows with the network: every board of
         # Catalog#boards.
         ALL_BOARDS = :all_boards
@@ -49,7 +49,7 @@ module Rubbs
         # them), a Range (covers it) or a Regexp (matches it).
         def initialize(event, filter = {})
           @event   = event.to_s
-          @filter  = filter.to_h { |k, v| [k.to_s, v] }.freeze
+          @filter  = filter.transform_keys(&:to_s).freeze
           @measure = :count
           @field   = nil
           @window  = nil
@@ -138,6 +138,20 @@ module Rubbs
           range.cover?(actual)
         end
 
+        # The number in +value+ (a field's value) as a sum adds it: an
+        # Integer, Float or String as +to_f+ reads it, +nil+ as 0.0. Raises
+        # NoMethodError for another value.
+        def self.number(value)
+          case value
+          when Integer, Float, String, NilClass then value.to_f
+          else raise NoMethodError, "undefined method 'to_f' for an instance of #{value.class}"
+          end
+        end
+
+        # The date of +fact+ (its +date+ field, YYYY-MM-DD), or +nil+ when it
+        # has none.
+        def self.date(fact) = (date = fact.field('date')).is_a?(String) ? date : nil
+
         # The longest run of consecutive days (+unit+ <tt>"days"</tt>) or
         # weeks in +dates+ (YYYY-MM-DD Strings): an Integer.
         def self.longest_run(dates, unit)
@@ -161,8 +175,13 @@ module Rubbs
         # The goals as [tier, number] pairs, lowest first: the tiers' names, or
         # one pair with a +nil+ tier. ALL_BOARDS is +boards+ (a number).
         def goals(boards)
-          pairs = @tiers.empty? ? [[nil, @goal || 1]] : @tiers.to_a
-          pairs.map { |tier, goal| [tier, goal == ALL_BOARDS ? boards : goal] }
+          pairs = @tiers.empty? ? [[nil, @goal || 1]] : @tiers.to_a #: Array[[String?, goal]]
+          pairs.map do |tier, goal|
+            case goal
+            when :all_boards then [tier, boards]
+            else [tier, goal]
+            end
+          end
         end
 
         private

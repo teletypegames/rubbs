@@ -1,0 +1,27 @@
+module Rubbs
+  module Modern
+    module Style
+      # A colour of the 16-colour palette by its name (:green, "bright_green").
+      type name = Symbol | String
+
+      # A colour: an xterm-256 index, a name, or [r, g, b].
+      type color = Integer | name | Array[Integer]
+
+      RESET: String
+
+      ATTRIBUTES: Hash[Symbol, Integer]
+
+      NAMES: Hash[Symbol, Integer]
+
+      def self.[]: (?fg: color?, ?bg: color?, **boolish attributes) -> String
+
+      def self.paint: (String style, _ToS text) -> String
+
+      private def self.color: (color value, Integer base) -> String
+
+      private def self.color_index: (Integer index, Integer base) -> String
+
+      private def self.named: (name name, Integer base) -> String
+    end
+  end
+end

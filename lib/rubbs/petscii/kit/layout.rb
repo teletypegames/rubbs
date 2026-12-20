@@ -40,7 +40,7 @@ module Rubbs
         # the last one written.
         def runs(canvas, row, col, parts, limit: EDGE)
           parts.each do |text, color, rvs|
-            text = text.to_s[0, [limit - col, 0].max]
+            text = text.to_s[0, [limit - col, 0].max] || ''
             canvas.text(row, col, text, color, rvs: rvs == :rvs)
             col += text.length
           end
@@ -51,7 +51,7 @@ module Rubbs
         # (a count, the page) grey on the right, a dim rule between them.
         def band(canvas, title, right, color)
           right = right.to_s
-          title = title.to_s[0, EDGE - 1 - right_room(right)]
+          title = title.to_s[0, EDGE - 1 - right_room(right)] || ''
           canvas.text(TOP, 1, title, color)
           band_rule(canvas, title.length + 2, right.empty? ? EDGE : EDGE - right.length - 1)
           canvas.text(TOP, EDGE - right.length, right, Canvas::GREY) unless right.empty?
@@ -100,11 +100,11 @@ module Rubbs
         # +text+ (an address) in lines of at most +width+ columns, broken
         # after a dot or before the colon where it can be.
         def split_address(text, width)
-          lines = []
+          lines = [] #: Array[String]
           while text.length > width
             cut = (1..width).select { |i| text[i - 1] == '.' || text[i] == ':' }.max || width
-            lines << text[0, cut]
-            text = text[cut..]
+            lines << (text[0, cut] || '')
+            text = text[cut..] || ''
           end
           lines << text
         end
@@ -116,7 +116,8 @@ module Rubbs
           return all if all.size <= lines
 
           shown = all.first(lines)
-          shown[-1] = "#{shown[-1][0, width - 3].rstrip}..."
+          last = shown[-1][0, width - 3] #: String
+          shown[-1] = "#{last.rstrip}..."
           shown
         end
 
@@ -130,9 +131,12 @@ module Rubbs
           return unless cells
 
           cells.each_with_index do |line, i|
-            line.each_with_index { |(ch, reversed), j| canvas.text(row + i, col + j, ch, color, rvs: reversed) }
+            line.each_with_index do |cell, j|
+              ch, reversed = cell
+              canvas.text(row + i, col + j, ch, color, rvs: reversed)
+            end
           end
-          [cells.size, cells.first.size]
+          [cells.size, cells[0].size]
         end
 
         # The cells of the QR code of +text+ in +rows+ × +cols+, the quiet

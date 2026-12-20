@@ -1,0 +1,36 @@
+module Rubbs
+  class MultiRunner
+    module Draining
+      @children: Array[Child]
+
+      @revision: String?
+
+      @drain: bool
+
+      @drained_at: Float?
+
+      private
+
+      # Supervision's, beside it in the supervisor.
+      def reap: (Float now) -> void
+
+      def every: (Symbol name, seconds seconds, Float now) { () -> void } -> void
+
+      def write_status: () -> String?
+
+      def drain_tick: (Float now) -> void
+
+      def kill_overdue: (Float now) -> void
+
+      def drained?: () -> bool?
+
+      def finish_drain: () -> void
+
+      def hand_over_due: (Float now) -> void
+
+      def hand_over: (Child child, Float now) -> void
+
+      def log_old_ended: (Child child, Child::reap_reason reason, Integer pid) -> nil
+    end
+  end
+end

@@ -1,0 +1,39 @@
+module Rubbs
+  module Common
+    module Screens
+      class Notice < Page
+        @text: ::String
+
+        @title: ::String
+
+        WIDTH: ::Integer
+
+        PRESS: ::String
+
+        attr_reader text: ::String
+
+        def initialize: (_ToS text, ?title: _ToS) -> void
+
+        def hint: () -> ::Array[[ ::String, bool ]]
+
+        def section: () -> nil
+
+        def draw: (screen screen) -> void
+
+        private
+
+        def draw_modern: (::Rubbs::Modern::FrameBuffer frame) -> void
+
+        def wrapped: (::Integer width) -> ::Array[::String]
+
+        def paragraphs: () -> ::Array[::String]
+
+        def petscii_lines: (::Integer width) -> ::Array[::String]
+
+        def modern_box: (::Array[::String] lines, ::Integer width) -> ::Array[::String]
+
+        def draw_petscii: (::Rubbs::Petscii::Canvas canvas) -> void
+      end
+    end
+  end
+end

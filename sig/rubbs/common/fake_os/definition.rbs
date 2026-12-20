@@ -1,0 +1,66 @@
+module Rubbs
+  module Common
+    module FakeOS
+      class Definition
+        # The shell prompt: the words, or a block called with the context before each line.
+        # A prompt given as a callable that is no block (a Method): called
+        # with the context before each line.
+        interface _Prompt
+          def call: (context) -> _ToS
+        end
+
+        type prompt = String | ^(context) -> _ToS | (Object & _Prompt)
+
+        # A colour as #colors takes it: an SGR String, a colour name or xterm-256 index, or the
+        # keywords of Rubbs::Modern::Style.[].
+        type color = String | Symbol | Integer | Hash[Symbol, untyped]
+
+        type command = { name: String, help: String?, block: handler }
+
+        @name: String
+
+        @prompt: prompt
+
+        @colors: colors
+
+        @boot_block: script?
+
+        @ready_block: script?
+
+        @commands: Hash[String, command]
+
+        @order: Array[String]
+
+        @unknown: handler?
+
+        def initialize: () -> void
+
+        def name: (?String? value) -> String
+
+        def prompt: (?(String | (Object & _Prompt))? value) ?{ (context) -> _ToS } -> prompt
+
+        def colors: (?Hash[Symbol, color]? overrides) -> colors
+
+        def self.sgr: (color value) -> String
+
+        def boot: () { (Console) [self: Console] -> void } -> void
+
+        def ready: () { (Console) [self: Console] -> void } -> void
+
+        def command: (*(String | Symbol) names, ?help: String?) { (String, Console) -> void } -> void
+
+        def on_unknown: () { (String, Console) -> void } -> void
+
+        attr_reader boot_block: script?
+
+        attr_reader ready_block: script?
+
+        attr_reader commands: Hash[String, command]
+
+        attr_reader order: Array[String]
+
+        attr_reader unknown: handler?
+      end
+    end
+  end
+end

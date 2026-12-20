@@ -30,9 +30,24 @@ module Rubbs
 
         def machines = @machines ||= {}
 
+        # The goodbye step of the board's note, as a callable given the Flow
+        # that gets it.
+        def goodbye_step
+          note    = @note
+          options = @goodbye_options || {}
+          unless note.respond_to?(:call)
+            text = note #: String?
+            return ->(flow) { flow.goodbye(text, **options) }
+          end
+          dynamic = note #: Object & BoardDefinition::_Note
+          ->(flow) { flow.goodbye(**options, &dynamic.to_proc) }
+        end
+
         def people_flow
-          faces = @faces.to_h { |name, face| [name, face_flow(face, @goodbye && !@own_goodbye.include?(name))] }
-          return Call::Terminal.only(*faces.first) if faces.size == 1
+          faces = {} #: Hash[Call::Terminal::face, Call::Flow]
+          @faces.each { |name, face| faces[name] = face_flow(face, @goodbye && !@own_goodbye.include?(name)) }
+          only = faces.first
+          return Call::Terminal.only(only[0], only[1]) if only && faces.size == 1
 
           Call::Terminal.flow(title: @title, modern: faces.fetch(:modern), petscii: faces.fetch(:petscii), splash: @preset.splash)
         end

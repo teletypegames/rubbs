@@ -1,0 +1,24 @@
+module Rubbs
+  module Common
+    module Badges
+      class Service < Central::Service
+        # A badge earned, as +record+ answers it: Badge#to_h, the +tier+ and its +color+.
+        type earned = Hash[String, String | bool | nil]
+
+        @catalog: Catalog
+
+        @engine: Engine
+
+        attr_reader engine: Engine
+
+        def initialize: (Central::Service::Context context, ?catalog: Catalog) -> void
+
+        def keep: (Central::Actor actor, Fact fact) -> Array[earned]
+
+        def self.log_earned: (Engine::Award award, String board, String? name) -> nil
+
+        def self.earned: (Engine::Award award) -> earned
+      end
+    end
+  end
+end

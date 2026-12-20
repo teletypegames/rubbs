@@ -1,0 +1,26 @@
+module Rubbs
+  module Modern
+    module Goodbye
+      def self.text: (
+        ?title: String?,
+        ?note: String?,
+        ?url: String?,
+        ?clear: boolish,
+        ?qr: String?,
+        ?greeting: String
+      ) -> String
+
+      def self.show: (
+        _Out out,
+        ?title: String?,
+        ?note: String?,
+        ?url: String?,
+        ?clear: boolish,
+        ?qr: String?,
+        ?greeting: String
+      ) -> nil
+
+      private def self.code: (String? qr) -> String
+    end
+  end
+end

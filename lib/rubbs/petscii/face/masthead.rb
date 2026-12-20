@@ -9,41 +9,52 @@ module Rubbs
 
         # Evaluates the declarations of the block.
         def initialize(&)
-          @parts = []
+          @parts = [] #: Array[part]
           instance_eval(&)
         end
 
         # Lines as they are (a drawing in PETSCII colours).
-        def art(lines) = @parts << [:lines, Array(lines)]
+        def art(lines)
+          listed = lines #: untyped
+          lines_part(Array(listed))
+        end
 
         # +word+ in reversed blocks (Rubbs::Common::Text::BlockFont.petscii), one colour per
         # row.
         def logo(word, colors:, glyphs: {}, indent: 2)
-          @parts << [:lines, Common::Text::BlockFont.petscii(word, colors: colors, glyphs: glyphs, indent: indent)]
+          lines_part(Common::Text::BlockFont.petscii(word, colors: colors, glyphs: glyphs, indent: indent))
         end
 
         # A line of text in +color+, +indent+ spaces in (default 1); a block
         # gives the text (evaluated in the face).
-        def line(text = nil, color: LG, indent: 1, &block) = @parts << [:line, block || text, color, indent]
+        def line(text = nil, color: LG, indent: 1, &block)
+          content = block || text
+          @parts << ->(face) { face.puts("#{' ' * indent}#{color}#{shown(face, content)}#{LG}") }
+        end
 
         # A dim rule across the screen.
-        def rule = @parts << [:rule]
+        def rule = @parts << ->(face) { face.puts(face.rule_line) }
 
         # +count+ empty lines.
-        def gap(count = 1) = @parts << [:lines, [''] * count]
+        def gap(count = 1) = lines_part([''] * count)
 
         # Writes the masthead on +face+.
         def draw(face)
-          @parts.each do |kind, content, color, indent|
-            case kind
-            when :lines then content.each { |l| face.puts(l) }
-            when :rule  then face.puts(face.rule_line)
-            else
-              text = content.is_a?(Proc) ? face.instance_exec(&content) : content
-              face.puts("#{' ' * indent}#{color}#{text}#{LG}")
-            end
+          @parts.each { |part| part.call(face) }
+        end
+
+        private
+
+        def shown(face, content)
+          case content
+          when Proc
+            run = content #: ^() [self: Face] -> _ToS
+            face.instance_exec(&run)
+          else content
           end
         end
+
+        def lines_part(lines) = @parts << ->(face) { lines.each { |l| face.puts(l) } }
       end
     end
   end

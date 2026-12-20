@@ -1,0 +1,52 @@
+module Rubbs
+  class MultiRunner
+    class Output
+      # Where the lines go: an IO or its like.
+      interface _Sink
+        def write: (String text) -> void
+      end
+
+      # Whose lines are written: a Child, or what answers the same.
+      interface _Board
+        def name: () -> String
+
+        def slug: () -> String?
+
+        def slug=: (String? slug) -> String?
+
+        def ready!: () -> bool
+
+        def waiting!: () -> bool
+      end
+
+      # A JSON log record of a board.
+      type record = Hash[String, untyped]
+
+      NAME_LINE: String
+
+      READY_LINE: String
+
+      WAITING_LINE: String
+
+      @io: _Sink
+
+      @mu: Thread::Mutex
+
+      def initialize: (?_Sink io) -> void
+
+      def pump: (IO reader, _Board child) -> Thread
+
+      def write: (String line, _Board child) -> nil
+
+      def emit: (String line) -> nil
+
+      private
+
+      def signal: (String line, _Board child) -> nil
+
+      def parse: (String line) -> record?
+
+      def wrap: (String line, _Board child) -> String
+    end
+  end
+end

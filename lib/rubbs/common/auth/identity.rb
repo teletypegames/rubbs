@@ -12,13 +12,14 @@ module Rubbs
       #
       #   identity.signed_in?        # => true
       #   identity.role?(:blogger)   # => true when it has that role
-      Identity = Data.define(:id, :name, :roles, :source) do
+      class Identity < Data.define(:id, :name, :roles, :source) # rubocop:disable Style/DataInheritance
         # A guest, with the +name+ they gave or none.
         def self.guest(name = nil) = new(name: name)
 
         # An identity; +roles+ are kept as sorted, unique Strings.
         def initialize(id: nil, name: nil, roles: [], source: :guest)
-          super(id: id, name: name&.to_s, roles: Array(roles).map(&:to_s).uniq.sort.freeze, source: source.to_sym)
+          source = source.to_sym #: source
+          super(id: id, name: name&.to_s, roles: Array(roles).map(&:to_s).uniq.sort.freeze, source: source)
         end
 
         # Whether no account stands behind it.

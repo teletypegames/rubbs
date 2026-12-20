@@ -1,0 +1,50 @@
+module Rubbs
+  module Common
+    module Storage
+      # V is what the block makes of the records (the records themselves
+      # without a block).
+      class Snapshot[V]
+        # The records of a snapshot: parsed JSON by key.
+        type records = Hash[String, untyped]
+
+        @seed: String?
+
+        @path: String
+
+        @source: String?
+
+        @meta: records
+
+        @build: ^(records) -> V
+
+        @lock: Thread::Mutex
+
+        @value: V
+
+        @generated_at: Time
+
+        NEVER: Time
+
+        attr_reader generated_at: Time
+
+        def initialize: (seed: String?, path: String, ?source: String?, ?meta: records) ?{ (records) -> V } -> void
+
+        def value: () -> V
+
+        def age: () -> Float
+
+        def replace: (records records, ?at: Time) -> V
+
+        def refresh_every: (Common::Board::seconds every, ttl: Numeric, ?name: String) { () -> records? } -> Thread
+
+        def refresh_if_older: (Numeric ttl) { () -> records? } -> (:fresh | :ok)
+
+        def self.write: (String path, records records, Time at, ?source: String?) -> void
+
+        private
+
+        def read: (String? path) -> [V, Time]?
+      end
+    end
+  end
+end

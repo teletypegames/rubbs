@@ -30,7 +30,7 @@ module Rubbs
         name = "test_#{description.to_s.strip.downcase.gsub(/\W+/, '_')}"
         raise ArgumentError, "#{self.name} has a test #{description.inspect} already" if method_defined?(name)
 
-        define_method(name, &)
+        define_method(name, &) # steep:ignore BlockTypeMismatch
       end
 
       # Keeps Rubbs.config (a copy is used in the test) and forgets the tokens.
@@ -62,10 +62,12 @@ module Rubbs
       # [line]   further options of the ScriptedLine (+cols+, +rows+, +forwarded+ …)
       #
       # Returns the line.
-      def call(target, face: :modern, as: nil, **line, &script)
-        forwarded = { 'BBS_FACE' => face.to_s, **line.delete(:forwarded).to_h }
+      def call(target, face: :modern, as: nil, **line, &script) # steep:ignore DifferentMethodParameterKind
+        options   = line #: line_options
+        extra     = options.delete(:forwarded) #: Hash[String, String]?
+        forwarded = { 'BBS_FACE' => face.to_s, **extra.to_h }
         identity  = as && Test.identity_of(as)
-        @line = ScriptedLine.new(petscii: face == :petscii, forwarded: forwarded, identity: identity, **line)
+        @line = ScriptedLine.new(petscii: face == :petscii, forwarded: forwarded, identity: identity, **options)
         @runner = Thread.new { run_target(target, @line) }
         @line.until_asked(-1, @runner)
         instance_exec(&script) if script
@@ -81,7 +83,11 @@ module Rubbs
       def press(*keys) = keys.each { |key| @line.press(key, runner: @runner) }
 
       # Types +text+ a character at a time; RETURN after it with +enter+.
-      def type(text, enter: false) = press(*text.chars, *([:enter] if enter))
+      def type(text, enter: false)
+        keys = text.chars #: Array[Common::Line::Telnet::key]
+        keys << :enter if enter
+        press(*keys)
+      end
 
       # Asserts that the caller sees +text+ (Rubbs::Test.screen_text: the
       # screen now on a C64, everything written on a modern line).
@@ -101,7 +107,8 @@ module Rubbs
       def run_target(target, line)
         Thread.current.report_on_exception = false
         if target.is_a?(Common::Call::Flow)
-          Common::Call::FlowRunner.new(line, line.session_id, target, context: { started_at: Time.now }).run
+          context = { started_at: Time.now }
+          Common::Call::FlowRunner.new(line, line.session_id, target, context: context).run # steep:ignore ArgumentTypeMismatch
         else
           target.call(line)
         end

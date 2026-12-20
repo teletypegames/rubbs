@@ -99,6 +99,14 @@ class HuntTest < Minitest::Test
     assert_equal ['PIGEON'], trail.fragments(2)
   end
 
+  def test_a_trail_that_never_closes_is_not_in_season
+    write('w46-open-ended.yml', "#{TRAIL}closes: someday\n")
+    trail, problems = Hunt::Trail.read(File.join(@dir, '2026', 'w46-open-ended.yml'))
+    assert_nil trail.closes
+    assert(problems.any? { |p| p.start_with?('no season') })
+    refute trail.season?(trail.opens + 60)
+  end
+
   def test_the_book_tells_what_is_wrong
     write('w46-a.yml', TRAIL)
     write('w46-b.yml', "title: B\nsteps:\n  - clue: x\n    find: { board: hackercave, event: dance }\n    colour: red\n")

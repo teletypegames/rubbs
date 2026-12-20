@@ -1,0 +1,56 @@
+module Rubbs
+  module Common
+    module Text
+      module BlockFont
+        # The five rows of a character, "#" a set pixel and "." a clear one.
+        type glyph = Array[String]
+
+        type glyphs = Hash[String, glyph]
+
+        # An SGR sequence a row, or one for every row.
+        type colors = Array[String] | String
+
+        # The upper and the lower pixel of a half-block cell, as Array#zip gives them.
+        type pixel_pair = [bool, bool?]
+
+        HEIGHT: Integer
+
+        SET: String
+
+        CLEAR: String
+
+        FONT: glyphs
+
+        NARROW_I: glyphs
+
+        WIDE_W: glyphs
+
+        HALF: Hash[pixel_pair, String]
+
+        def self.glyph: (String char, ?glyphs: glyphs) -> glyph
+
+        def self.rows: (_ToS word, ?glyphs: glyphs) -> Array[String]
+
+        def self.width: (_ToS word, ?glyphs: glyphs) -> Integer
+
+        def self.half_blocks: (_ToS word, ?glyphs: glyphs, ?colors: colors?, ?reset: String) -> Array[String]
+
+        def self.pixel_pairs: (Array[String] rows) -> Array[Array[pixel_pair]]
+
+        def self.reversed: (String row, ?reverse: String, ?normal: String) -> String
+
+        def self.petscii: (
+          _ToS word,
+          colors: colors,
+          ?glyphs: glyphs,
+          ?indent: Integer,
+          ?reset: String,
+          ?reverse: String,
+          ?normal: String
+        ) -> Array[String]
+
+        def self.color_of: (colors colors, Integer index) -> String
+      end
+    end
+  end
+end

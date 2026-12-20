@@ -123,7 +123,10 @@ module Rubbs
         # The name of the signed-in caller, or +nil+ for a guest. Unlike
         # #identity it does not look at the line: a call whose identity was never
         # asked for is a guest's.
-        def caller_name = @identity&.signed_in? ? @identity.name : nil
+        def caller_name
+          known = @identity
+          known.name if known&.signed_in?
+        end
 
         # Where the call came from: +"telnet"+ for a line from the internet,
         # the name of the board or proxy that forwarded it (its +BBS_VIA+, such
@@ -146,6 +149,7 @@ module Rubbs
         # terminal, and afterwards the mouse back as it was. Returns the block's
         # value.
         def hand_over
+          # @type var mouse: bool?
           mouse = mouse_on?
           disable_mouse
           write("#{Modern::Ansi::RESET}#{Modern::Ansi::CLEAR}") unless petscii?

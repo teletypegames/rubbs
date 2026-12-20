@@ -1,0 +1,71 @@
+module Rubbs
+  module Modern
+    class Window < Widgets::Container
+      module Placement : _Window
+        @maximized: bool
+
+        @kbd_mode: mode?
+
+        @drag: drag?
+
+        @app: Application?
+
+        @placed: rect?
+
+        @title_clicked_at: Float?
+
+        def toggle_maximize: () -> :handled
+
+        def move_to: (Integer x, Integer y, ?Integer width, ?Integer height) -> void
+
+        def relayout: (Application app) -> void
+
+        def shift: (Integer dx, Integer dy) -> void
+
+        private
+
+        # Frame's, beside it in the window.
+        def zoom_x: () -> Integer
+
+        # A window that is #resizable? has both; they are called only then.
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        def normal_rect: () -> rect
+
+        def place_at: (rect rect) -> void
+
+        def position: (Widgets::Event event) -> [Integer, Integer]
+
+        def centre_in: (Application app) -> void
+
+        def centred: (Integer screen, Integer size) -> Integer
+
+        def fitted_size: (Integer width, Integer height) -> [Integer, Integer]
+
+        def on_desktop: (Integer x, Integer y, Integer width, Integer height) -> rect
+
+        def zoom_click?: (Widgets::Event event) -> bool?
+
+        def on_title_bar?: (Widgets::Event event) -> bool
+
+        def double_click?: () -> bool?
+
+        def corner?: (Widgets::Event event) -> bool
+
+        def start_drag: (mode mode, Widgets::Event event) -> :handled
+
+        def drag: (Widgets::Event event) -> :handled
+
+        def resize_by: (rect rect, mode mode, Integer dx, Integer dy) -> void
+
+        def keyboard_move: (Widgets::Event event) -> :handled
+
+        def end_key?: (Widgets::Event::key_name? key) -> bool
+
+        def key_move: (Widgets::Event::key_name? key) -> void
+
+        def step_mode: (Widgets::Event::key_name? key) -> mode
+      end
+    end
+  end
+end

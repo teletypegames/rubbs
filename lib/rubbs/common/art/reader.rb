@@ -11,18 +11,18 @@ module Rubbs
         def fail!(message) = raise(Error, "#{@path}: #{message}")
 
         def read_size(data, base)
-          size = data['size'] || (base && [base.cols, base.rows])
-          fail!("size must be [columns, rows], not #{size.inspect}") unless pair?(size) && size.all?(&:positive?)
+          given = data['size'] || (base && [base.cols, base.rows])
+          size  = pair(given)
+          fail!("size must be [columns, rows], not #{given.inspect}") unless size&.all?(&:positive?)
           size
         end
 
         def read_at(data)
-          at = data['at'] || [0, 0]
-          fail!("at must be [col, row], not #{at.inspect}") unless pair?(at)
-          at
+          given = data['at'] || [0, 0]
+          pair(given) or fail!("at must be [col, row], not #{given.inspect}")
         end
 
-        def pair?(value) = value.is_a?(Array) && value.size == 2 && value.all?(Integer)
+        def pair(value) = (value if value.is_a?(Array) && value.size == 2 && value.all?(Integer)) #: [Integer, Integer]?
 
         def read_charset(data, base)
           charset = (data['charset'] || base&.charset).to_s
@@ -53,19 +53,24 @@ module Rubbs
             colors:     lines(data, 'colors', required: true),
             reverse:    lines(data, 'reverse'),
             background: lines(data, 'background')
-          }
+          } #: grids
           fail!('background is for cp437 art; a C64 has one background (use reverse)') if grids[:background] && petscii?
 
           Array.new(@rows) { |r| Array.new(@cols) { |c| read_cell(grids, r, c) } }
         end
 
         def read_cell(grids, row, col)
-          at = ->(grid) { grid && grid[row][col] }
+          # @type var at: ^(Array[String]) -> String
+          at = lambda do |grid|
+            grid[row][col] #: String
+          end
+          background = grids[:background]
+          reverse    = grids[:reverse]
           Cell.new(
             glyph(at[grids[:chars]], row, col),
             paint(at[grids[:colors]], 'colors', row, col),
-            grids[:background] && paint(at[grids[:background]], 'background', row, col),
-            reversed?(at[grids[:reverse]], row, col)
+            background && paint(at[background], 'background', row, col),
+            reversed?(reverse && at[reverse], row, col)
           )
         end
 
@@ -125,7 +130,7 @@ module Rubbs
 
           spots.to_h do |name, place|
             spot = hotspot_at(name, place)
-            [spot.name, spot]
+            [spot.name, spot] #: [Symbol, Hotspot]
           end
         end
 
@@ -133,8 +138,9 @@ module Rubbs
           unless place.is_a?(Array) && [2, 4].include?(place.size) && place.all?(Integer)
             fail!("hotspot #{name} must be [col, row] or [col, row, width, height], not #{place.inspect}")
           end
-          col, row, width, height = place
-          spot = Hotspot.new(name.to_sym, col, row, width || 1, height || 1)
+          col, row, width, height = place #: [Integer, Integer, Integer?, Integer?]
+          key = name #: String | Symbol
+          spot = Hotspot.new(key.to_sym, col, row, width || 1, height || 1)
           fail!("hotspot #{name} #{place.inspect} is not inside the #{@cols}×#{@rows} art") unless spot.inside?(@cols, @rows)
           spot
         end

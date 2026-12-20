@@ -85,6 +85,11 @@ class CentralServerTest < Minitest::Test
     assert_equal [nil, true], @wall.who(guest(nil)).values_at('name', 'guest')
   end
 
+  def test_a_server_without_a_port_does_not_start
+    error = assert_raises(ArgumentError) { @server.start }
+    assert_match(/no port/, error.message)
+  end
+
   def test_the_answers_that_are_not_the_services
     assert_equal 'unknown_op', @wall.call(:shout, guest('Joe'))['result']
     capture_io { assert_equal 'bad_request', @wall.post(guest('Joe'))['result'] }

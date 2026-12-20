@@ -1,0 +1,37 @@
+module Rubbs
+  module Common
+    module Line
+      class Server
+        module Stopping
+          @stopping: bool
+
+          @listener: TCPServer?
+
+          @mu: Thread::Mutex
+
+          @live: Hash[Thread, Session]
+
+          HANGUP_WAIT: Integer
+
+          STOP_POLL: Float
+
+          def stop: () -> void
+
+          def stopping?: () -> bool
+
+          private
+
+          def live_sessions: () -> Array[Session]
+
+          def announce_stop: (Array[Session] sessions) -> void
+
+          def wait_for_callers: () -> void
+
+          def hang_up_rest: () -> void
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

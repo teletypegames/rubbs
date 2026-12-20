@@ -15,15 +15,16 @@ module Rubbs
 
       # Whether +event+ is a left click inside +bounds+.
       def self.click_in?(event, bounds)
-        event.mouse? && event.mouse.kind == :press && event.mouse.button == :left && bounds.contains?(event.x, event.y)
+        event.click? && event.inside?(bounds)
       end
 
       # The rows the mouse wheel of +event+ moves inside +bounds+: minus
       # WHEEL_STEP up, WHEEL_STEP down; +nil+ for any other event.
       def self.wheel(event, bounds)
-        return nil unless event.mouse? && event.mouse.kind == :wheel && bounds.contains?(event.x, event.y)
+        mouse = event.mouse
+        return nil unless event.mouse? && mouse&.kind == :wheel && event.inside?(bounds)
 
-        event.mouse.button == :up ? -WHEEL_STEP : WHEEL_STEP
+        mouse&.button == :up ? -WHEEL_STEP : WHEEL_STEP
       end
 
       # Drawing inside a widget's bounds, its columns and rows counted from

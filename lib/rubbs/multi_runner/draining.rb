@@ -13,7 +13,7 @@ module Rubbs
       def drain_tick(now)
         unless @drained_at
           @drained_at = now
-          Rubbs.log('multi_runner', 'draining', boards: @children.count(&:alive?))
+          Rubbs.log('multi_runner', 'draining', boards: @children.select(&:alive?).size)
           @children.each { |child| child.drain_all(now) }
         end
         reap(now)

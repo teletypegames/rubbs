@@ -1,0 +1,65 @@
+module Rubbs
+  module Petscii
+    class Encoder
+      # An ANSI colour: its index (0-7) and whether it is the bright one.
+      type ansi_color = [ Integer, bool ]
+
+      # What SGR has set so far.
+      type pen = { bold: bool, dim: bool, fg: ansi_color? }
+
+      @col: Integer
+
+      @wrapped: bool
+
+      @lone_cr: bool
+
+      @rvs: bool
+
+      @pen: pen
+
+      @color: String?
+
+      @esc: String?
+
+      CONTROL_ACTIONS: Hash[Integer, Symbol]
+
+      PLAIN_PEN: pen
+
+      def initialize: () -> void
+
+      def encode: (_ToS data) -> String
+
+      private
+
+      def feed: (String ch, String out) -> void
+
+      def swallowed_lf?: (String ch, String out) -> bool
+
+      def character: (String ch, String out) -> void
+
+      def start_escape: (String _out) -> void
+
+      def carriage_return: (String out) -> void
+
+      def line_feed: (String out) -> void
+
+      def backspace: (String out) -> void
+
+      def tab: (String out) -> void
+
+      def clear: (String out) -> void
+
+      def home: (String out) -> void
+
+      def rvs_on: (String out) -> void
+
+      def rvs_off: (String out) -> void
+
+      def at_column: (Integer col) -> void
+
+      def move: (Integer delta) -> void
+
+      def bytes: (String codes) -> String
+    end
+  end
+end

@@ -20,9 +20,11 @@ module Rubbs
       #   end
       class Badge
         # The colours an emblem can have, the same names on both faces.
-        COLORS = %i[white red green blue yellow cyan purple orange brown grey lightblue lightgreen lightred].freeze
+        COLORS = %i[
+          white red green blue yellow cyan purple orange brown grey lightblue lightgreen lightred
+        ].freeze #: Array[color]
         # The colour of each tier name a Rule commonly uses.
-        TIER_COLORS = { 'bronze' => :orange, 'silver' => :grey, 'gold' => :yellow }.freeze
+        TIER_COLORS = { 'bronze' => :orange, 'silver' => :grey, 'gold' => :yellow }.freeze #: Hash[String, color]
 
         # See the class comment.
         attr_reader :key, :board, :rule, :parts, :needed
@@ -90,9 +92,10 @@ module Rubbs
         # has one, its #needed; a manual one has one of 1.
         def goals(boards)
           return [[nil, @needed]] if composite?
-          return [[nil, 1]] unless @rule
 
-          @rule.goals(boards)
+          rule = @rule or return [[nil, 1]]
+
+          rule.goals(boards)
         end
 
         # The colour of +tier+ (TIER_COLORS), else the badge's own.

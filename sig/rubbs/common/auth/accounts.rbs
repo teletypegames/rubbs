@@ -1,0 +1,42 @@
+module Rubbs
+  module Common
+    module Auth
+      MIGRATIONS: ::Array[::String]
+
+      class AccountModel < Storage::Model
+        def self.named: (::_ToS name) -> AccountModel?
+
+        def self.look_alike: (::_ToS name) -> AccountModel?
+
+        def self.names: () -> ::Array[::String]
+
+        def id: () -> ::Integer
+
+        def name: () -> ::String
+
+        def name_key: () -> ::String
+
+        def skeleton: () -> ::String
+
+        def password_digest: () -> ::String
+
+        def created_at: () -> ::String
+
+        def last_seen_at: () -> ::String?
+
+        def banned_at: () -> ::String?
+
+        def banned_by: () -> ::String?
+
+        def ban_reason: () -> ::String?
+
+        def roles: () -> ::Array[::String]
+
+        def banned?: () -> bool
+      end
+
+      class RoleModel < Storage::Model
+      end
+    end
+  end
+end

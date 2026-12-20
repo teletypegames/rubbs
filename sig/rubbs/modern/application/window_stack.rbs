@@ -1,0 +1,41 @@
+module Rubbs
+  module Modern
+    class Application
+      module WindowStack
+        @windows: Array[Window]
+
+        @window_specs: Hash[Symbol, WindowSpec]
+
+        @theme: Theme
+
+        CYCLE_KEYS: Hash[Symbol, Integer]
+
+        ALT_DIGIT: Regexp
+
+        def open_window: (Symbol | String | Window target, **untyped extras) -> Window
+
+        def raise_window: (Window window) -> Window
+
+        def switchable_windows: () -> Array[Window]
+
+        def cycle_windows: (?Integer step) -> Window?
+
+        def close_window: (?Window? window) -> void
+
+        def top_window: () -> Window?
+
+        private
+
+        def push_window: (Window window) -> Window
+
+        def free_number: () -> Integer?
+
+        def switch_window: (Widgets::Event event) -> (:handled | nil)
+
+        def switch_key: (Widgets::Event::key_name? key) -> (:handled | nil)
+
+        def raise_clicked: (Widgets::Event event) -> void
+      end
+    end
+  end
+end

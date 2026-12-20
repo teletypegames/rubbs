@@ -1,0 +1,101 @@
+module Rubbs
+  module Common
+    module Screens
+      class Selector[unchecked out V = untyped, unchecked out X = untyped]
+        module Cells : _Laid
+          @items: ::Array[Item[top]]
+
+          @index: ::Integer
+
+          @width: ::Integer
+
+          @layout: layout
+
+          @numbers: bool
+
+          @typed: ::String
+
+          @hint: ::String?
+
+          @key_width: ::Integer?
+
+          def cell: (::Integer index, ::Integer width) -> ::Array[segment]
+
+          def across_cells: () -> ::Array[segment]
+
+          private
+
+          def pages: () -> ::Integer
+
+          def item_rows: () -> ::Integer
+
+          def about?: () -> bool
+
+          def item_cell: (Item[top] item, ::Integer index, ::Integer width) -> ::Array[segment]
+
+          def fitting_items: () -> ::Array[[ Item[top], ::Integer ]]
+
+          def line_segments: (::Integer number) -> ::Array[[ ::String, color ] | [ ::String, color, bool ]]
+
+          def about_segments: () -> ::Array[segment]
+
+          def status_segments: () -> ::Array[segment]
+
+          def word: (Item[top] item) -> ::String
+
+          def across_cell: (Item[top] item, ::Integer index) -> ::Array[segment]
+
+          def key_width: () -> ::Integer
+
+          def key_text: (::Integer index) -> ::String
+
+          def fit: (::String text, ::Integer width) -> ::String
+
+          def plain: (_ToS? text) -> ::String
+
+          def label: (::String text, ::Integer width) -> ::String
+        end
+
+        module Drawing
+          @session: _Line
+
+          @cursor: Cursor
+
+          @colors: ::Hash[::Symbol, color?]
+
+          @layout: layout
+
+          @index: ::Integer
+
+          @width: ::Integer
+
+          @indent: ::Integer
+
+          private
+
+          def rows: () -> ::Integer
+
+          # A segment spelled out: Steep 2.0.0 crashes on a block that takes
+          # the alias apart in a nested parameter (Rubbs::Petscii::CanvasMenu).
+          def line_segments: (::Integer number) -> ::Array[[ ::String, color ] | [ ::String, color, bool ]]
+
+          def draw: () -> void
+
+          def paint: (::Array[segment] segments) -> ::String
+
+          def repaint: (::Array[::Integer] lines) -> void
+
+          def park: () -> ::String
+
+          def row_at: (::Integer row, ::String text) -> ::String
+
+          def finish: [T] (T result) -> T
+        end
+
+        include Cells
+
+        include Drawing
+      end
+    end
+  end
+end

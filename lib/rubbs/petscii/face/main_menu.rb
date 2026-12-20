@@ -82,7 +82,8 @@ module Rubbs
         def take(face)
           draw_home(face)
           entries = expand(face)
-          picked  = face.menu(items(face, entries), index: index_of(entries, face.cursors[self]), back: @back, hint: @hint)
+          index   = index_of(entries, face.cursors[self])
+          picked  = face.menu(items(face, entries), index: index, back: @back, hint: @hint) #: menu_key?
           face.cursors[self] = picked
           run(face, entries, picked)
         end
@@ -91,7 +92,9 @@ module Rubbs
 
         def draw_home(face)
           draw_top(face)
-          above = Array(@above && face.instance_exec(&@above))
+          block = @above
+          lines = block && face.instance_exec(&block) #: untyped
+          above = Array(lines) #: Array[String]
           face.puts if @gap == :before
           above.each { |line| face.puts(line) }
           face.puts if @gap == :after
@@ -103,38 +106,55 @@ module Rubbs
           elsif @home == :masthead
             face.show_masthead
             face.masthead_up = false
-          elsif @home.is_a?(Array)
-            text, right = @home
-            face.title(text, right.respond_to?(:call) ? face.instance_exec(&right).to_s : right.to_s)
+          elsif (home = @home).is_a?(Array)
+            text, right = home
+            face.title(text, evaluate(face, right).to_s)
           else
             face.home
           end
         end
 
         def expand(face)
-          made = @entries.flat_map { |e| e.heading == :dynamic ? made_by(face, *e.action) : [e] }
-          made.select { |e| e.shown.nil? || face.instance_exec(&e.shown) }
+          made = @entries.flat_map do |e|
+            action = e.action
+            e.heading == :dynamic && action.is_a?(Array) ? made_by(face, action[0], action[1]) : [e]
+          end
+          made.select do |e|
+            shown = e.shown
+            shown.nil? || face.instance_exec(&shown)
+          end
         end
 
         def made_by(face, source, build)
           menu = MainMenu.new(@hint) { nil }
-          Array(face.instance_exec(&source)).each_with_index { |object, i| menu.instance_exec(object, i, &build) }
+          objects = Array(face.instance_exec(&source)) #: Array[untyped]
+          objects.each_with_index { |object, i| menu.instance_exec(object, i, &build) }
           menu.entries
         end
 
         def items(face, entries)
           entries.map do |e|
-            next Common::Screens::Selector.heading(e.label) if e.heading
+            next Common::Screens::Selector.heading(heading_of(e)) if e.heading
 
-            label, about = [e.label, e.about].map { |v| v.respond_to?(:call) ? face.instance_exec(&v) : v }
-            Common::Screens::Selector.item(label.to_s, key: e.key, value: e.key, about: about, color: e.color)
+            label = evaluate(face, e.label).to_s
+            about = evaluate(face, e.about)
+            Common::Screens::Selector.item(label, key: e.key, value: e.key, about: about, color: e.color)
           end
         end
 
+        # +value+, or what it gives (evaluated in +face+) when it is a block.
+        def evaluate(face, value)
+          return value unless value.respond_to?(:call)
+
+          block = value #: Object & _Label
+          face.instance_exec(&block.to_proc)
+        end
+
+        def heading_of(entry) = entry.label #: String
+
         # The +use+ line of the taken +entry+ (Log.use), named by its label.
         def used(face, entry)
-          label = entry.label.respond_to?(:call) ? face.instance_exec(&entry.label) : entry.label
-          Common::Log.use(label, kind: :menu, face: :petscii)
+          Common::Log.use(evaluate(face, entry.label), kind: :menu, face: :petscii)
         rescue StandardError
           nil
         end
@@ -148,7 +168,8 @@ module Rubbs
           used(face, entry)
           return key unless entry.action
 
-          face.instance_exec(&entry.action)
+          action = entry.action #: action
+          face.instance_exec(&action)
           nil
         end
       end

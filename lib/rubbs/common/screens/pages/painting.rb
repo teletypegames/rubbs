@@ -39,40 +39,51 @@ module Rubbs
 
           def paint_petscii(whole)
             @cursor = nil
+            shown  = @shown #: Petscii::Canvas?
             canvas = Petscii::Canvas.new(charset: @charset)
             draw(canvas)
-            bytes = whole || @shown.nil? ? canvas.frame : canvas.diff(@shown)
+            bytes = shown && !whole ? canvas.diff(shown) : canvas.frame
             @shown = canvas
             return bytes if bytes.empty?
 
-            bytes += canvas.cursor(*@cursor) if @cursor
+            at = @cursor
+            bytes += canvas.cursor(at[0], at[1]) if at
             @session.write_raw(bytes)
             bytes
           end
 
           def paint_modern(whole)
             @cursor = nil
+            shown = @shown #: Modern::FrameBuffer?
             frame = Modern::FrameBuffer.new(@session.term_cols, @session.term_rows)
             draw(frame)
-            whole ||= @shown.nil? || [@shown.cols, @shown.rows] != [frame.cols, frame.rows]
-            body = whole ? MODERN_CLEAR + frame.diff(Modern::FrameBuffer.new(frame.cols, frame.rows)) : frame.diff(@shown)
+            shown = nil if whole || (shown && [shown.cols, shown.rows] != [frame.cols, frame.rows])
             @shown = frame
-            out = modern_cursor(body, whole)
+            out = modern_cursor(modern_body(frame, shown), shown.nil?)
             @session.write(out) unless out.empty?
             out
+          end
+
+          # What takes a modern terminal from +shown+ to +frame+; the whole
+          # screen after a clear when nothing of it shows (+nil+).
+          def modern_body(frame, shown)
+            return frame.diff(shown) if shown
+
+            MODERN_CLEAR + frame.diff(Modern::FrameBuffer.new(frame.cols, frame.rows))
           end
 
           # +body+ with the cursor hidden before it and shown where #cursor put
           # it after it; empty when neither the screen nor the cursor changed.
           def modern_cursor(body, whole)
-            return '' if body.empty? && !whole && @cursor == @cursor_at
+            at = @cursor
+            return '' if body.empty? && !whole && at == @cursor_at
 
             out = +''
             out << Modern::Ansi::HIDE_CURSOR if @cursor_shown != false || whole
             out << body
-            out << "#{Modern::Ansi::CSI}#{@cursor[0]};#{@cursor[1]}H#{Modern::Ansi::SHOW_CURSOR}" if @cursor
-            @cursor_shown = !@cursor.nil?
-            @cursor_at = @cursor
+            out << "#{Modern::Ansi::CSI}#{at[0]};#{at[1]}H#{Modern::Ansi::SHOW_CURSOR}" if at
+            @cursor_shown = !at.nil?
+            @cursor_at = at
             out
           end
         end

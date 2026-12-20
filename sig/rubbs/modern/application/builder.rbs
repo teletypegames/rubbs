@@ -1,0 +1,183 @@
+module Rubbs
+  module Modern
+    class Application
+      class Builder
+        # A block run in the application.
+        type app_block = ^() [self: Application] -> void
+
+        # The block of a menu, evaluated in an ItemsBuilder.
+        type items_block = ^(?ItemsBuilder) [self: ItemsBuilder] -> void
+
+        # A declared menu: its label, its entries, its block.
+        type menu = [String, Array[Symbol], items_block?]
+
+        # A page of the Help menu: its text, or a block giving it in the
+        # application.
+        type page = String | ^() [self: Application] -> _ToS | (Object & _Page)
+
+        # A page given as a callable that is no block (a Method): run in the
+        # application.
+        interface _Page
+          def call: () -> _ToS
+
+          def to_proc: () -> ^() [self: Application] -> _ToS
+        end
+
+        # What Builder#help declared.
+        type help = { about: page?, keys: Array[String], pages: Hash[Symbol | String, page], items: items_block? }
+
+        # A block called with the door and the context before a door runs.
+        type door_block = ^(Common::Call::Door door, Common::Call::context context) -> void
+
+        @helper_module: Module
+
+        @services: services?
+
+        @window_specs: Hash[Symbol, WindowSpec]
+
+        @doors: Hash[Symbol, Common::Call::Door]
+
+        @commands: Hash[Symbol, Command]
+
+        @menus: Array[menu]
+
+        @help: help?
+
+        @status: status?
+
+        @clock: clock
+
+        @desktop: DesktopBuilder?
+
+        @theme: Theme?
+
+        @doors_block: (^() [self: Application] -> Array[Common::Call::Door]?)?
+
+        @init_block: app_block?
+
+        @tick_block: app_block?
+
+        @idle_block: app_block?
+
+        @door_block: door_block?
+
+        include Bars
+
+        DSL: Array[Symbol]
+
+        attr_reader window_specs: Hash[Symbol, WindowSpec]
+
+        attr_reader commands: Hash[Symbol, Command]
+
+        def initialize: () -> void
+
+        def door: (Common::Call::Door door) -> Common::Call::Door
+                | (Symbol | String name, Common::Call::Door::program program, ?label: String?, ?hint: String?) -> Common::Call::Door
+
+        def doors: () { () [self: Application] -> Array[Common::Call::Door]? } -> void
+
+        def services: (?services? hash) -> services
+
+        def window: (Symbol | String name, WindowSpec::kind type) ?{ (?WindowSpec) [self: WindowSpec] -> void } -> WindowSpec
+
+        def theme: (?(Theme | Symbol | String)? base) ?{ (?ThemeBuilder) [self: ThemeBuilder] -> void } -> Theme?
+
+        def init: () { () [self: Application] -> void } -> void
+
+        def on_tick: () { () [self: Application] -> void } -> void
+
+        def on_idle: () { () [self: Application] -> void } -> void
+
+        def on_door: () { (Common::Call::Door door, Common::Call::context context) -> void } -> void
+
+        def helpers: () { (?Module) [self: Module] -> void } -> void
+
+        def command: (
+          Symbol | String name,
+          String label,
+          ?key: String?,
+          ?hint: Command::hint,
+          ?about: String?,
+          ?role: Common::Auth::role?,
+          ?if: Command::available?
+        ) { () [self: Application] -> BasicObject? } -> Command
+
+        def menu: (String label, *Symbol entries) ?{ (?ItemsBuilder) [self: ItemsBuilder] -> void } -> void
+
+        def help: (?Hash[Symbol | String, page] titled, ?about: page?, ?keys: String | Array[String], **page pages) ?{ (?ItemsBuilder) [self: ItemsBuilder] -> void } -> void
+
+        def status: (?clock: clock) { () [self: Application] -> _ToS? } -> void
+
+        def desktop: () ?{ (?DesktopBuilder) [self: DesktopBuilder] -> void } -> DesktopBuilder
+
+        def parts: (*Part | Array[Part] parts) -> void
+
+        def build: (session: Common::Line::Session, session_id: String, ?context: Common::Call::context) -> Application
+
+        def run: (session: Common::Line::Session, session_id: String, ?context: Common::Call::context) -> void
+
+        def all_commands: () -> Hash[Symbol, Command]
+
+        private
+
+        def new_application: (Common::Line::Session session, String session_id, Common::Call::context context) -> Application
+
+        def add_doors: (Application app) -> void
+
+        def app_services: () -> services
+
+        def on_app: (app_block? block) -> hook?
+      end
+
+      class ItemsBuilder
+        # What an item runs when chosen, with the item, in the application.
+        type item_block = ^(Menubar::MenuItem item) [self: Application] -> BasicObject?
+
+        @app: Application
+
+        @commands: Hash[Symbol, Command]
+
+        @items: Array[Menubar::MenuItem]
+
+        @letters: Array[String?]
+
+        attr_reader items: Array[Menubar::MenuItem]
+
+        def initialize: (Application app, ?Hash[Symbol, Command] commands) -> void
+
+        def entry: (Symbol entry) -> void
+
+        def command: (Symbol | String name) -> void
+
+        def item: (String label, ?shortcut: String?, ?enabled: bool | ^() [self: Application] -> boolish, ?hint: String?) ?{ (Menubar::MenuItem item) [self: Application] -> BasicObject? } -> void
+
+        def separator: () -> void
+
+        def doors: () -> void
+
+        private
+
+        def add: (String label, String? shortcut, String? hint, Menubar::MenuItem::on_select? on_select, ?enabled: Menubar::MenuItem::enabled) -> void
+      end
+
+      class ThemeBuilder
+        @base: Theme
+
+        @overrides: Theme::styles
+
+        def initialize: (Theme base) -> void
+
+        def inherit: (Theme | Symbol | String theme) -> Theme
+
+        def style: (Symbol | String key, String value) -> String
+
+        def build: () -> Theme
+
+        def respond_to_missing?: (Symbol name, ?bool include_private) -> bool
+
+        # Any call reaches it; a role name with one argument sets the role.
+        def method_missing: (Symbol name, *untyped args) -> untyped
+      end
+    end
+  end
+end

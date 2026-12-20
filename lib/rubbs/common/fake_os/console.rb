@@ -25,8 +25,10 @@ module Rubbs
         # raised by a command is logged and printed; IOError and
         # SystemCallError are re-raised.
         def run
-          instance_eval(&@definition.boot_block)  if @definition.boot_block
-          instance_eval(&@definition.ready_block) if @definition.ready_block
+          boot = @definition.boot_block
+          instance_eval(&boot) if boot
+          ready = @definition.ready_block
+          instance_eval(&ready) if ready
           run_shell
         end
 
@@ -117,11 +119,11 @@ module Rubbs
           return if input.empty?
 
           word, rest = input.split(Text::Patterns::WHITESPACE, 2)
-          entry = @definition.commands[word.downcase]
+          entry = @definition.commands[word.to_s.downcase]
           if entry
             entry[:block].call(rest.to_s, self)
-          elsif @definition.unknown
-            @definition.unknown.call(input, self)
+          elsif (unknown = @definition.unknown)
+            unknown.call(input, self)
           else
             puts 'Bad command or file name', style: :error
           end
@@ -134,7 +136,10 @@ module Rubbs
 
         def resolve_prompt
           prompt = @definition.prompt
-          prompt.respond_to?(:call) ? prompt.call(@ctx).to_s : prompt.to_s
+          return prompt.to_s unless prompt.respond_to?(:call)
+
+          callable = prompt #: Object & Definition::_Prompt
+          callable.call(@ctx).to_s
         end
 
         def color(role) = @colors.fetch(role) { @colors[:text] }

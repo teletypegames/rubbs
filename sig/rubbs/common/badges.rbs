@@ -1,0 +1,53 @@
+module Rubbs
+  module Common
+    module Badges
+      # What else watches the facts the Central keeps: its notices for the caller.
+      interface _Observer
+        def observe: (Central::Actor actor, Fact fact) -> (Array[String] | String | nil)
+      end
+
+      self.@catalog: Catalog?
+
+      self.@observers: Hash[Symbol, _Observer]?
+
+      self.@recorder: Service?
+
+      self.@time_zone: String?
+
+      self.@guest_hint: String?
+
+      NETWORK: String
+
+      def self.catalog: () -> Catalog
+
+      def self.reset: () -> void
+
+      def self.observers: () -> Hash[Symbol, _Observer]
+
+      def self.observe: [T < _Observer] (String | Symbol key, T observer) -> T
+
+      def self.notices: (Central::Actor actor, Fact fact) -> Array[String]
+
+      attr_accessor self.recorder: Service?
+
+      def self.isolated: () { () -> void } -> Catalog
+
+      def self.time_zone: () -> String
+
+      attr_writer self.time_zone: String?
+
+      attr_accessor self.guest_hint: String?
+
+      def self.define: (_ToS board) ?{ (Set set) [self: Set] -> void } -> Set
+
+      # +badge+ is an answer of Service#record: a JSON object.
+      def self.announcement: (Hash[String, json] badge) -> String
+
+      def self.report: (Reporter::_Call session, _ToS name, ?Hash[Symbol, untyped] fields) -> Reporter::entry?
+
+      def self.called: (Reporter::_Call session) -> Reporter::entry?
+
+      def self.hung_up: (Reporter::_Call session) -> Reporter::entry?
+    end
+  end
+end

@@ -40,7 +40,7 @@ module Rubbs
       ANSWERS_AN_HOUR = 20
       # The widest line of a clue on a Commodore 64, and how many lines it may
       # take there.
-      C64_CLUE = [38, 8].freeze
+      C64_CLUE = [38, 8].freeze #: [Integer, Integer]
 
       class << self
         # The kinds of a step's parts, key (a String) => a Part subclass, in

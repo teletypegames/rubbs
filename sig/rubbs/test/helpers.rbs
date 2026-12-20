@@ -1,0 +1,97 @@
+module Rubbs
+  module Test
+    # What Test.screen_text reads the words of, besides a String: a Session.
+    interface _Written
+      def respond_to?: (Symbol name, ?boolish include_all) -> bool
+
+      def petscii?: () -> bool
+
+      def raw: () -> String
+
+      def output: () -> String
+
+      def to_s: () -> String
+    end
+
+    ESCAPE: Regexp
+
+    def self.tmp_data: (?String prefix) -> String
+                     | [T] (?String prefix) { (String dir) -> T } -> T
+
+    def self.stub_http: [T] (?HttpStub::routes routes) { (Array[HttpStub::request]) -> T } -> T
+
+    def self.screen_text: (String | (Object & _Written) written) -> String
+
+    private
+
+    def self.plain_text: (String text) -> String
+
+    public
+
+    def self.token: (Common::Auth::Identity | (Object & _ToS) who, ?aud: _ToS, ?roles: Array[Common::Auth::role], ?id: Integer?) -> String
+
+    def self.identity_of: (
+      Common::Auth::Identity | (Object & _ToS) who,
+      ?Array[Common::Auth::role] roles,
+      ?Integer? id
+    ) -> Common::Auth::Identity
+
+    class HttpStub
+      # A body to answer with: a String as it is, JSON values (a Hash or an Array) as JSON.
+      type body = String | Hash[untyped, untyped] | Array[untyped]
+
+      # An answer as it is given: a body, a status with a body (and headers), or an error to raise.
+      type reply = body
+                 | [Integer, body]
+                 | [Integer, body, Hash[String, String]]
+                 | Exception
+                 | singleton(Exception)
+
+      # What a route answers (see Rubbs::Test.stub_http): an answer, or what
+      # works it out when called with the url and the options of the request.
+      type answer = reply | ^(String url, **option options) -> reply | (Object & _Answer)
+
+      # What works an answer out given as a callable that is no block (a
+      # Method): called with the url and the options of the request.
+      interface _Answer
+        def call: (String url, **option options) -> reply
+      end
+
+      # One option of a request: those of Rubbs::Common::Web::HTTP.get and .post, and the body of a POST.
+      type option = Hash[String, String] | Common::Web::HTTP::seconds | String | bool | Common::Web::HTTP::_Writer | nil
+
+      # The options of a request, by name.
+      type options = Hash[Symbol, option]
+
+      # The routes: a whole URL, a path (with or without its query) or a Regexp.
+      type routes = Hash[String | Regexp, answer]
+
+      # A request asked: its method, url and options (the body of a POST among them).
+      type request = [:get | :post, String, options]
+
+      @routes: routes
+
+      @asked: Array[request]
+
+      def initialize: (routes routes) -> void
+
+      def around: [T] () { (Array[request] asked) -> T } -> T
+
+      def answer: (:get | :post method, String url, options options) -> Common::Web::HTTP::Response
+
+      private
+
+      def fits?: (String | Regexp key, String url) -> bool
+
+      def install: (singleton(Common::Web::HTTP) http) -> void
+
+      def reply_of: (answer value, String url, options options) -> reply
+
+      def response: (reply value) -> Common::Web::HTTP::Response
+
+      def reply_parts: (reply value) -> [Integer, reply, Hash[String, String]?]
+
+      def body_of: (reply body) -> String
+    end
+  end
+end

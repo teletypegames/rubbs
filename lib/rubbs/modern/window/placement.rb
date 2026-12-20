@@ -18,7 +18,8 @@ module Rubbs
           @maximized = !@maximized
           @kbd_mode  = nil
           @drag      = nil
-          relayout(@app)
+          app = @app #: Application
+          relayout(app)
           :handled
         end
 
@@ -29,8 +30,9 @@ module Rubbs
         def move_to(x, y, width = bounds.width, height = bounds.height)
           return unless movable?
 
-          @placed = on_desktop(x, y, *fitted_size(width, height))
-          resizable? ? place(*@placed) : shift(@placed[0] - bounds.x, @placed[1] - bounds.y)
+          fit_width, fit_height = fitted_size(width, height)
+          placed = @placed = on_desktop(x, y, fit_width, fit_height)
+          resizable? ? place_at(placed) : shift(placed[0] - bounds.x, placed[1] - bounds.y)
         end
 
         # Called by the Application when the terminal is resized. The default
@@ -40,8 +42,9 @@ module Rubbs
         # the user goes back to its place, a resizable one is placed at the
         # desktop (maximized) or its +normal_rect+.
         def relayout(app)
-          return move_to(*@placed) if @placed && !@maximized
-          return place(*(@maximized ? app.desktop_rect : normal_rect)) if resizable?
+          placed = @placed
+          return move_to(placed[0], placed[1], placed[2], placed[3]) if placed && !@maximized
+          return place_at(@maximized ? app.desktop_rect : normal_rect) if resizable?
 
           centre_in(app)
         end
@@ -59,6 +62,14 @@ module Rubbs
 
         private
 
+        # Places the window at +rect+, <tt>[x, y, width, height]</tt>.
+        def place_at(rect) = place(rect[0], rect[1], rect[2], rect[3])
+
+        # The column and the row of the mouse +event+.
+        def position(event)
+          [event.x, event.y] #: [Integer, Integer]
+        end
+
         # Shifts the window to the middle of +app+'s screen.
         def centre_in(app)
           shift(centred(app.cols, bounds.width) - bounds.x, centred(app.rows, bounds.height) - bounds.y)
@@ -72,13 +83,15 @@ module Rubbs
         def fitted_size(width, height)
           return [bounds.width, bounds.height] unless resizable?
 
-          _, _, dw, dh = @app.desktop_rect
+          app = @app #: Application
+          _, _, dw, dh = app.desktop_rect
           [width.clamp([MIN_WIDTH, dw].min, dw), height.clamp([MIN_HEIGHT, dh].min, dh)]
         end
 
         # The rect at +x+, +y+ of +width+ by +height+ pulled onto the desktop.
         def on_desktop(x, y, width, height)
-          dx, dy, dw, dh = @app.desktop_rect
+          app = @app #: Application
+          dx, dy, dw, dh = app.desktop_rect
           [x.clamp(dx, [dx + dw - width, dx].max), y.clamp(dy, [dy + dh - height, dy].max), width, height]
         end
 
@@ -87,14 +100,15 @@ module Rubbs
         def zoom_click?(event)
           return false unless zoomable? && on_title_bar?(event)
 
-          event.x.between?(zoom_x, zoom_x + GADGET_WIDTH - 1) || double_click?
+          position(event)[0].between?(zoom_x, zoom_x + GADGET_WIDTH - 1) || double_click?
         end
 
-        def on_title_bar?(event) = event.y == bounds.y && event.x.between?(bounds.x, bounds.x + bounds.width - 1)
+        def on_title_bar?(event) = event.y == bounds.y && position(event)[0].between?(bounds.x, bounds.x + bounds.width - 1)
 
         def double_click?
           now    = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-          double = @title_clicked_at && now - @title_clicked_at < DOUBLE_CLICK
+          last   = @title_clicked_at
+          double = last && now - last < DOUBLE_CLICK
           @title_clicked_at = double ? nil : now
           double
         end
@@ -102,23 +116,27 @@ module Rubbs
         # Whether the mouse +event+ is on the bottom right size corner.
         def corner?(event)
           right = bounds.x + bounds.width - 1
-          event.y == bounds.y + bounds.height - 1 && event.x.between?(right - CORNER_HIT + 1, right)
+          event.y == bounds.y + bounds.height - 1 && position(event)[0].between?(right - CORNER_HIT + 1, right)
         end
 
         # Starts a mouse drag in +mode+ (+:move+ or +:size+) from the position
         # of +event+, remembering the current bounds. Returns +:handled+.
         def start_drag(mode, event)
-          @drag = { mode: mode, x: event.x, y: event.y, rect: [bounds.x, bounds.y, bounds.width, bounds.height] }
+          x, y  = position(event)
+          @drag = { mode: mode, x: x, y: y, rect: [bounds.x, bounds.y, bounds.width, bounds.height] }
           :handled
         end
 
         # Follows the mouse while the button is held, moving or sizing the
         # window through #move_to; the release ends it. Returns +:handled+.
         def drag(event)
-          dx = event.x - @drag[:x]
-          dy = event.y - @drag[:y]
-          resize_by(@drag[:rect], @drag[:mode], dx, dy) unless dx.zero? && dy.zero?
-          @drag = nil if event.mouse.kind == :release
+          from  = @drag #: drag
+          mouse = event.mouse #: Common::Line::Telnet::Mouse::MouseEvent
+          x, y  = position(event)
+          dx    = x - from[:x]
+          dy    = y - from[:y]
+          resize_by(from[:rect], from[:mode], dx, dy) unless dx.zero? && dy.zero?
+          @drag = nil if mouse.kind == :release
           :handled
         end
 
@@ -147,7 +165,7 @@ module Rubbs
           return @kbd_mode = @kbd_mode == :move ? :size : :move if key == :tab && sizable?
 
           step = ARROWS[key.to_s.delete_prefix('shift_').to_sym]
-          resize_by([bounds.x, bounds.y, bounds.width, bounds.height], step_mode(key), *step) if step
+          resize_by([bounds.x, bounds.y, bounds.width, bounds.height], step_mode(key), step[0], step[1]) if step
         end
 
         # Whether an arrow +key+ sizes (+:size+) or moves (+:move+) the window.

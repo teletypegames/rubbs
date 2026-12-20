@@ -62,7 +62,8 @@ module Rubbs
         # The board's problems: what Rubbs.config.health returns, an Array of
         # Strings, empty when it is well or has no health check.
         def self.problems
-          Array(Rubbs.config.health&.call).map(&:to_s)
+          found = Array(Rubbs.config.health&.call) #: Array[untyped]
+          found.map(&:to_s)
         rescue StandardError => e
           ["#{e.class}: #{e.message}"]
         end

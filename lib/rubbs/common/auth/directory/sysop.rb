@@ -15,7 +15,9 @@ module Rubbs
           # +name+, +roles+ (sorted Strings), +created_at+ and +last_seen_at+
           # (ISO 8601, +last_seen_at+ +nil+ before the first login), and for a
           # banned account +banned_at+, +banned_by+ and +ban_reason+.
-          Entry = Data.define(:id, :name, :roles, :created_at, :last_seen_at, :banned_at, :banned_by, :ban_reason) do
+          class Entry < Data.define( # rubocop:disable Style/DataInheritance
+            :id, :name, :roles, :created_at, :last_seen_at, :banned_at, :banned_by, :ban_reason
+          )
             # Whether the account is banned.
             def banned? = !banned_at.nil?
           end
@@ -44,7 +46,7 @@ module Rubbs
           def accounts(query = nil)
             roles = RoleModel.order(:role).to_hash_groups(:account_id, :role)
             list  = AccountModel.order(:name_key).all.map { |account| entry_of(account, roles[account.id] || []) }
-            query.to_s.strip.empty? ? list : matching(list, query.strip)
+            query.to_s.strip.empty? ? list : matching(list, query.to_s.strip)
           end
 
           # The Entry of the account of +name+, or +nil+.

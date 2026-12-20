@@ -1,0 +1,33 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        module Codes
+          IAC: Integer
+
+          WILL: Integer
+
+          WONT: Integer
+
+          DO: Integer
+
+          DONT: Integer
+
+          SB: Integer
+
+          SE: Integer
+
+          BINARY_OPT: Integer
+
+          ECHO_OPT: Integer
+
+          SGA_OPT: Integer
+
+          NAWS_OPT: Integer
+
+          NEW_ENVIRON_OPT: Integer
+        end
+      end
+    end
+  end
+end

@@ -36,7 +36,8 @@ module Rubbs
         def initialize(context, book: Hunt.book)
           super(context)
           @book   = book
-          @engine = Engine.new(database)
+          db      = database #: Sequel::Database
+          @engine = Engine.new(db)
           Badges.observe(:hunt, self)
         end
 
@@ -45,12 +46,15 @@ module Rubbs
         end
 
         op(:state) do |actor, hunt: nil, **|
+          # @type var hunt: _ToS?
           trail = pick(hunt) or next :no_hunt
 
           state(actor, trail)
         end
 
         op(:answer) do |actor, hunt:, text:, **|
+          # @type var hunt: _ToS
+          # @type var text: _ToS
           next :guest if actor.guest?
 
           trail = book[hunt] or next :no_hunt
@@ -58,6 +62,7 @@ module Rubbs
         end
 
         op(:hint) do |actor, hunt:, **|
+          # @type var hunt: _ToS
           next :guest if actor.guest?
 
           trail = book[hunt] or next :no_hunt
@@ -65,10 +70,13 @@ module Rubbs
         end
 
         op(:board, actor: false) do |_, hunt:, **|
+          # @type var hunt: _ToS
           { board: engine.board(hunt.to_s).map { |row| row.except('account_id') } }
         end
 
         op(:reset, role: :sysop) do |_, account_id:, hunt:, **|
+          # @type var account_id: _ToI
+          # @type var hunt: _ToS
           engine.reset(account_id.to_i, hunt.to_s)
           :ok
         end
@@ -136,7 +144,8 @@ module Rubbs
           finish = engine.finish_of(actor.id, trail.slug)
           return { finish: finish, fragments: trail.fragments(trail.steps.size) } if finish
 
-          playing(actor, trail, engine.current(actor.id, trail.slug))
+          mark = engine.current(actor.id, trail.slug) #: Engine::Mark
+          playing(actor, trail, mark)
         end
 
         def playing(actor, trail, mark)

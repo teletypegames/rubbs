@@ -1,0 +1,43 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        class Line
+          @label: ::String?
+
+          @hint: ::String?
+
+          @max: ::Integer?
+
+          @mask: ::String?
+
+          @text: ::String
+
+          CANCEL_KEYS: ::Array[::Symbol]
+
+          attr_reader label: ::String?
+
+          attr_reader hint: ::String?
+
+          attr_reader max: ::Integer?
+
+          attr_reader mask: ::String?
+
+          attr_reader text: ::String
+
+          def initialize: (?label: ::String?, ?hint: ::String?, ?text: _ToS, ?max: ::Integer?, ?mask: ::String?) -> void
+
+          def key: (key key) -> (:done | :cancel)?
+
+          def tail: (::Integer width) -> ::String
+
+          def shown: () -> ::String
+
+          private
+
+          def add: (::String key) -> nil
+        end
+      end
+    end
+  end
+end

@@ -102,7 +102,10 @@ module Rubbs
         end
 
         def add(session_id, fields)
-          row = @headers.to_h { |name| [name, fields[name.to_sym]&.then { |value| clean(value) }] }
+          row = @headers.to_h do |name|
+            value = fields[name.to_sym]&.then { |raw| clean(raw) }
+            [name, value] #: [String, String?]
+          end
           row['timestamp'] = Time.now.utc.iso8601 if @headers.include?('timestamp')
           insert(db, row.merge(KEY => session_id.to_s))
         end
@@ -119,7 +122,11 @@ module Rubbs
           Rubbs.log('store', csv.finish(database_path))
         end
 
-        def project(row) = @headers.to_h { |name| [name, row[name.to_sym]] }
+        def project(row)
+          @headers.to_h do |name|
+            [name, row[name.to_sym]] #: [String, String?]
+          end
+        end
 
         def clean(value) = Text.clean(value)
       end

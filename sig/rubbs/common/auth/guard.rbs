@@ -1,0 +1,21 @@
+module Rubbs
+  module Common
+    module Auth
+      class Guard
+        @names: Line::RateLimit
+
+        @callers: Line::RateLimit
+
+        WINDOW: ::Integer
+
+        def initialize: (?store: ::Sequel::Database?, ?per_name: ::Integer, ?per_caller: ::Integer, ?window: ::Integer) -> void
+
+        def wait: (::_ToS name, ::_ToS caller_key) -> ::Float
+
+        def locked?: (::_ToS name, ::_ToS caller_key) -> bool
+
+        def failed: (::_ToS name, ::_ToS caller_key) -> nil
+      end
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module Rubbs
+  module Common
+    module Text
+      module Banner
+        def self.render: (String text, ?color: String, ?padding: Integer) -> String
+
+        def self.render_big: (String text, ?color: String, ?font: String) -> String
+      end
+    end
+  end
+end

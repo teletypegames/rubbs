@@ -1,0 +1,91 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class TextInput < Widget
+        # What Enter runs, with the text; its result is the event's outcome.
+        interface _OnSubmit
+          def call: (String value, TextInput input) -> outcome
+        end
+
+        # What an edit runs, with the text.
+        interface _OnChange
+          def call: (String value, TextInput input) -> void
+        end
+
+        @placeholder: String
+
+        @max_length: Integer
+
+        @on_submit: _OnSubmit?
+
+        @on_change: _OnChange?
+
+        @password: bool
+
+        @value: String
+
+        @cursor: Integer
+
+        @scroll: Integer
+
+        include Drawing
+
+        KEYS: Hash[Symbol, Symbol]
+
+        attr_reader value: String
+
+        attr_accessor placeholder: String
+
+        attr_accessor max_length: Integer
+
+        attr_accessor on_submit: _OnSubmit?
+
+        attr_accessor on_change: _OnChange?
+
+        attr_accessor password: bool
+
+        def initialize: (?value: _ToS, ?placeholder: String, ?max_length: Integer, ?on_submit: _OnSubmit?, ?on_change: _OnChange?, ?password: bool, **Widget::option kw) -> void
+
+        def value=: (_ToS text) -> void
+
+        def focusable?: () -> true
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> outcome
+
+        private
+
+        def sgr: () -> String?
+
+        def shown_text: () -> String
+
+        def placeholder?: () -> bool
+
+        def draw_cursor: (FrameBuffer frame) -> void
+
+        def cursor_to: (Integer position) -> :handled
+
+        def left: () -> :handled
+
+        def right: () -> :handled
+
+        def to_start: () -> :handled
+
+        def to_end: () -> :handled
+
+        def backspace: () -> :handled
+
+        def delete: () -> :handled
+
+        def submit: () -> outcome
+
+        def insert: (String char) -> :handled
+
+        def changed: () -> :handled
+
+        def adjust_scroll: () -> void
+      end
+    end
+  end
+end

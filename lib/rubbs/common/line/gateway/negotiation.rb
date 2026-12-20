@@ -45,7 +45,10 @@ module Rubbs
           # Answers one command of the other board, as Telnet::Parser gives it:
           # +argument+ is the option, or the bytes of a subnegotiation.
           def command(command, argument)
-            command == SB ? subnegotiation(argument) : answer(command, argument)
+            case argument
+            when Array then subnegotiation(argument)
+            else answer(command, argument)
+            end
           end
 
           # Tells the other board the caller's new window size, when it asked

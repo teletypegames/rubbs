@@ -50,7 +50,9 @@ module Rubbs
         def handle_event(event)
           return nil unless enabled
           return key(event.key) if event.key?
-          return click(event.y - bounds.y) if Widgets.click_in?(event, bounds)
+
+          row = event.y
+          return click(row - bounds.y) if row && Widgets.click_in?(event, bounds)
 
           rows = Widgets.wheel(event, bounds)
           rows && select_index(@selected + rows)
@@ -107,7 +109,8 @@ module Rubbs
 
           sgr = row_sgr(index)
           blank(frame, row, sgr) if index == @selected
-          put(frame, 0, row, (@label ? @label.call(item) : item.to_s)[0, bounds.width], sgr)
+          label = @label
+          put(frame, 0, row, (label ? label.call(item) : format('%s', item))[0, bounds.width].to_s, sgr)
         end
 
         def row_sgr(index)

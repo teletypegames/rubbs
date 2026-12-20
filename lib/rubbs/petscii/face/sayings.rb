@@ -14,7 +14,9 @@ module Rubbs
         def sub_menu(name)
           menu = self.class.sub_menus.fetch(name)
           loop do
-            break if menu.take(self) == :log_off
+            object = self #: Object
+            face   = object #: Face
+            break if menu.take(face) == :log_off
           rescue Common::Line::Abort
             next
           end
@@ -69,12 +71,17 @@ module Rubbs
         # password as prompts (Rubbs::Common::Auth::Login), the outcome as an alert or
         # a notice. Returns the Rubbs::Common::Auth::Identity, or +nil+.
         def log_in
-          setup = auth_setup or return alert(no_login)
-          ask   = ->(label, mask: nil) { prompt(label, mask: mask, max: mask ? 200 : 20) }
-          found = Common::Auth::Login.new(setup, @session, ask: ask, tell: ->(text) { alert(text) }).run
+          setup = auth_setup or return alert(no_login) && nil
+          found = Common::Auth::Login.new(setup, @session, ask: method(:login_prompt), tell: ->(text) { alert(text) }).run
           notice("Welcome, #{found.name}.") if found
           found
         end
+
+        private
+
+        # A line #log_in asks: a password (+mask+) of up to 200 characters,
+        # a name of up to 20.
+        def login_prompt(label, mask: nil) = prompt(label, mask: mask, max: mask ? 200 : 20)
       end
     end
   end

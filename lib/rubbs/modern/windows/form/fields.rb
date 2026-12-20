@@ -36,7 +36,10 @@ module Rubbs
           def labelled? = false
 
           # The field's value.
-          def value = @widget.value
+          def value
+            widget = @widget #: Widgets::TextInput | Widgets::TextArea
+            widget.value
+          end
 
           # Lays the field out from column +x+, +width+ wide, on row +y+,
           # +rows+ high, its input +label_width+ columns right of a label.
@@ -53,8 +56,9 @@ module Rubbs
 
           # Lays the label and the input out on row +y+.
           def place(x, width, y, _rows, label_width)
-            if @label
-              @label.layout(x, y, label_width, 1)
+            label = @label
+            if label
+              label.layout(x, y, label_width, 1)
               @widget.layout(x + label_width + 2, y, width - label_width - 2, 1)
             else
               super
@@ -98,7 +102,10 @@ module Rubbs
         # A Rubbs::Modern::Widgets::Checkbox, its label part of the widget.
         class CheckboxField < Field
           # Whether it is checked.
-          def value = @widget.checked
+          def value
+            box = @widget #: Widgets::Checkbox
+            box.checked
+          end
 
           private
 

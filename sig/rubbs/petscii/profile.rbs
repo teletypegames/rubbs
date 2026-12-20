@@ -1,0 +1,11 @@
+module Rubbs
+  module Petscii
+    module Profile
+      def self?.header: (Common::Line::Session session, Common::Auth::Profile profile) -> void
+
+      def self?.art: (Canvas canvas, Common::Art? art) -> Integer
+
+      def self?.line: (Canvas canvas, Integer row, _ToS text, Canvas::color color) -> Integer
+    end
+  end
+end

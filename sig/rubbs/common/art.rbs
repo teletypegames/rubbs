@@ -1,0 +1,119 @@
+module Rubbs
+  module Common
+    class Art
+      # The Hash of a parsed art file: String keys, YAML values.
+      type data = Hash[String, yaml]
+
+      type palette = Hash[String, Color]
+
+      type grid = Array[Array[Cell]]
+
+      @stacked: Array[String]
+
+      @at: [Integer, Integer]
+
+      @grid: grid
+
+      @hotspots: Hash[Symbol, Hotspot]
+
+      @layers: Array[String]
+
+      class Error < StandardError
+      end
+
+      CHARSETS: Array[String]
+
+      NO_COLOR: Array[String]
+
+      REVERSED: String
+
+      CP437_PICTURES: String
+
+      CUBE: Array[Integer]
+
+      class Color < Struct[Integer]
+        attr_accessor c64: Integer
+
+        attr_accessor ansi: Integer
+
+        def self.new: (Integer c64, Integer ansi) -> instance
+      end
+
+      class Cell < Struct[String | Color | bool | nil]
+        attr_accessor char: String
+
+        %a{pure} attr_accessor fg: Color?
+
+        %a{pure} attr_accessor bg: Color?
+
+        attr_accessor rvs: bool
+
+        def self.new: (String char, Color? fg, Color? bg, bool rvs) -> instance
+
+        def transparent?: () -> bool
+      end
+
+      class Hotspot < Struct[Symbol | Integer]
+        attr_accessor name: Symbol
+
+        attr_accessor col: Integer
+
+        attr_accessor row: Integer
+
+        attr_accessor width: Integer
+
+        attr_accessor height: Integer
+
+        def self.new: (Symbol name, Integer col, Integer row, Integer width, Integer height) -> instance
+
+        def moved: (Integer cols, Integer rows) -> Hotspot
+
+        def inside?: (Integer cols, Integer rows) -> bool
+      end
+
+      attr_reader path: String
+
+      attr_reader cols: Integer
+
+      attr_reader rows: Integer
+
+      attr_reader charset: String
+
+      attr_reader palette: palette
+
+      attr_reader hotspots: Hash[Symbol, Hotspot]
+
+      attr_reader layers: Array[String]
+
+      attr_reader stacked: Array[String]
+
+      def self.load: (String path, ?layers: (Array[String | Symbol | nil] | :all)?) -> Art
+
+      def self.parse: (String text, ?path: String) -> Art
+
+      INDENT_HINT: String
+
+      def initialize: (data data, ?path: String, ?base: Art?) -> void
+
+      def petscii?: () -> bool
+
+      def cell: (Integer col, Integer row) -> Cell?
+
+      def hotspot: (Symbol | String name) -> Hotspot
+
+      def with: (*(String | Symbol | nil) names) -> self
+
+      attr_reader grid: grid
+
+      attr_reader at: [Integer, Integer]
+
+      def stack: (String name) -> self
+
+      def overlay: (Art layer, String name) -> void
+
+      private
+
+      def cover: (Array[Cell] cells, Integer row, Integer col) -> void
+    end
+  end
+end

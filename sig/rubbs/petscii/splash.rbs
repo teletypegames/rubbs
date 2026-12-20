@@ -1,0 +1,21 @@
+module Rubbs
+  module Petscii
+    class Splash
+      @splash: Common::Call::Splash
+
+      def initialize: (Common::Call::Splash splash) -> void
+
+      def fits?: (Common::Line::Session _session) -> true
+
+      def show: (Common::Line::Session session, boolish asks) -> void
+
+      def leave: (Common::Line::Session session, Common::Line::Telnet::key? _key) -> void
+
+      private
+
+      def bottom: (Canvas canvas, String text) -> Canvas
+
+      def choices: (Canvas canvas, Integer row) -> void
+    end
+  end
+end

@@ -1,0 +1,46 @@
+module Rubbs
+  module Common
+    module Line
+      class Server
+        module Calls
+          # How a call ended.
+          type ending = :hung_up | :dropped | :error | :stopped
+
+          # The facts of the +call ended+ log line.
+          type facts = {
+            session: String,
+            ip: String?,
+            seconds: Integer,
+            end: ending,
+            via: String,
+            face: String,
+            cols: Integer,
+            rows: Integer,
+            naws: bool,
+            ?user: String
+          }
+
+          @mu: Thread::Mutex
+
+          @live: Hash[Thread, Session]
+
+          @stopping: bool
+
+          private
+
+          def converse: (_Socket client, String? address) -> void
+
+          def enlist: (Session session) -> Session
+
+          def finish: (_Socket client, String? address, Session? session, ending ending, Float started) -> void
+
+          def probe?: (Session session, facts facts) -> bool
+
+          def call_facts: (Session session, Float started, ending ending) -> facts
+
+          def end_session: (Session session) -> void
+        end
+      end
+    end
+  end
+end

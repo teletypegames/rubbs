@@ -1,0 +1,75 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Info < Window
+        class Body
+          type kind = :blank | :rule | :line | :kv | :widget | :text | :raw_widget | :other
+
+          @window: Info
+
+          PLAIN_KINDS: Hash[Symbol | String | nil, :blank | :rule]
+
+          HASH_KINDS: Array[:kv | :widget | :text]
+
+          def self.kind: (item item) -> kind
+
+          def self.hash_kind: (hash_item item) -> kind
+
+          def self.rows: (item item) -> Integer
+
+          def self.height_of: (Widgets::Widget widget) -> Integer
+
+          def self.key_width: (kv_item item) -> Integer
+
+          def initialize: (Info window) -> void
+
+          def lines: (item item, Integer width) -> Array[String]
+
+          def place: (item item, Integer x, Integer y, Integer width) -> Integer
+
+          private
+
+          def theme: () -> Theme
+
+          def base: () -> String?
+
+          def lines_blank: (item item, Integer width) -> Array[String]
+
+          def lines_rule: (item item, Integer width) -> Array[String]
+
+          def lines_line: (String item, Integer width) -> Array[String]
+
+          def lines_kv: (kv_item item, Integer width) -> Array[String]
+
+          def lines_widget: (widget_item item, Integer width) -> Array[String]
+
+          def lines_text: (text_item | widget_item item, Integer width) -> Array[String]
+
+          def lines_raw_widget: (Widgets::Widget item, Integer width) -> bot
+
+          def lines_other: (item item, Integer width) -> Array[String]
+
+          def place_blank: (*item | Integer) -> Integer
+
+          alias place_other place_blank
+
+          def place_rule: (item item, Integer x, Integer y, Integer width) -> Integer
+
+          def place_line: (String item, Integer x, Integer y, Integer width) -> Integer
+
+          def place_text: (text_item item, Integer x, Integer y, Integer width) -> Integer
+
+          def place_kv: (kv_item item, Integer x, Integer y, Integer width) -> Integer
+
+          def place_widget: (widget_item item, Integer x, Integer y, Integer width) -> Integer
+
+          def place_raw_widget: (Widgets::Widget item, Integer x, Integer y, Integer width) -> Integer
+
+          def widget: (Widgets::Widget widget, Integer? height, Integer x, Integer y, Integer width) -> Integer
+
+          def label: (_ToS text, Theme::role style, Integer x, Integer y, Integer width, ?align: Widgets::align) -> Integer
+        end
+      end
+    end
+  end
+end

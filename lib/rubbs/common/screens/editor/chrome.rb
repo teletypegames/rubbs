@@ -61,7 +61,7 @@ module Rubbs
           # +text+ as a reversed bar across the screen but its last column.
           def reversed(text)
             @cursor.wrote(@cols - 1)
-            "#{Modern::Ansi::REVERSE}#{" #{text}"[0, @cols - 1].ljust(@cols - 1)}#{Modern::Ansi::REVERSE_OFF}"
+            "#{Modern::Ansi::REVERSE}#{" #{text}"[0, @cols - 1].to_s.ljust(@cols - 1)}#{Modern::Ansi::REVERSE_OFF}"
           end
         end
       end

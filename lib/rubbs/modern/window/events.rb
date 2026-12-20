@@ -12,7 +12,7 @@ module Rubbs
         HANDLERS = %i[
           moving_key_event drag_event zoom_key_event move_key_event click_event wheel_event focus_event
           hotkey_event close_key_event
-        ].freeze
+        ].freeze #: Array[handler]
 
         # Handles a keyboard or mouse event for the window, in this order:
         # keyboard move/size mode, an ongoing mouse drag, the ZOOM_KEYS and
@@ -53,11 +53,13 @@ module Rubbs
         def click_event(event)
           return nil unless event.click?
 
-          frame_click(event) || focus_at(event.x, event.y)
+          x, y = position(event)
+          frame_click(event) || focus_at(x, y)
         end
 
         def frame_click(event)
-          return close if close_gadget_at?(event.x, event.y)
+          x, y = position(event)
+          return close if close_gadget_at?(x, y)
           return toggle_maximize if zoom_click?(event)
           return start_drag(:size, event) if sizable? && corner?(event)
 
@@ -75,9 +77,13 @@ module Rubbs
         # Wheel scrolling goes to the widget under the pointer, so a scrolling
         # pane answers even when the keyboard focus is elsewhere.
         def wheel_event(event)
-          return nil unless event.mouse? && event.mouse.kind == :wheel
+          return nil unless event.mouse?
 
-          hit = hit_test(event.x, event.y)
+          mouse = event.mouse #: Common::Line::Telnet::Mouse::MouseEvent
+          return nil unless mouse.kind == :wheel
+
+          x, y = position(event)
+          hit  = hit_test(x, y)
           hit.handle_event(event) if hit && hit != self && hit != focus_manager.focused
         end
 
@@ -88,7 +94,7 @@ module Rubbs
         end
 
         def plain_key(event)
-          plain = event.key? && event.key.to_s[MODIFIED_MOVE_KEY, 1]
+          plain = event.key.to_s[MODIFIED_MOVE_KEY, 1] if event.key?
           focus_manager.dispatch(Widgets::Event.key(plain.to_sym)) if plain
         end
 
@@ -111,7 +117,7 @@ module Rubbs
           letter = key.is_a?(String) && key.length == 1 ? key.downcase : key.to_s[ALT_KEY, 1]
           return nil unless letter
 
-          focusable_descendants.find { |w| w.is_a?(Widgets::Button) && w.enabled && w.hotkey == letter }
+          focusable_descendants.find { |w| w.is_a?(Widgets::Button) && w.enabled && w.hotkey == letter } #: Widgets::Button?
         end
       end
     end

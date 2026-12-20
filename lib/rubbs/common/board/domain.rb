@@ -71,25 +71,32 @@ module Rubbs
             declared[:settings][name] = default
             variable = (env || name).to_s.upcase
             declared[:variables][name] = variable
-            domain = self
+            domain = self #: ClassMethods
             define_method(name) do
+              # @type self: Object & Domain
               settings.fetch(name) { settings[name] = Domain.read(variable, default, blank: blank, prefix: domain.env_prefix) }
             end
           end
 
           # Declares the file setting +name+: like #setting, the value expanded
           # against #root.
-          def path(name, default, **)
-            setting(name, default, **)
+          def path(name, default, env: nil, blank: false)
+            setting(name, default, env: env, blank: blank)
             reader = instance_method(name)
-            define_method(name) { File.expand_path(reader.bind_call(self), self.class.root) }
+            define_method(name) do
+              # @type self: Object & Domain
+              File.expand_path(reader.bind_call(self), self.class.root)
+            end
           end
 
           # Declares the service +name+: an instance method that makes it with
           # the block (evaluated in the domain object) on first use.
           def service(name, &block)
             declared[:services] << name
-            define_method(name) { services_made.fetch(name) { services_made[name] = instance_exec(&block) } }
+            define_method(name) do
+              # @type self: Object & Domain
+              services_made.fetch(name) { services_made[name] = instance_exec(&block) }
+            end
           end
 
           # Declares a database of the board: the file of the +path+ setting
@@ -102,8 +109,9 @@ module Rubbs
           #
           # +options+ are those of Rubbs::Common::Storage::Database.open (+timeout+,
           # +transaction_mode+).
-          def database(setting, migrations = [], name: :main, **options)
-            declared[:databases][name.to_sym] = [setting, migrations, options]
+          def database(setting, migrations = [], name: :main, **options) # steep:ignore DifferentMethodParameterKind
+            opening = options #: Storage::Database::options
+            declared[:databases][name.to_sym] = [setting, migrations, opening]
           end
 
           # Declares background work that #start begins (Rubbs.background): its
@@ -140,18 +148,24 @@ module Rubbs
 
         # The services by name, made now: what an Application and a
         # Rubbs::Petscii::Face get.
-        def services = self.class.declared[:services].to_h { |name| [name, public_send(name)] }
+        def services
+          self.class.declared[:services].to_h do |name|
+            [name, public_send(name)] #: [Symbol, untyped]
+          end
+        end
 
         # The board's databases by name, opened and migrated on first use
         # (Sequel::Database each); the Rubbs::Common::Storage::Model classes are bound to them.
         def databases
-          return @databases if @databases
+          opened = @databases
+          return opened if opened
 
-          @databases = self.class.declared[:databases].to_h do |name, (setting, migrations, options)|
-            [name, Storage::Database.open(public_send(setting), migrations, **options)]
+          opened = self.class.declared[:databases].to_h do |name, (setting, migrations, options)|
+            [name, Storage::Database.open(public_send(setting), migrations, **options)] #: [Symbol, Sequel::Database]
           end
-          Storage::Model.bind(@databases)
-          @databases
+          @databases = opened
+          Storage::Model.bind(opened)
+          opened
         end
 
         # Opens the databases, makes every service and begins the background

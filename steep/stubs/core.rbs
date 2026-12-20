@@ -1,0 +1,6 @@
+# A block of Array#to_h that answers a pair literal: rbs-stdlib asks for a
+# Hash::_Pair, which gives the literal no tuple hint.
+class Array[unchecked out Elem]
+  def to_h: [K, V] () { (Elem) -> [K, V] } -> ::Hash[K, V]
+          | ...
+end

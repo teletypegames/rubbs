@@ -20,7 +20,7 @@ module Rubbs
       class Stuck < StandardError; end
 
       # A line as Session.new makes one, its keys handed over by #press.
-      def initialize(**)
+      def initialize(...)
         super
         @queue = Thread::Queue.new
         @mutex = Mutex.new

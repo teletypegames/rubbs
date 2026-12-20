@@ -1,0 +1,6 @@
+module Rubbs
+  module Modern
+    module Kit
+    end
+  end
+end

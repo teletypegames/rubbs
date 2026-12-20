@@ -60,7 +60,7 @@ module Rubbs
           rescue Failed
             abort_with(:failed)
           rescue Hangup, IOError, SystemCallError
-            :hangup
+            :hangup #: :hangup
           ensure
             @session.write_raw(BINARY_OFF) if @telnet
           end

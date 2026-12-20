@@ -1,0 +1,21 @@
+module Rubbs
+  module Common
+    module Central
+      class Link
+        @server: Server?
+
+        @client: Client?
+
+        attr_reader server: Server?
+
+        attr_reader client: Client?
+
+        def initialize: (?server: Server?, ?client: Client?) -> void
+
+        def central?: () -> bool
+
+        def proxy: (singleton(Service) service) -> Proxy
+      end
+    end
+  end
+end

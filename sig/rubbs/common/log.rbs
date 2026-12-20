@@ -1,0 +1,81 @@
+module Rubbs
+  module Common
+    module Log
+      type level = :debug | :info | :warn | :error | :fatal
+
+      # The facts of a line by name: whatever JSON or +to_s+ can write.
+      type fields = Hash[Symbol, _ToS]
+
+      # The caller of a thread's lines: the session of the call (a
+      # Rubbs::Common::Line::Session, a Rubbs::Test::Session).
+      interface _Caller
+        include Badges::Reporter::_Call
+
+        def caller_ip: () -> (String | IPAddr)?
+      end
+
+      self.@mutex: Thread::Mutex
+
+      self.@recent: Array[Entry]
+
+      LEVELS: Array[level]
+
+      BACKTRACE_LINES: Integer
+
+      SESSION_KEY: Symbol
+
+      ANSI_CODE: Regexp
+
+      USE_NAME: Integer
+
+      CALLER_KEY: Symbol
+
+      RECENT: Integer
+
+      class Entry < Data
+        attr_reader time: Time
+
+        attr_reader level: level
+
+        attr_reader tag: String
+
+        attr_reader message: String
+
+        attr_reader fields: fields
+
+        def self.new: (time: Time, level: level, tag: String, message: String, fields: fields) -> instance
+                    | (Time time, level level, String tag, String message, fields fields) -> instance
+      end
+
+      def self.write: (_ToS tag, String | Exception message, ?level: level?, **untyped fields) -> nil
+
+      def self.recent: (?Integer limit) -> Array[Entry]
+
+      def self.with_session: [T] (String? session_id, ?caller: _Caller?) { () -> T } -> T
+
+      def self.session_id: () -> String?
+
+      def self.caller_session: () -> _Caller?
+
+      def self.use: (_ToS name, kind: :command | :menu, face: :modern | :petscii) -> nil
+
+      def self.use_name: (_ToS label) -> String
+
+      def self.caller_ip: () -> String?
+
+      private
+
+      def self.text: (_ToS tag, String | Exception message, level level, fields fields) -> String
+
+      def self.json: (_ToS tag, String | Exception message, level level, fields fields) -> String
+
+      def self.entry: (_ToS tag, String | Exception message, level level, fields fields) -> Entry
+
+      def self.call_facts: () -> Hash[Symbol, String]
+
+      def self.error_facts: (Exception error, level level) -> fields
+
+      def self.backtrace: (Exception error) -> Array[String]
+    end
+  end
+end

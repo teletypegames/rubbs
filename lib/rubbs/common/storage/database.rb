@@ -56,7 +56,13 @@ module Rubbs
             next if number <= version(db)
 
             db.transaction do
-              step.respond_to?(:call) ? step.call(db) : db.synchronize { |connection| connection.execute_batch(step) }
+              if step.respond_to?(:call)
+                callable = step #: Object & _Step
+                callable.call(db)
+              else
+                sql = step #: String
+                db.synchronize { |connection| connection.execute_batch(sql) }
+              end
               db.run("PRAGMA user_version = #{Integer(number)}")
             end
           end

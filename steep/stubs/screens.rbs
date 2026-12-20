@@ -1,0 +1,12 @@
+# The optional tzinfo gem, as far as Rubbs::Common::Season::Clock uses it.
+module TZInfo
+  class Timezone
+    def self.get: (::String identifier) -> Timezone
+
+    def period_for_utc: (::Time utc) -> TimezonePeriod
+  end
+
+  class TimezonePeriod
+    def utc_total_offset: () -> ::Integer
+  end
+end

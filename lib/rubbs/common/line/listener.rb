@@ -26,7 +26,7 @@ module Rubbs
           socket.bind(Addrinfo.tcp(host, port))
           socket.listen(BACKLOG)
           socket.autoclose = false
-          TCPServer.for_fd(socket.fileno)
+          TCPServer.for_fd(socket.fileno) #: TCPServer
         rescue StandardError
           socket&.close rescue nil
           raise

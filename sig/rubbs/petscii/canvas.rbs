@@ -1,0 +1,151 @@
+module Rubbs
+  module Petscii
+    class Canvas
+      type charset = :upper | :lower
+
+      # A colour as the drawing methods take it: a colour code, an SGR colour
+      # of the palette, or a name of COLOR_NAMES.
+      type color = Integer | String | Symbol
+
+      # A cell of the screen: its row and its column, 0-based.
+      type position = [ Integer, Integer ]
+
+      # Red, green and blue, 0-255 each.
+      type rgb = Array[Integer]
+
+      # What the mixins of a Canvas (Output, Player) ask of it.
+      interface _Grid
+        def changes: (Canvas before) -> Array[position]
+      end
+
+      @cells: Array[Array[Cell]]
+
+      @at: position
+
+      @pen: Integer?
+
+      @rvs: bool
+
+      @charset: charset
+
+      ROWS: Integer
+
+      COLS: Integer
+
+      WHITE: Integer
+
+      RED: Integer
+
+      GREEN: Integer
+
+      BLUE: Integer
+
+      ORANGE: Integer
+
+      BLACK: Integer
+
+      BROWN: Integer
+
+      LIGHT_RED: Integer
+
+      DARK_GREY: Integer
+
+      GREY: Integer
+
+      LIGHT_GREEN: Integer
+
+      LIGHT_BLUE: Integer
+
+      LIGHT_GREY: Integer
+
+      PURPLE: Integer
+
+      YELLOW: Integer
+
+      CYAN: Integer
+
+      CLEAR: Integer
+
+      HOME: Integer
+
+      DOWN: Integer
+
+      UP: Integer
+
+      RIGHT: Integer
+
+      LEFT: Integer
+
+      RVS_ON: Integer
+
+      RVS_OFF: Integer
+
+      CR: Integer
+
+      UPPERCASE: Integer
+
+      LOWERCASE: Integer
+
+      SPACE: Integer
+
+      COLOR_NAMES: Hash[Symbol, Integer]
+
+      RGB: Hash[Integer, rgb]
+
+      GLYPHS: Glyphs::codes
+
+      GLYPHS_REVERSED: Glyphs::codes
+
+      LOWER_CHANGED: Array[Integer]
+
+      LOWER_GLYPHS: Glyphs::codes
+
+      LOWER_GLYPHS_REVERSED: Glyphs::codes
+
+      CHARSETS: Array[charset]
+
+      ASCII_SHOWN: Array[Integer]
+
+      class Cell < Struct[Integer | bool | nil]
+        attr_accessor code: Integer
+
+        attr_accessor color: Integer?
+
+        attr_accessor rvs: bool
+
+        def self.new: (Integer code, Integer? color, bool rvs) -> instance
+
+        def visible?: () -> bool
+
+        def looks_like?: (Cell other) -> bool
+      end
+
+      attr_reader charset: charset
+
+      def initialize: (?charset: charset) -> void
+
+      def initialize_copy: (Canvas source) -> void
+
+      def text: (Integer row, Integer col, String text, color? color, ?rvs: bool) -> self
+
+      def put: (Integer row, Integer col, Integer code, color? color, ?rvs: bool) -> self
+
+      def clear: (Integer row, Integer col, Integer width) -> self
+
+      def cell: (Integer row, Integer col) -> Cell?
+
+      def changes: (Canvas before) -> Array[position]
+
+      def to_s: () -> String
+
+      # Protected.
+      def cells_copy: () -> Array[Array[Cell]]
+
+      private
+
+      def blank: () -> Cell
+
+      def inside?: (Integer row, Integer col) -> bool
+    end
+  end
+end

@@ -1,0 +1,63 @@
+module Rubbs
+  module Common
+    module Call
+      module Terminal
+        type face = :modern | :petscii
+
+        type face_line = { digit: String, label: String, keys: Array[String] }
+
+        SETTLE: Float
+
+        WAIT: Integer
+
+        FACES: Hash[face, face_line]
+
+        def self.guess: (Line::Session session) -> face
+
+        def self.flow: (title: String, modern: Flow, petscii: Flow, ?splash: Splash?) -> Flow
+
+        def self.pick: (Line::Session session, String title, Splash? splash) -> face?
+
+        def self.past_splash?: (Line::Session session, Splash splash, face face) -> bool
+
+        def self.terminal_login?: (Line::Session session) -> bool
+
+        def self.only: (face name, Flow steps) -> Flow
+
+        def self.switch: (Line::Session session, face face) -> void
+
+        class Question
+          type choice = face | :none
+
+          TAKE_KEYS: Array[Symbol]
+
+          UNPICK_KEYS: Array[Symbol]
+
+          @session: Line::Session
+
+          @title: String
+
+          @default: face
+
+          @picked: face?
+
+          def initialize: (Line::Session session, String title, ?default: face?) -> void
+
+          def ask: () -> face?
+
+          private
+
+          def changes?: (choice? choice) -> boolish
+
+          def prompt: () -> String
+
+          def question: () -> String
+
+          def choice: (Line::Telnet::key key) -> choice?
+
+          def pick: (choice? choice) -> void
+        end
+      end
+    end
+  end
+end

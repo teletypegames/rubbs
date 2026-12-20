@@ -27,7 +27,7 @@ module Rubbs
         def span(row, col, width)
           out = moves_to(row, col) << RVS_OFF
           pen = Pen.new
-          pen.emit(out, @cells[row][col, width])
+          pen.emit(out, @cells[row][col, width] || [])
           pen.close(out).pack('C*')
         end
 
@@ -43,7 +43,7 @@ module Rubbs
         def patch(positions, order: :nearest)
           out = [HOME, RVS_OFF]
           pen = Pen.new
-          at  = [0, 0]
+          at  = [0, 0] #: cursor_at
           visit_order(positions.uniq, order).each do |row, col|
             at = step_to(out, at, row, col)
             pen.emit(out, [@cells[row][col]])
@@ -155,10 +155,11 @@ module Rubbs
         # +positions+ in the order the cursor visits them, each time the
         # nearest one left.
         def nearest_first(positions)
-          at = [0, 0]
+          at = [0, 0] #: cursor_at
           left = positions.dup
           Array.new(positions.size) do
-            row, col = left.min_by { |r, c| [distance(at, r, c), r, c] }
+            nearest = left.min_by { |r, c| [distance(at, r, c), r, c] } #: position
+            row, col = nearest
             left.delete([row, col])
             at = after(row, col)
             [row, col]
@@ -174,9 +175,9 @@ module Rubbs
         # same place on both, any other move does not, so from there the
         # cursor goes from HOME.
         def step_to(out, at, row, col)
-          if at[2] == :wrapped ? [row, col] != at.first(2) : row + col < distance(at, row, col)
+          if at[2] == :wrapped ? [row, col] != [at[0], at[1]] : row + col < distance(at, row, col)
             out << HOME
-            at = [0, 0]
+            at = [0, 0] #: position
           end
           out.concat(steps(at, row, col))
           after(row, col)

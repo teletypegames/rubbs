@@ -1,0 +1,54 @@
+module Rubbs
+  module Petscii
+    class Encoder
+      module Sgr
+        # The pen while an SGR sequence is read: reverse video with it.
+        type sgr_pen = { bold: bool, dim: bool, fg: ansi_color?, rvs: bool }
+
+        # What one SGR parameter sets of an sgr_pen.
+        type pen_change = Hash[Symbol, bool?]
+
+        @pen: pen
+
+        @rvs: bool
+
+        @color: String?
+
+        SGR_PENS: Hash[Integer, pen_change]
+
+        SGR_FG: Range[Integer]
+
+        SGR_FG_BRIGHT: Range[Integer]
+
+        SGR_EXTENDED: Array[Integer]
+
+        SGR_INDEXED: Integer
+
+        ANSI_WHITE: Integer
+
+        private
+
+        # The encoder's, which it is mixed into.
+        def bytes: (String codes) -> String
+
+        def sgr: (Array[Integer] codes, String out) -> void
+
+        def each_sgr: (Array[Integer] codes) { (Integer code) -> void } -> void
+
+        def extended_length: (Array[Integer] codes, Integer index) -> Integer
+
+        def pen_code: (sgr_pen pen, Integer code) -> void
+
+        def reverse: (bool rvs, String out) -> void
+
+        def recolor: (String out) -> void
+
+        def current_color: () -> String
+
+        def dim_white?: () -> bool
+      end
+
+      include Sgr
+    end
+  end
+end

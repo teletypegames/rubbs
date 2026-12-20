@@ -1,0 +1,24 @@
+module Rubbs
+  module Common
+    module Line
+      class Activity < Data
+        type kind = :section | :door | :board
+
+        attr_reader kind: kind
+
+        attr_reader name: String
+
+        def self.new: (kind: kind, name: String) -> instance
+                    | (kind kind, String name) -> instance
+
+        def to_s: () -> String
+      end
+
+      module Activities
+        attr_accessor activity: Activity?
+
+        def doing: [T] (Activity::kind kind, _ToS name) { () -> T } -> T
+      end
+    end
+  end
+end

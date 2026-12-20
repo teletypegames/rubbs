@@ -188,12 +188,13 @@ module Rubbs
       # Writes the right end of the statusbar: the status block's text and
       # the clock.
       def refresh_status
-        return unless @statusbar
+        statusbar = @statusbar or return
 
-        text  = @status && instance_exec(&@status)
-        clock = Time.now.strftime('%H:%M') if @clock
-        parts = @clock == :before ? [clock, text] : [text, clock]
-        @statusbar.right_text = parts.compact.join(' │ ')
+        status = @status
+        text   = status && instance_exec(&status)
+        clock  = Time.now.strftime('%H:%M') if @clock
+        parts  = @clock == :before ? [clock, text] : [text, clock]
+        statusbar.right_text = parts.compact.join(' │ ')
       end
 
       # Hands the raw line to the block (a file transfer, a gateway) on a

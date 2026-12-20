@@ -1,0 +1,118 @@
+module Rubbs
+  module Petscii
+    module Kit
+      class Chrome
+        # A place of the bar as a board gives it: its key and label, and the
+        # index of the letter that opens it (the first by default).
+        type place_spec = [ Symbol, String ] | [ Symbol, String, Integer ]
+
+        class Place < Data
+          attr_reader key: Symbol
+
+          attr_reader label: String
+
+          attr_reader hotkey: Integer
+
+          attr_reader col: Integer
+
+          def self.new: (Symbol key, String label, Integer hotkey, Integer col) -> instance
+                      | (key: Symbol, label: String, hotkey: Integer, col: Integer) -> instance
+
+          def initialize: (Symbol key, String label, Integer hotkey, Integer col) -> void
+                        | (key: Symbol, label: String, hotkey: Integer, col: Integer) -> void
+
+          def sign: () -> String
+
+          def letter: () -> String
+        end
+
+        class Item < Data
+          attr_reader key: Symbol
+
+          attr_reader label: String
+
+          attr_reader hotkey: Integer
+
+          attr_reader col: Integer
+
+          def self.new: (Symbol key, String label, Integer hotkey, Integer col) -> instance
+                      | (key: Symbol, label: String, hotkey: Integer, col: Integer) -> instance
+
+          def initialize: (Symbol key, String label, Integer hotkey, Integer col) -> void
+                        | (key: Symbol, label: String, hotkey: Integer, col: Integer) -> void
+
+          def sign: () -> String
+
+          def letter: () -> String
+        end
+
+        @title: String
+
+        @gap: Integer
+
+        @places: Array[Place]
+
+        @menu: Array[Item]
+
+        @menu_tab: Symbol?
+
+        @under: Hash[Symbol, Symbol]
+
+        @hotkeys: Hash[String, Symbol]
+
+        @colors: Hash[Symbol, Canvas::color]
+
+        COLORS: Hash[Symbol, Integer]
+
+        attr_reader title: String
+
+        attr_reader places: Array[Place]
+
+        attr_reader menu: Array[Item]
+
+        attr_reader menu_tab: Symbol?
+
+        attr_reader under: Hash[Symbol, Symbol]
+
+        attr_reader hotkeys: Hash[String, Symbol]
+
+        attr_reader colors: Hash[Symbol, Canvas::color]
+
+        attr_reader gap: Integer
+
+        GAP: Integer
+
+        def initialize: (
+          title: _ToS,
+          places: Array[place_spec],
+          ?menu: Array[place_spec],
+          ?menu_tab: Symbol?,
+          ?under: Hash[Symbol, Symbol],
+          ?hotkeys: Hash[String, Symbol],
+          ?colors: Hash[Symbol, Canvas::color],
+          ?gap: Integer
+        ) -> void
+
+        def bar: (Canvas canvas, active: Symbol?, ?cursor: Symbol?) -> void
+
+        def menu_bar: (Canvas canvas, lit: Symbol?, focused: bool) -> void
+
+        def line: (Canvas canvas, Array[Layout::part] parts) -> Integer
+
+        def hint: (Canvas canvas, Array[View::hint_part] parts) -> Integer
+
+        def place: (Symbol? key) -> Place?
+
+        private
+
+        def draw_place: (Canvas canvas, Place place, Canvas::color? color) -> void
+
+        def place_color: (Symbol key, Symbol? active, Symbol? cursor) -> Canvas::color?
+
+        def lay_out_places: (Array[place_spec] places) -> Array[Place]
+
+        def lay_out_menu: (Array[place_spec] menu) -> Array[Item]
+      end
+    end
+  end
+end

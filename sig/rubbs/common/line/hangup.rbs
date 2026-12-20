@@ -1,0 +1,14 @@
+module Rubbs
+  module Common
+    module Line
+      class Hangup < IOError
+        def initialize: (?String message) -> void
+      end
+
+      LINE_DROPPED: Array[singleton(StandardError)]
+
+      class Abort < StandardError
+      end
+    end
+  end
+end

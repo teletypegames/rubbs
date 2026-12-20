@@ -19,17 +19,27 @@ module Rubbs
       class Chrome
         # A place of the menu bar: its +key+, +label+, the index of the letter
         # that opens it, and the column it starts at.
-        Place = Data.define(:key, :label, :hotkey, :col) do
+        class Place < Data.define(:key, :label, :hotkey, :col) # rubocop:disable Style/DataInheritance
+          # The letter that opens it, as the label writes it.
+          def sign
+            label[hotkey] #: String
+          end
+
           # The letter that opens it, lower case.
-          def letter = label[hotkey].downcase
+          def letter = sign.downcase
         end
 
         # A place of the sub-menu: +key+ the section it opens, +label+, the
         # index of its +hotkey+ sign in the label, and the column it starts
         # at.
-        Item = Data.define(:key, :label, :hotkey, :col) do
+        class Item < Data.define(:key, :label, :hotkey, :col) # rubocop:disable Style/DataInheritance
+          # The sign that opens it, as the label writes it.
+          def sign
+            label[hotkey] #: String
+          end
+
           # The sign that opens it, lower case.
-          def letter = label[hotkey].downcase
+          def letter = sign.downcase
         end
 
         # The colours by default:
@@ -85,7 +95,10 @@ module Rubbs
           @menu     = lay_out_menu(menu).freeze
           @menu_tab = menu_tab
           @under    = under.freeze
-          @hotkeys  = hotkeys.merge(@menu.to_h { |i| [i.letter, i.key] }).freeze
+          signs     = @menu.to_h do |i|
+            [i.letter, i.key] #: [String, Symbol]
+          end
+          @hotkeys  = hotkeys.merge(signs).freeze
           @colors   = COLORS.merge(colors).freeze
         end
 
@@ -106,7 +119,7 @@ module Rubbs
               canvas.text(Layout::MENU_ROW, item.col, item.label, @colors[focused ? :menu_focus : :menu_lit], rvs: true)
             else
               canvas.text(Layout::MENU_ROW, item.col, item.label, @colors[:menu])
-              canvas.text(Layout::MENU_ROW, item.col + item.hotkey, item.label[item.hotkey], @colors[:menu_key])
+              canvas.text(Layout::MENU_ROW, item.col + item.hotkey, item.sign, @colors[:menu_key])
             end
           end
         end
@@ -134,7 +147,7 @@ module Rubbs
 
         def draw_place(canvas, place, color)
           canvas.text(Layout::BAR_ROW, place.col - 1, " #{place.label} ", color, rvs: true)
-          canvas.text(Layout::BAR_ROW, place.col + place.hotkey, place.label[place.hotkey], @colors[:key], rvs: true)
+          canvas.text(Layout::BAR_ROW, place.col + place.hotkey, place.sign, @colors[:key], rvs: true)
         end
 
         def place_color(key, active, cursor)
@@ -145,16 +158,22 @@ module Rubbs
         end
 
         def lay_out_places(places)
-          places.each_with_object([]) do |(key, label, hotkey), laid|
-            col = laid.empty? ? @title.length + 1 + @gap : laid.last.col + laid.last.label.length + @gap
-            laid << Place.new(key, label, hotkey || 0, col)
+          col = @title.length + 1 + @gap
+          places.map do |spec|
+            key, label, hotkey = spec
+            place = Place.new(key, label, hotkey || 0, col)
+            col += label.length + @gap
+            place
           end
         end
 
         def lay_out_menu(menu)
-          menu.each_with_object([]) do |(key, label, hotkey), laid|
-            col = laid.empty? ? 0 : laid.last.col + laid.last.label.length + 1
-            laid << Item.new(key, label, hotkey || 0, col)
+          col = 0
+          menu.map do |spec|
+            key, label, hotkey = spec
+            item = Item.new(key, label, hotkey || 0, col)
+            col += label.length + 1
+            item
           end
         end
       end

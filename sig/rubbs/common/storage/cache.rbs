@@ -1,0 +1,75 @@
+module Rubbs
+  module Common
+    module Storage
+      class Cache[K < Hash::_Key, V]
+        @ttl: Numeric
+
+        @max_entries: Integer
+
+        @max_bytes: Integer?
+
+        @size: ^(V value) -> Integer
+
+        @entries: Hash[K, Entry[V]]
+
+        @flights: Hash[K, Flight[V]]
+
+        @bytes: Integer
+
+        @mu: Thread::Mutex
+
+        @landed: Thread::ConditionVariable
+
+        class Entry[V]
+          attr_accessor value: V
+
+          attr_accessor expires: Float
+
+          attr_accessor bytes: Integer
+
+          def initialize: (V value, Float expires, Integer bytes) -> void
+        end
+
+        # value is unset (nil) until the computation lands: #outcome is read
+        # only after done, when either the value or the error is there.
+        class Flight[V]
+          attr_accessor value: V
+
+          attr_accessor error: StandardError?
+
+          attr_accessor done: bool?
+
+          def initialize: () -> void
+
+          def outcome: () -> V
+        end
+
+        def initialize: (ttl: Numeric, max_entries: Integer, ?max_bytes: Integer?, ?size: (^(V value) -> Integer)?) -> void
+
+        def fetch: (K key) { () -> V } -> V
+
+        def refresh: (K key) { () -> V } -> V
+
+        def delete: (K key) -> nil
+
+        def clear: () -> nil
+
+        def size: () -> Integer
+
+        private
+
+        def fly: (K key, Flight[V] flight) { () -> V } -> void
+
+        def fresh: (K key) -> Entry[V]?
+
+        def store: (K key, V value) -> void
+
+        def drop: (K key) -> Entry[V]?
+
+        def bytesize_of: (untyped value) -> Integer
+
+        def monotonic: () -> Float
+      end
+    end
+  end
+end

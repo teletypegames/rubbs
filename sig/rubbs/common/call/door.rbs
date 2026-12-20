@@ -1,0 +1,66 @@
+module Rubbs
+  module Common
+    module Call
+      class Door
+        # A door that is neither a FakeOS nor a Flow: a
+        # Rubbs::Common::Line::Gateway, a lambda.
+        interface _Callable
+          def call: (Line::Session session, context context) -> void
+
+          def is_a?: (Module mod) -> bool
+
+          def respond_to?: (Symbol name, ?boolish include_all) -> bool
+        end
+
+        type program = FakeOS::Definition | Flow | _Callable
+
+        @name: Symbol
+
+        @program: program
+
+        @label: String
+
+        @hint: String?
+
+        @about: String?
+
+        @petscii: program?
+
+        attr_reader name: Symbol
+
+        attr_reader label: String
+
+        attr_reader program: program
+
+        attr_reader hint: String?
+
+        attr_reader about: String?
+
+        attr_reader petscii: program?
+
+        def initialize: (
+          String | Symbol name,
+          program program,
+          ?label: String?,
+          ?hint: String?,
+          ?about: String?,
+          ?petscii: program?
+        ) -> void
+
+        def run: (Line::Session session, ?context context) -> void
+
+        private
+
+        def inside: [T] (Line::Session session) { () -> T } -> T
+
+        def program_for: (Line::Session session) -> program
+
+        def crossed: (Line::Session session, Float started, String result) -> void
+
+        def start: (Line::Session session, context context) -> void
+
+        def run_flow: (Line::Session session, Flow flow, context context) -> String?
+      end
+    end
+  end
+end

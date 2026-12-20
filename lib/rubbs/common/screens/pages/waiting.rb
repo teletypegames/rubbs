@@ -34,14 +34,10 @@ module Rubbs
           # are not run. Returns the answer.
           #
           #   yes = show(Question.new('Dial anyway?')) { |k| { 'y' => true, 'n' => false }[k.to_s.downcase] }
-          def show(page)
+          def show(page, &block)
             answer = over(page) do
               redraw
-              loop do
-                key = wait_key
-                value = block_given? ? yield(key) : key
-                break value unless value.nil?
-              end
+              answer_key(&block)
             end
             redraw
             answer
@@ -58,11 +54,11 @@ module Rubbs
           # [mask]  shown in place of every character (a password), +nil+
           #         to show the text
           def read_line(label = nil, text: '', max: nil, hint: nil, mask: nil)
-            @line = Line.new(label: label, hint: hint, text: text, max: max, mask: mask)
+            line = @line = Line.new(label: label, hint: hint, text: text, max: max, mask: mask)
             redraw
             loop do
-              case @line.key(wait_key)
-              when :done then return @line.text
+              case line.key(wait_key)
+              when :done then return line.text
               when :cancel then return nil
               end
               redraw
@@ -93,9 +89,20 @@ module Rubbs
 
           private
 
+          # The first answer to a key: what the block returns for it that is
+          # not +nil+, or the key itself without a block.
+          def answer_key
+            loop do
+              key = wait_key
+              value = block_given? ? yield(key) : key
+              return value unless value.nil?
+            end
+          end
+
           # Runs the block with +page+ on top, then takes it off however the
           # block ends.
           def over(page)
+            # @type self: Pages
             page.pages = self
             @stack.push(page)
             yield
@@ -103,7 +110,7 @@ module Rubbs
             @stack.pop if @stack.last.equal?(page)
           end
 
-          def timers = self.class.timers.map { |t| [self, t] } + (page ? page.class.timers.map { |t| [page, t] } : [])
+          def timers = [self].product(self.class.timers) + (page ? [page].product(page.class.timers) : [])
 
           # Seconds to wait for a key before the timers are looked at; +nil+
           # (wait for ever) without one.
@@ -111,7 +118,7 @@ module Rubbs
 
           def fire_timers(step)
             timers.each do |owner, timer|
-              id = [owner.object_id, timer.object_id]
+              id = [owner.object_id, timer.object_id] #: [Integer, Integer]
               @fired[id] = @fired.fetch(id, 0.0) + step
               next if @fired[id] < timer.seconds - 0.001
 

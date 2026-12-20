@@ -144,4 +144,9 @@ class SplashTest < Minitest::Test
     assert_raises(ArgumentError) { splash(petscii: Rubbs::Common::Art.parse(tall)) }
     assert splash(petscii: Rubbs::Common::Art.parse(tall), hint: nil)
   end
+
+  def test_a_splash_without_choices_has_no_choice_runs
+    assert_empty splash(choices: nil).choice_runs
+    assert_equal 0, splash(choices: nil).choice_width
+  end
 end

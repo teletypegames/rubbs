@@ -60,9 +60,9 @@ module Rubbs
         # tiers +earned+.
         def progress(account)
           earned = awards(account)
-          facts  = Hash.new { |h, event| h[event] = facts_of(account, event) }
+          facts  = {} #: Hash[String, Array[Fact]]
           @catalog.badges.values.map do |badge|
-            value = value_of(badge, facts, earned)
+            value = value_of(account, badge, facts, earned)
             badge.to_h.merge('value' => value, 'goals' => badge.goals(boards), 'earned' => earned.fetch(badge.key, []))
           end
         end
@@ -107,15 +107,16 @@ module Rubbs
           end
         end
 
-        def value_of(badge, facts, earned)
+        def value_of(account, badge, facts, earned)
           return badge.parts.count { |p| earned.key?(p) } if badge.composite?
-          return earned.key?(badge.key) ? 1 : 0 unless badge.rule
 
-          badge.rule.value(facts[badge.rule.event].grep(badge.rule))
+          rule = badge.rule or return earned.key?(badge.key) ? 1 : 0
+          rule.value((facts[rule.event] ||= facts_of(account, rule.event)).grep(rule))
         end
 
         def award(account, name, badge, board)
-          value = badge.rule.value(facts_of(account, badge.rule.event).grep(badge.rule))
+          rule  = badge.rule #: Rule
+          value = rule.value(facts_of(account, rule.event).grep(rule))
           badge.goals(boards).filter_map do |tier, goal|
             Award.new(badge, tier) if goal.positive? && value >= goal && grant(account, name, badge, tier: tier, board: board)
           end

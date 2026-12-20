@@ -1,0 +1,28 @@
+# The anonymous Data.define class a Data subclass inherits from: RBS cannot
+# name it, so its member constructor stands here as a module the subclass
+# includes, and an explicit super(...) in the subclass's initialize is
+# checked against the members.
+
+module Rubbs
+  module Common
+    module Auth
+      class Identity
+        module Members
+          def initialize: (id: ::Integer?, name: ::String?, roles: ::Array[::String], source: source) -> void
+        end
+
+        include Members
+      end
+    end
+
+    module Central
+      class Actor
+        module Members
+          def initialize: (id: ::Integer?, name: ::String?, roles: ::Array[::String], caller_key: ::String?, face: ::String?) -> void
+        end
+
+        include Members
+      end
+    end
+  end
+end

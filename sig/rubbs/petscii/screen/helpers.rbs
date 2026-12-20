@@ -1,0 +1,72 @@
+module Rubbs
+  module Petscii
+    class Screen
+      module Helpers : ::Object, _Screen
+        # The items of #each_pick given as a callable that is no block (a
+        # Method): called before each round.
+        interface _Items[T]
+          def call: () -> Array[T]
+        end
+
+        @width: Integer
+
+        @cols: Integer
+
+        @rows: Integer
+
+        include Colors
+
+        def alert: (_ToS text, ?color: String) -> Common::Screens::key
+
+        def notice: (_ToS text) -> Common::Screens::key
+
+        def prompt: (_ToS label, ?hint: _ToS?, ?text: _ToS, ?max: Integer?, ?mask: String?) -> String?
+
+        def confirm?: (_ToS question) -> bool
+
+        def number: (_ToS label, Range[Integer] range, ?max: Integer) -> Integer?
+
+        # The keywords of #pick as #each_pick takes them: each a value, or a
+        # block read again each round.
+        type pick_options = {
+          ?empty: (Object & _ToS) | ^() -> _ToS,
+          ?right: String | ^() -> String,
+          ?commands: Hash[String, String] | ^() -> Hash[String, String],
+          ?item_commands: Hash[String, String] | ^() -> Hash[String, String]
+        }
+
+        # The keywords of #pick for one round of #each_pick.
+        type pick_round = {
+          ?empty: Object & _ToS,
+          ?right: String,
+          ?commands: Hash[String, String],
+          ?item_commands: Hash[String, String]
+        }
+
+        # The block gets what #pick answers: the item, or a command's key (or
+        # pair) when there are commands.
+        def each_pick: [T < Object] (
+          _ToS heading,
+          Array[T] | ^() -> Array[T] | (Object & _Items[T]) items,
+          ?label: Symbol | ^(T item) -> _ToS,
+          ?empty: (Object & _ToS) | ^() -> _ToS,
+          ?right: String | ^() -> String,
+          ?commands: Hash[String, String] | ^() -> Hash[String, String],
+          ?item_commands: Hash[String, String] | ^() -> Hash[String, String]
+        ) { (T | String | [ String, T ] picked) -> void } -> nil
+
+        def markdown: (_ToS text, ?width: Integer, ?indent: Integer) -> Array[String]
+
+        def qr: (_ToS text) -> Array[String]?
+
+        private
+
+        def listed: [T] (Array[T] | ^() -> Array[T] | (Object & _Items[T]) items) -> Array[T]
+
+        def qr_code: (_ToS text) -> Array[String]?
+      end
+
+      include Helpers
+    end
+  end
+end

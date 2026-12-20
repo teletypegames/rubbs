@@ -143,10 +143,12 @@ module Rubbs
         end
 
         def handle(key)
-          @goal = nil unless ROW_MOVES.key?(key) || PAGE_MOVES.key?(key)
+          rows  = ROW_MOVES[key]
+          pages = PAGE_MOVES[key]
+          @goal = nil unless rows || pages
           return if @buffer.edit(key)
-          return vertical(ROW_MOVES[key]) if ROW_MOVES.key?(key)
-          return vertical(PAGE_MOVES[key] * @height) if PAGE_MOVES.key?(key)
+          return vertical(rows) if rows
+          return vertical(pages * @height) if pages
 
           row_key(key)
         end
@@ -155,7 +157,10 @@ module Rubbs
         def row_key(key)
           layout = self.layout
           row    = current_row(layout)
-          pos    = { home: layout.rows[row][1], end: layout.row_end(row) }[key]
+          pos    = case key
+                   when :home then layout.rows[row][1]
+                   when :end then layout.row_end(row)
+                   end
           @buffer.place(@buffer.line, pos) if pos
         end
 
@@ -163,10 +168,10 @@ module Rubbs
         def vertical(delta)
           layout = self.layout
           now    = current_row(layout)
-          @goal ||= @buffer.pos - layout.rows[now][1]
+          goal   = (@goal ||= @buffer.pos - layout.rows[now][1])
           target = (now + delta).clamp(0, layout.rows.size - 1)
           line, start, = layout.rows[target]
-          @buffer.place(line, [start + @goal, layout.row_end(target)].min)
+          @buffer.place(line, [start + goal, layout.row_end(target)].min)
         end
 
         def layout = Layout.new(@buffer.lines, @width)
@@ -187,7 +192,8 @@ module Rubbs
           @session.write(@chrome.question)
           key = @screen.key
           @session.write(@chrome.hints)
-          { 's' => :save, 'q' => :quit }[key.to_s.downcase]
+          endings = { 's' => :save, 'q' => :quit } #: Hash[String, ending]
+          endings[key.to_s.downcase]
         end
 
         # Draws the rows that changed, the count and the cursor, with the
@@ -212,8 +218,7 @@ module Rubbs
         # The bytes that draw screen row +index+ of the text, the layout row
         # +row+ (+nil+ past the end); nothing when it shows already.
         def paint_row(index, row)
-          line, start, stop = row
-          text = fit(@screen.cells(line.nil? ? '' : @buffer.lines[line][start, [stop - start, @width].min]), @width)
+          text = fit(@screen.cells(row_text(row)), @width)
           return '' if @shown[index] == text
 
           @shown[index] = text
@@ -222,7 +227,16 @@ module Rubbs
           out
         end
 
-        def fit(text, width) = text[0, width].ljust(width)
+        # The text of the layout row +row+, at most the width; empty past
+        # the end (+nil+).
+        def row_text(row)
+          return '' unless row
+
+          line, start, stop = row
+          @buffer.lines[line][start, [stop - start, @width].min] #: String
+        end
+
+        def fit(text, width) = text[0, width].to_s.ljust(width)
       end
     end
   end

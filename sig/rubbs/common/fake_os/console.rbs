@@ -1,0 +1,76 @@
+module Rubbs
+  module Common
+    module FakeOS
+      class Console
+        # What a Console needs of the line it runs on: a Rubbs::Common::Line::Session.
+        interface _Line
+          def write: (String data) -> void
+
+          def readline: () -> String?
+
+          def term_cols: () -> Integer?
+
+          def term_rows: () -> Integer?
+        end
+
+        @session: _Line
+
+        @definition: Definition
+
+        @ctx: context
+
+        @colors: colors
+
+        @running: bool
+
+        attr_reader ctx: context
+
+        attr_reader session: _Line
+
+        attr_reader definition: Definition
+
+        def initialize: (_Line session, Definition definition, context context) -> void
+
+        def run: () -> void
+
+        def puts: (?_ToS text, ?style: Symbol) -> void
+
+        def print: (?_ToS text, ?delay: seconds?, ?style: Symbol, ?newline: Integer) -> void
+
+        def type: (_ToS text, ?style: Symbol, ?cps: seconds, ?newline: Integer) -> void
+
+        def newline: (?Integer count) -> void
+
+        def cls: () -> void
+
+        def pause: (seconds? seconds) -> void
+
+        def banner: (String text, ?style: Symbol) -> void
+
+        def big_banner: (String text, ?style: Symbol, ?font: String) -> void
+
+        def memtest: (Integer kilobytes, ?step: Integer, ?delay: seconds, ?label: String) -> void
+
+        def cols: () -> Integer
+
+        def rows: () -> Integer
+
+        def halt: () -> void
+
+        private
+
+        def run_shell: () -> void
+
+        def dispatch: (String input) -> void
+
+        def resolve_prompt: () -> String
+
+        def color: (Symbol role) -> String
+
+        def reset: () -> String
+
+        def sleep_for: (seconds? seconds) -> void
+      end
+    end
+  end
+end

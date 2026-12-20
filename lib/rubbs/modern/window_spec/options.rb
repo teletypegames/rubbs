@@ -12,8 +12,8 @@ module Rubbs
         def options(context)
           send(:"#{@type}_options", context).merge(
             title:  resolve(:title, context).to_s,
-            width:  measure(:width, context, context.cols),
-            height: measure(:height, context, context.rows)
+            width:  measure(:width, context, context.app.cols),
+            height: measure(:height, context, context.app.rows)
           ).compact
         end
 
@@ -33,7 +33,7 @@ module Rubbs
             submit_label: resolve(:submit_label, context),
             cancel_label: resolve(:cancel_label, context),
             on_submit:    submit_callback(context),
-            on_cancel:    (->(_form) { context.instance_exec(&@attrs[:on_cancel]) } if @attrs[:on_cancel])
+            on_cancel:    (->(_form) { run_in(context, @attrs[:on_cancel]) } if @attrs[:on_cancel])
           }
         end
 
@@ -48,19 +48,19 @@ module Rubbs
             close_button:  resolve(:close_button, context),
             close_label:   resolve(:close_label, context),
             **item_callbacks(context)
-          }
+          } #: master_detail_options
         end
 
         def item_callbacks(context)
           meta, pick = @attrs.values_at(:meta, :on_pick)
           {
             bottom_meta: (meta_callback(meta, context) if meta),
-            on_activate: (->(item, _window) { context.instance_exec(item, &pick) } if pick)
+            on_activate: (->(item, _window) { run_in(context, pick, item) } if pick)
           }
         end
 
         def meta_callback(meta, context)
-          meta.is_a?(Proc) ? ->(item) { context.instance_exec(item, &meta).to_s } : ->(_item) { meta.to_s }
+          meta.is_a?(Proc) ? ->(item) { run_in(context, meta, item).to_s } : ->(_item) { meta.to_s }
         end
 
         def stream_options(context)
@@ -69,7 +69,7 @@ module Rubbs
             placeholder:   resolve(:placeholder, context),
             buffer_size:   resolve(:buffer_size, context),
             on_submit:     stream_submit(context),
-            on_poll:       (->(_app) { context.instance_exec(&@attrs[:on_poll]) } if @attrs[:on_poll]),
+            on_poll:       (->(_app) { run_in(context, @attrs[:on_poll]) } if @attrs[:on_poll]),
             close_button:  resolve(:close_button, context),
             close_label:   resolve(:close_label, context)
           }
@@ -81,7 +81,7 @@ module Rubbs
 
           lambda do |text, _app|
             context.kept = false
-            context.instance_exec(text, &submit)
+            run_in(context, submit, text)
             context.kept ? :keep : nil
           end
         end
@@ -89,9 +89,10 @@ module Rubbs
         def label_callback(context)
           label = @attrs[:label]
           case label
-          when nil    then lambda(&:to_s)
+          when nil
+            :to_s.to_proc #: ^(item) -> String
           when Symbol then ->(item) { item.public_send(label).to_s }
-          else ->(item) { context.instance_exec(item, &label).to_s }
+          else ->(item) { run_in(context, label, item).to_s }
           end
         end
 
@@ -100,7 +101,8 @@ module Rubbs
           return ->(_item, _width) { [] } unless detail
 
           lambda do |item, width|
-            Array(context.instance_exec(item, width, &detail)).flat_map { |line| fit(line.to_s, width) }
+            lines = Array(run_in(context, detail, item, width)) #: Array[untyped]
+            lines.flat_map { |line| fit(line.to_s, width) }
           end
         end
 
@@ -109,26 +111,26 @@ module Rubbs
         end
 
         def resolved_list_width(context)
-          value = resolve(:list_width, context)
-          value.is_a?(Rational) ? (context.cols * value).to_i : value
+          value = resolve(:list_width, context) #: Integer | Rational | nil
+          value.is_a?(Rational) ? (context.app.cols * value).to_i : value
         end
 
         def action_descriptor(action, context)
           run = action[:run]
           action.except(:run).merge(on_click: lambda do |window|
             item = window.list_widget.selected_item
-            context.instance_exec(item, &run) if run && (item || run.arity.zero?)
+            run_in(context, run, item) if run && (item || run.arity.zero?)
             :keep
-          end)
+          end) #: Windows::ButtonBar::descriptor
         end
 
         def button_descriptor(button, context)
           run = button[:run]
           button.except(:run).merge(on_click: lambda do |_window|
             context.kept = false
-            context.instance_exec(&run) if run
+            run_in(context, run) if run
             context.kept ? :keep : nil
-          end)
+          end) #: Windows::ButtonBar::descriptor
         end
 
         def submit_callback(context)
@@ -137,10 +139,12 @@ module Rubbs
 
           lambda do |values, form|
             context.kept = false
-            result = context.instance_exec(values, &submit)
-            return refuse(form, @errors[result]) if result.is_a?(Symbol) && @errors.key?(result)
-
-            context.kept ? :keep : :close
+            result = run_in(context, submit, values)
+            if result.is_a?(Symbol) && @errors.key?(result)
+              refuse(form, @errors[result])
+            else
+              context.kept ? :keep : :close
+            end
           rescue Refused => e
             refuse(form, e.message)
           end
@@ -152,12 +156,14 @@ module Rubbs
         end
 
         def resolve_fields(context)
-          prefilled = @attrs[:prefill] ? Hash(resolve(:prefill, context)).transform_keys(&:to_sym) : {}
+          prefilled = {} #: Hash[Symbol, untyped]
+          prefilled = Hash(resolve(:prefill, context)).transform_keys(&:to_sym) if @attrs[:prefill]
           @fields.map do |field|
             value = field[:value]
-            value = context.instance_exec(&value) if value.is_a?(Proc)
+            value = run_in(context, value) if value.is_a?(Proc)
             value = prefilled[field[:key]] if value.nil? && prefilled.key?(field[:key])
-            field.merge(value: value)
+            resolved = field.merge(value: value) #: Windows::Form::field
+            resolved
           end
         end
       end

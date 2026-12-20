@@ -1,0 +1,153 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        # A file of a batch: its name, its bytes and, when given, its time.
+        type file = [_ToS, _ToS] | [_ToS, _ToS, Time?]
+
+        ZPAD: Integer
+
+        ZDLE: Integer
+
+        ZBIN: Integer
+
+        ZHEX: Integer
+
+        ZBIN32: Integer
+
+        XON: Integer
+
+        ZRQINIT: Integer
+
+        ZRINIT: Integer
+
+        ZACK: Integer
+
+        ZFILE: Integer
+
+        ZSKIP: Integer
+
+        ZNAK: Integer
+
+        ZABORT: Integer
+
+        ZFIN: Integer
+
+        ZRPOS: Integer
+
+        ZDATA: Integer
+
+        ZEOF: Integer
+
+        ZFERR: Integer
+
+        ZCRC: Integer
+
+        ZCAN: Integer
+
+        ZCRCE: Integer
+
+        ZCRCG: Integer
+
+        ZCRCW: Integer
+
+        CANFC32: Integer
+
+        ZCBIN: Integer
+
+        SUBPACKET: Integer
+
+        ABORT: String
+
+        RZ_COMMAND: String
+
+        HEX_HEADER: String
+
+        BIN_HEADER: String
+
+        OVER_AND_OUT: String
+
+        FILE_MODE: String
+
+        TELNET_IAC: String
+
+        CRC16_POLY: Integer
+
+        CRC16_TOP: Integer
+
+        CRC16_MASK: Integer
+
+        CRC16_SIZE: Integer
+
+        CRC32_SIZE: Integer
+
+        ESCAPED_C0: Range[Integer]
+
+        ESCAPED_C1: Range[Integer]
+
+        ZDLE_XOR: Integer
+
+        ZRUB0: Integer
+
+        ZRUB0_VALUE: Integer
+
+        ZRUB1: Integer
+
+        ZRUB1_VALUE: Integer
+
+        HEADER_SIZE: Integer
+
+        HEX_DIGITS: Integer
+
+        HEX_HEADER_RE: Regexp
+
+        CANCEL_KEYS: Array[Integer]
+
+        CANCEL_COUNT: Integer
+
+        FILE_TRIES: Integer
+
+        WAIT: Integer
+
+        ANSWER_WAIT: Integer
+
+        FIN_WAIT: Integer
+
+        RESTARTS: Integer
+
+        BUDGET_FACTOR: Integer
+
+        MAX_PENDING: Integer
+
+        ZDLE_VALUES: Hash[Integer, Integer]
+
+        class Header
+          attr_accessor type: Integer
+
+          attr_accessor bytes: Array[Integer]
+
+          def initialize: (Integer type, Array[Integer] bytes) -> void
+
+          def position: () -> Integer
+
+          def flags: () -> Integer?
+        end
+
+        class Cancelled < StandardError
+        end
+
+        class Timeout < StandardError
+        end
+
+        class Hangup < StandardError
+        end
+
+        def self?.send_files: (_RawLine session, Array[file] files, ?wait: Integer | Float, ?telnet: bool) -> outcome
+
+        def self?.crc16: (String bytes, ?Integer crc) -> Integer
+
+        def self?.escape: (String bytes) -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,91 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Reader < Window
+        # The text: its lines, or what makes them for a width.
+        type lines = Array[_ToS] | ^(Integer width) -> Array[_ToS]? | (Object & _Lines)
+
+        # What makes the lines given as a callable that is no block (a
+        # Method): called with the width.
+        interface _Lines
+          def call: (Integer width) -> Array[_ToS]?
+        end
+
+        # What says where the reader is, from the text's view.
+        type where = ^(Widgets::ScrollView view) -> _ToS
+
+        # What a key of the reader's own runs.
+        type on_key = ^(Reader reader, Widgets::Event::key_name key) -> void
+
+        # The options of ::new.
+        type options = {
+          lines: lines,
+          where: where?,
+          actions: Array[ButtonBar::descriptor],
+          max_width: Integer?,
+          width: Integer?,
+          height: Integer?,
+          maximizable: bool,
+          on_key: Hash[Widgets::Event::key_name, on_key]
+        }
+
+        # A value of the options, or the title.
+        type option = lines | where | Array[ButtonBar::descriptor] | Integer | bool | Hash[Widgets::Event::key_name, on_key] | _ToS | nil
+
+        @options: options
+
+        @view: Widgets::ScrollView
+
+        @where: Widgets::Label
+
+        @buttons: Array[ButtonBar::descriptor]
+
+        @bar: ButtonBar::bar
+
+        @filled_width: Integer?
+
+        OPTIONS: Hash[Symbol, option]
+
+        def self.open: (Application app, **option) -> Reader
+
+        attr_reader view: Widgets::ScrollView
+
+        def initialize: (app: Application, title: _ToS, **option options) -> void
+
+        def attach: () -> self
+
+        def resizable?: () -> bool
+
+        def jump: (Integer index) -> self
+
+        def handle_event: (Widgets::Event event) -> Widgets::outcome
+
+        def reload: () -> self
+
+        def lines=: (lines lines) -> void
+
+        def normal_rect: () -> Window::rect
+
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        def render: (FrameBuffer frame) -> void
+
+        private
+
+        def buttons: () -> Array[ButtonBar::descriptor]
+
+        def build: () -> void
+
+        def place_widgets: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        def fill: () -> void
+
+        def lines_of: (lines source, Integer width) -> Array[_ToS]
+
+        def max_scroll: () -> Integer
+
+        def where: () -> _ToS
+      end
+    end
+  end
+end

@@ -19,7 +19,7 @@ module Rubbs
       module Check
         # One thing out of shape: the +rule+'s name, the +path+ it is about
         # (relative to the board) and what is wrong.
-        Finding = Struct.new(:rule, :path, :message) do
+        class Finding < Struct.new(:rule, :path, :message) # rubocop:disable Style/StructInheritance
           # <tt>path: message (rule)</tt>.
           def to_s = "#{path}: #{message} (#{rule})"
         end
@@ -133,7 +133,7 @@ module Rubbs
           def full_path(path) = File.join(@root, path)
 
           # The board's Ruby code: +bbs.rb+ and everything under +lib+.
-          def ruby_files = [*('bbs.rb' if file?('bbs.rb')), *glob('lib/**/*.rb')]
+          def ruby_files = ['bbs.rb'].select { |path| file?(path) } + glob('lib/**/*.rb')
 
           # The Rubbs.board line of a +bbs.rb+: the title, the domain, the slug.
           DECLARATION = /^(?:board\s*=\s*)?Rubbs\.board\s+(['"])(.+?)\1(?:\s*,\s*([A-Z]\w*))?(?:\s*,\s*slug:\s*(['"])(.+?)\4)?/
@@ -150,12 +150,15 @@ module Rubbs
 
           # The technical name: the declared slug, else the title's.
           def slug
+            slug = declaration[:slug]
+            return slug if slug
+
             title = declaration[:title]
-            declaration[:slug] || (title && BoardDefinition.slug(title))
+            BoardDefinition.slug(title) if title
           end
 
           # The prefix of the board's environment variables.
-          def env_prefix = slug && "#{slug.upcase.tr('-', '_')}_"
+          def env_prefix = slug&.then { |name| "#{name.upcase.tr('-', '_')}_" }
         end
 
         # The camel-case class name of the file +path+ (<tt>feed_model.rb</tt> →

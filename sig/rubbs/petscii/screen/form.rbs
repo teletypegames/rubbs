@@ -1,0 +1,45 @@
+module Rubbs
+  module Petscii
+    class Screen
+      class Form
+        class Field < Data
+          attr_reader key: Symbol
+
+          attr_reader label: String
+
+          attr_reader hint: _ToS?
+
+          attr_reader max: Integer?
+
+          attr_reader mask: String?
+
+          attr_reader required: bool
+
+          def self.new: (Symbol key, String label, _ToS? hint, Integer? max, String? mask, bool required) -> instance
+                      | (key: Symbol, label: String, hint: _ToS?, max: Integer?, mask: String?, required: bool) -> instance
+
+          def initialize: (Symbol key, String label, _ToS? hint, Integer? max, String? mask, bool required) -> void
+                        | (key: Symbol, label: String, hint: _ToS?, max: Integer?, mask: String?, required: bool) -> void
+        end
+
+        @fields: Array[Field]
+
+        attr_reader fields: Array[Field]
+
+        def initialize: () ?{ (Form form) [self: Form] -> void } -> void
+
+        def field: (Symbol key, ?_ToS? label, ?hint: _ToS?, ?max: Integer?, ?mask: String?, ?required: bool) -> Array[Field]
+      end
+
+      module Forms : ::Object, _Screen
+        include Colors
+
+        def form: () { (Form form) [self: Form] -> void } -> Hash[Symbol, String?]?
+
+        def info: (_ToS text) -> Common::Screens::key
+      end
+
+      include Forms
+    end
+  end
+end

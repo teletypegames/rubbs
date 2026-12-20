@@ -1,0 +1,12 @@
+module Rubbs
+  module Common
+    module Central
+      # What a service answers: a JSON object, its +result+ and whatever the op adds.
+      type answer = ::Hash[::String, json]
+
+      UNAVAILABLE: Hash[String, String]
+
+      RESERVED: Array[String]
+    end
+  end
+end

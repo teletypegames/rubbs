@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Line
+      class Notice < Data
+        attr_reader text: String
+
+        attr_reader title: String
+
+        def self.new: (text: String, title: String) -> instance
+                    | (String text, String title) -> instance
+      end
+
+      # A line that can say who its caller is.
+      interface _Identified
+        def identity: () -> top
+      end
+
+      module Notices : _Identified
+        @notices: Array[Notice]?
+
+        def notice: (_ToS text, ?title: _ToS) -> nil
+
+        def take_notices: () -> Array[Notice]
+      end
+    end
+  end
+end

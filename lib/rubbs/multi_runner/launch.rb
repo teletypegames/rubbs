@@ -51,7 +51,8 @@ module Rubbs
       end
 
       def environment
-        extra = @settings.fetch('env', {}).to_h { |key, value| [key.to_s, value.to_s] }
+        none  = {} #: Hash[String, untyped]
+        extra = @settings.fetch('env', none).to_h { |key, value| [key.to_s, value.to_s] }
         own   = { 'BBS_PORT' => port.to_s, 'BBS_MAX_SESSIONS' => max_sessions.to_s }
         own['BBS_DRAIN_SECONDS'] = '0' unless drains?
         own.merge(extra)
@@ -63,11 +64,11 @@ module Rubbs
       # one has ended. Says so (Output::WAITING_LINE) when it has to wait.
       def hold_lock
         FileUtils.mkdir_p('data')
-        @lock = File.open(File.join('data', LOCK_FILE), File::RDWR | File::CREAT, 0o644)
-        return if @lock.flock(File::LOCK_EX | File::LOCK_NB)
+        lock = @lock = File.open(File.join('data', LOCK_FILE), File::RDWR | File::CREAT, 0o644)
+        return if lock.flock(File::LOCK_EX | File::LOCK_NB)
 
         $stderr.write("#{Output::WAITING_LINE}\n")
-        @lock.flock(File::LOCK_EX)
+        lock.flock(File::LOCK_EX)
       end
     end
   end

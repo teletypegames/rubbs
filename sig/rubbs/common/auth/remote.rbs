@@ -1,0 +1,35 @@
+module Rubbs
+  module Common
+    module Auth
+      class Remote
+        @client: Central::Client
+
+        @timeout: Web::HTTP::seconds
+
+        TIMEOUT: ::Integer
+
+        attr_reader client: Central::Client
+
+        def initialize: (?::_ToS? url, ?aud: ::_ToS?, ?timeout: Web::HTTP::seconds, ?client: Central::Client?) -> void
+
+        def known?: (::_ToS name) -> bool
+
+        def account_state: (::_ToS name) -> (:known | :unknown | :unavailable)
+
+        def look_alike?: (::_ToS name) -> bool
+
+        def log_in: (::_ToS name, ::String password, caller_key: ::String) -> (Identity | ::Symbol)
+
+        def register: (::_ToS name, ::String password, ?::String confirm) -> (Identity | ::Symbol)
+
+        def change_password: (::_ToS name, ::String old, ::String fresh, caller_key: ::String) -> ::Symbol
+
+        private
+
+        def account: (::String op, **::_ToS fields) -> (Identity | ::Symbol)
+
+        def ask: (::String op, **::_ToS fields) -> Central::answer
+      end
+    end
+  end
+end

@@ -53,7 +53,9 @@ module Rubbs
           {
             widgets: widgets,
             primary: pairs.find { |d, _| d[:primary] }&.last,
-            by_key:  pairs.select { |d, _| d[:key] }.to_h { |d, w| [d[:key], w] }
+            by_key:  pairs.select { |d, _| d[:key] }.to_h do |d, w|
+              [d[:key], w] #: [Symbol, Widgets::Button]
+            end
           }
         end
 
@@ -64,8 +66,9 @@ module Rubbs
         def self.place(window, widgets, descriptors)
           default = descriptors.length == 1 ? :center : :right
           groups  = widgets.each_index.group_by { |i| descriptors[i][:align] || default }
-          %i[left right center].each do |align|
-            row = widgets.values_at(*groups.fetch(align, []))
+          aligns  = %i[left right center] #: Array[Widgets::align]
+          aligns.each do |align|
+            row = widgets.values_at(*groups.fetch(align, [])) #: Array[Widgets::Button]
             lay_out(row, start(window.bounds, align, row), window.bounds.y + window.bounds.height - 2)
           end
         end
@@ -73,7 +76,7 @@ module Rubbs
         # The column the +row+ of buttons aligned +align+ starts at in
         # +bounds+.
         def self.start(bounds, align, row)
-          total = [row.sum { |w| width(w) + 1 } - 1, 0].max
+          total = [row.sum { |w| width(w) + 1 } - 1, 0].max #: Integer
           case align
           when :left  then bounds.x + 2
           when :right then bounds.x + bounds.width - 1 - total

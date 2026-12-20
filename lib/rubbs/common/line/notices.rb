@@ -22,7 +22,8 @@ module Rubbs
         # Keeps +text+ titled +title+ to tell the caller at the next screen.
         # Returns +nil+.
         def notice(text, title: 'Notice')
-          (@notices ||= []) << Notice.new(text: text.to_s, title: title.to_s)
+          kept = (@notices ||= []) #: Array[Notice]
+          kept << Notice.new(text: text.to_s, title: title.to_s)
           nil
         end
 

@@ -29,7 +29,7 @@ module Rubbs
           @style  = style
           @width  = width_of(menu)
           @height = menu.items.size + 2
-          @x      = [menu.x.to_i, bar.x + bar.width - @width].min.clamp(1..)
+          @x      = [menu.x.to_i, bar.x + bar.width - @width].min.clamp(1..) #: Integer
           @y      = bar.y + 1
         end
 

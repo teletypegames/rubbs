@@ -1,0 +1,50 @@
+module Rubbs
+  module Common
+    module Auth
+      class Directory
+        module Sysop
+          class Entry < Data
+            attr_reader id: ::Integer
+
+            attr_reader name: ::String
+
+            attr_reader roles: ::Array[::String]
+
+            attr_reader created_at: ::String
+
+            attr_reader last_seen_at: ::String?
+
+            attr_reader banned_at: ::String?
+
+            attr_reader banned_by: ::String?
+
+            attr_reader ban_reason: ::String?
+
+            def self.new: (id: ::Integer, name: ::String, roles: ::Array[::String], created_at: ::String, last_seen_at: ::String?, banned_at: ::String?, banned_by: ::String?, ban_reason: ::String?) -> instance
+
+            def banned?: () -> bool
+          end
+
+          def ban: (::_ToS name, by: ::_ToS, ?reason: ::_ToS?) -> (:ok | :unknown)
+
+          def unban: (::_ToS name, by: ::_ToS) -> (:ok | :unknown)
+
+          def accounts: (?::String? query) -> ::Array[Entry]
+
+          def entry: (::_ToS name) -> Entry?
+
+          private
+
+          # The directory's: the time, as an account keeps it.
+          def now: () -> ::String
+
+          def banned: (AccountModel account) -> :banned
+
+          def entry_of: (AccountModel account, ::Array[::String] roles) -> Entry
+
+          def matching: (::Array[Entry] list, ::String query) -> ::Array[Entry]
+        end
+      end
+    end
+  end
+end

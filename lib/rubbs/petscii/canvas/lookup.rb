@@ -53,12 +53,7 @@ module Rubbs
         #
         #   Rubbs::Petscii::Canvas.plain('Café “Ö”', :lower)   # => 'Cafe "O"'
         def plain(text, charset = :upper)
-          text.to_s.each_char.map do |c|
-            next c if glyph?(c, charset)
-
-            near = Petscii.plain(c)
-            near.each_char.all? { |n| glyph?(n, charset) } ? near : '?'
-          end.join
+          text.to_s.each_char.map { |c| plain_char(c, charset) }.join
         end
 
         # The colour code of +color+: a code as it is (a key of RGB), an SGR
@@ -76,9 +71,26 @@ module Rubbs
         end
 
         # The code of the C64 colour nearest to +rgb+, [red, green, blue].
-        def nearest(rgb) = RGB.min_by { |_, c| c.zip(rgb).sum { |a, b| (a - b)**2 } }.first
+        def nearest(rgb)
+          nearest = RGB.min_by { |_, c| squared_distance(c, rgb) } #: [Integer, rgb]
+          nearest.first
+        end
 
         private
+
+        # One character as ::plain writes it in +charset+.
+        def plain_char(char, charset)
+          return char if glyph?(char, charset)
+
+          near = Petscii.plain(char)
+          near.each_char.all? { |n| glyph?(n, charset) } ? near : '?'
+        end
+
+        # The sum of the squared differences of two RGB colours.
+        def squared_distance(rgb, other)
+          pairs = rgb.zip(other) #: Array[[Integer, Integer]]
+          pairs.sum { |a, b| (a - b)**2 }
+        end
 
         def lower_code(ch)
           return [LOWER_GLYPHS_REVERSED[ch], true] if LOWER_GLYPHS_REVERSED.key?(ch)

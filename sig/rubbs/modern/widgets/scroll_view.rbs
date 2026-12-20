@@ -1,0 +1,39 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class ScrollView < Widget
+        @lines: Array[_ToS]
+
+        @scroll: Integer
+
+        include Drawing
+
+        attr_accessor lines: Array[_ToS]
+
+        attr_accessor scroll: Integer
+
+        def initialize: (?lines: Array[_ToS], **Widget::option kw) -> void
+
+        def focusable?: () -> true
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> (:handled | nil)
+
+        private
+
+        def max_scroll: () -> Integer
+
+        def target_of: (Event::key_name? name) -> Integer?
+
+        def scroll_to: (Integer top) -> :handled
+
+        def draw_row: (FrameBuffer frame, Integer row) -> void
+
+        def draw_scrollbar: (FrameBuffer frame) -> void
+
+        def thumb_row: () -> Integer
+      end
+    end
+  end
+end

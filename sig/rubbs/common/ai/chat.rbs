@@ -1,0 +1,41 @@
+module Rubbs
+  module Common
+    module AI
+      class Chat
+        @persona: Persona
+
+        @client: Client
+
+        @history: Integer
+
+        @key: Symbol
+
+        @filter: Regexp?
+
+        @options: options
+
+        PLAIN_TEXT: Regexp
+
+        def initialize: (
+          persona: Persona,
+          client: Client,
+          ?history: Integer,
+          ?key: Symbol,
+          ?filter: Regexp?,
+          ?options: options
+        ) -> void
+
+        # +ctx+ is the caller's context: a Hash keeps the history, anything else keeps none.
+        def reply: (_ToS text, ?top ctx, ?facts: String?, ?fallback: String?) ?{ (String piece) -> void } -> String
+
+        private
+
+        def think: (String text, top ctx, String? facts) ?{ (String piece) -> void } -> String?
+
+        def listen: (Array[message] messages, String reply) ?{ (String piece) -> void } -> void
+
+        def remember: (Array[message] history, String text, String? reply) -> String?
+      end
+    end
+  end
+end

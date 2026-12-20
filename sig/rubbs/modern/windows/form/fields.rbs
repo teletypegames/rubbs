@@ -1,0 +1,74 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Form < Window
+        class Field
+          type kind = :input | :textarea | :checkbox
+
+          @descriptor: field
+
+          @key: Symbol
+
+          @widget: Widgets::Widget
+
+          attr_reader key: Symbol
+
+          attr_reader widget: Widgets::Widget
+
+          def self.for: (field descriptor) -> Field
+
+          def initialize: (field descriptor) -> void
+
+          def widgets: () -> Array[Widgets::Widget]
+
+          def height: () -> Integer
+
+          def grows?: () -> bool
+
+          def labelled?: () -> bool
+
+          def value: () -> (String | bool)
+
+          def place: (Integer x, Integer width, Integer y, Integer rows, Integer label_width) -> void
+
+          # Each kind makes its own widget.
+          private def build: () -> Widgets::Widget
+        end
+
+        class InputField < Field
+          @label: Widgets::Label?
+
+          def widgets: () -> Array[Widgets::Widget]
+
+          def labelled?: () -> bool
+
+          def place: (Integer x, Integer width, Integer y, Integer rows, Integer label_width) -> void
+
+          private
+
+          def build: () -> Widgets::TextInput
+        end
+
+        class TextAreaField < Field
+          def height: () -> Integer
+
+          def grows?: () -> bool
+
+          def place: (Integer x, Integer width, Integer y, Integer rows, Integer label_width) -> void
+
+          private
+
+          def build: () -> Widgets::TextArea
+        end
+
+        class CheckboxField < Field
+          def value: () -> bool
+
+          private
+
+          def build: () -> Widgets::Checkbox
+        end
+      end
+    end
+  end
+end

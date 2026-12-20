@@ -86,7 +86,8 @@ module Rubbs
           return nil unless event.key? && enabled
           return send(KEYS[event.key]) if KEYS.key?(event.key)
 
-          event.char? ? insert(event.key) : nil
+          key = event.key
+          event.char? && key.is_a?(String) ? insert(key) : nil
         end
 
         private
@@ -134,7 +135,10 @@ module Rubbs
           changed
         end
 
-        def submit = @on_submit ? @on_submit.call(@value, self) || :handled : :handled
+        def submit
+          on_submit = @on_submit
+          on_submit ? on_submit.call(@value, self) || :handled : :handled
+        end
 
         def insert(char)
           return :handled unless @value.length < @max_length

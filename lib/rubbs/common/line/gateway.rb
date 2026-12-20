@@ -170,16 +170,19 @@ module Rubbs
         def cross(session)
           report  = Report.new(connected: false, received: 0)
           started = monotonic
-          remote  = connect(session, report) or return
-          raise IOError, 'the caller hung up' if carry(session, remote, report)
+          begin
+            remote = connect(session, report) or return
+            raise IOError, 'the caller hung up' if carry(session, remote, report)
 
-          back(session, "#{Modern::Ansi::RESET}#{Modern::Ansi::CRLF * 2}  #{@name} hung up. Press a key to return.")
-        ensure
-          crossed(report, started) if report
-          yield report if block_given? && report
+            back(session, "#{Modern::Ansi::RESET}#{Modern::Ansi::CRLF * 2}  #{@name} hung up. Press a key to return.")
+          ensure
+            crossed(report, started)
+            yield report if block_given?
+          end
         end
 
         def crossed(report, started)
+          # @type var facts: Hash[Symbol, String | Integer]
           facts = { door: @name, host: "#{@host}:#{@port}", seconds: (monotonic - started).round }
           facts[:by] = report.hung_up.to_s if report.hung_up
           Rubbs.log('door', 'crossed', **facts, result: report.connected ? 'ok' : 'failed')
@@ -217,7 +220,8 @@ module Rubbs
 
         def open_socket(ip)
           socket = Socket.tcp(ip, @port, connect_timeout: @connect_timeout)
-          error  = socket.getsockopt(Socket::SOL_SOCKET, Socket::SO_ERROR).int
+          option = socket.getsockopt(Socket::SOL_SOCKET, Socket::SO_ERROR) #: Socket::Option
+          error  = option.int
           error.zero? ? socket : raise(SystemCallError.new("connect to #{@host}:#{@port}", error))
         end
 
@@ -232,11 +236,16 @@ module Rubbs
         # Carries the line over a Link; true when the caller hung up.
         def carry(session, remote, report)
           remote.write(Telnet::Environ.info(forwarded(session))) if @forward
-          link = Link.new(session, remote, terminal: @terminal, idle: idle_seconds, bridge: bridge(session))
+          run_link(Link.new(session, remote, terminal: @terminal, idle: idle_seconds, bridge: bridge(session)), report)
+        ensure
+          remote.close rescue nil
+        end
+
+        # Runs +link+ and notes in +report+ who hung up and the bytes received.
+        def run_link(link, report)
           link.run.tap { |hung_up| report.hung_up = hung_up ? :caller : :board }
         ensure
-          report.received = link&.received.to_i
-          remote.close rescue nil
+          report.received = link.received
         end
 
         # What a forwarding gateway tells the other board: the face it sees

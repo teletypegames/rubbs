@@ -1,0 +1,33 @@
+module Rubbs
+  module Common
+    module Hunt
+      self.@parts: Hash[String, singleton(Part)]?
+
+      self.@directory: String?
+
+      self.@book: Book?
+
+      HINT_AFTER: Array[Integer]
+
+      WRONG_WAIT: Integer
+
+      ANSWERS_AN_HOUR: Integer
+
+      C64_CLUE: [Integer, Integer]
+
+      def self.parts: () -> Hash[String, singleton(Part)]
+
+      def self.part: (String | Symbol key, singleton(Part) klass) -> singleton(Part)
+
+      attr_reader self.directory: String?
+
+      def self.directory=: (_ToS? path) -> void
+
+      def self.book: () -> Book
+
+      def self.time_zone: () -> String
+
+      def self.normalize: (_ToS text) -> String
+    end
+  end
+end

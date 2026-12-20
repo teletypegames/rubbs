@@ -1,0 +1,17 @@
+module Rubbs
+  module Modern
+    class Application
+      module Announcements
+        @session: Common::Line::Session
+
+        @announcements: Thread::Queue[String]?
+
+        private
+
+        def listen_announcements: () -> void
+
+        def show_announcements: () -> void
+      end
+    end
+  end
+end

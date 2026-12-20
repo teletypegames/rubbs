@@ -1,0 +1,31 @@
+module Rubbs
+  module Common
+    module Web
+      class MediaWiki
+        module Extract
+          SKIP: Array[String]
+
+          TEX: Hash[String, String]
+
+          FUNCTIONS: Array[String]
+
+          def self?.sections: (String title, String? extract, ?skip: Array[String]) -> Array[[String, String]]
+
+          def self?.parts: (String title, String? extract) -> Array[[String, Array[String]]]
+
+          def self?.heading: (String line) -> [Integer, String]?
+
+          def self?.markdown: (Array[String] lines) -> String
+
+          def self?.heading_level: (String line) -> Integer?
+
+          def self?.escape: (String line) -> String
+
+          def self?.formulas: (String text) -> String
+
+          def self?.tex: (String source) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,81 @@
+module Rubbs
+  module Common
+    module Auth
+      class Directory
+        type log_in_refusal = :wrong | :banned | :locked | :busy
+
+        type registration_problem = :invalid | :reserved | :taken | :look_alike | :too_short | :mismatch
+
+        # The accounts in numbers (#statistics).
+        type statistics = {
+          accounts: ::Integer,
+          roles: ::Hash[::String, ::Integer],
+          new_day: ::Integer,
+          new_week: ::Integer,
+          seen_day: ::Integer,
+          seen_week: ::Integer
+        }
+
+        @guard: Guard
+
+        @reserved: ::Array[::String]
+
+        @roles: ::Array[::String]
+
+        @min_password: ::Integer
+
+        include Sysop
+
+        MIN_PASSWORD: ::Integer
+
+        def initialize: (?store: ::Sequel::Database?, ?reserved: ::Array[::_ToS], ?roles: ::Array[role], ?min_password: ::Integer, ?guard: Guard?) -> void
+
+        def known?: (::_ToS name) -> bool
+
+        def account_state: (::_ToS name) -> (:known | :unknown)
+
+        def resolve: (json id) -> (Identity | :unknown_account | :banned)
+
+        def look_alike?: (::_ToS name) -> bool
+
+        def log_in: (::_ToS name, ::String password, caller_key: ::String) -> (Identity | log_in_refusal)
+
+        def register: (::_ToS name, ::String password, ?::String confirm) -> (Identity | registration_problem | :busy)
+
+        def set_password: (::_ToS name, ::String password) -> (:ok | :invalid | :too_short)
+
+        def change_password: (::_ToS name, ::String old, ::String fresh, caller_key: ::String) -> (:ok | :too_short | log_in_refusal)
+
+        def grant: (::_ToS name, role role, ?by: ::String?) -> (:ok | :unknown)
+
+        def revoke: (::_ToS name, role role) -> (:ok | :unknown)
+
+        def find: (::_ToS name) -> Identity?
+
+        def names: () -> ::Array[::String]
+
+        def statistics: (?now: ::Time) -> statistics
+
+        def import: (::String name, ::String digest, ?roles: ::Array[role], ?id: ::Integer?, ?created_at: ::String?) -> Identity
+
+        private
+
+        def failed: (::_ToS name, ::String caller_key) -> :wrong
+
+        def welcome: (AccountModel account, ::String password) -> Identity
+
+        def since: (::Symbol column, ::String time) -> ::Integer
+
+        def locked: (::_ToS name, ::String caller_key) -> :locked
+
+        def registration_problem: (::String? name, ::String password, ::String confirm) -> registration_problem?
+
+        def create: (::String name, ::String digest, ::Array[role] roles, by: ::String, ?id: ::Integer?, ?created_at: ::String?) -> AccountModel
+
+        def identity: (AccountModel account) -> Identity
+
+        def now: () -> ::String
+      end
+    end
+  end
+end

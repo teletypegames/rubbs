@@ -49,6 +49,13 @@ steps:
       - bundle install
       - bundle exec rubocop
 
+  # Az egész gem típusos: a sig/ RBS-aláírásai és a lib/ egyezése (Steepfile, strict szint).
+  - name: steep
+    image: ruby:3.2
+    commands:
+      - bundle install
+      - bundle exec rake types
+
   # A dokumentáció a kód része: 100% alatt elbukik (CLAUDE.md).
   - name: rdoc-coverage
     # nem slim: az rdoc 8 rbs-függősége natív kiterjesztést fordít

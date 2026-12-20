@@ -1,0 +1,16 @@
+module Rubbs
+  module Common
+    module Line
+      # A line that answers the variables a forwarded call came with.
+      interface _Forwarded
+        def forwarded: () -> Hash[String, String]
+      end
+
+      module Goto : _Forwarded
+        @goto_taken: bool?
+
+        def take_goto: () -> String?
+      end
+    end
+  end
+end

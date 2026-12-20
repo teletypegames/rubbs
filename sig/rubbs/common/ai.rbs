@@ -1,0 +1,20 @@
+module Rubbs
+  module Common
+    module AI
+      # A chat message as the endpoint takes it.
+      type message = { role: String, content: String }
+
+      # Extra fields of a request body (sampling and the like): JSON values
+      # (as YAML or a board gives them) by name.
+      type options = Hash[Symbol, yaml]
+
+      class Error < StandardError
+      end
+
+      class Busy < Error
+      end
+
+      def self.monotonic: () -> Float
+    end
+  end
+end

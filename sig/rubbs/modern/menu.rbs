@@ -1,0 +1,79 @@
+module Rubbs
+  module Modern
+    class Menubar < Widgets::Widget
+      # What the keys of an open menu call.
+      type move = :previous_menu | :next_menu | :previous_item | :next_item | :close | :activate
+
+      # What the bar says of an event.
+      type outcome = :halt | :handled | nil
+
+      @menus: Array[Menu]
+
+      @open_index: Integer?
+
+      @item_index: Integer
+
+      @on_activate: (^(MenuItem item) -> void)?
+
+      KEYS: Hash[Symbol, move]
+
+      attr_reader menus: Array[Menu]
+
+      attr_accessor on_activate: (^(MenuItem item) -> void)?
+
+      def initialize: (**Widgets::Widget::option kw) -> void
+
+      def open?: () -> bool
+
+      def opened_menu: () -> Menu?
+
+      def selected_item: () -> MenuItem?
+
+      def selected_hint: () -> String?
+
+      def open: (Integer index) -> Integer?
+
+      def close: () -> Integer
+
+      def focusable?: () -> false
+
+      def render: (FrameBuffer frame) -> void
+
+      def handle_event: (Widgets::Event event) -> outcome
+
+      private
+
+      def left_press?: (Widgets::Event event) -> bool
+
+      def navigate: (Widgets::Event::key_name? key) -> outcome
+
+      def open_by_key: (Widgets::Event event) -> outcome
+
+      def press: (Widgets::Event event) -> outcome
+
+      def click_bar: (Integer col) -> :handled
+
+      def pick: (Integer row) -> outcome
+
+      def activate: () -> outcome
+
+      def by_hotkey: (String char) -> outcome
+
+      def previous_menu: () -> void
+
+      def next_menu: () -> void
+
+      def step_menu: (Integer dir) -> void
+
+      def previous_item: () -> Integer
+
+      def next_item: () -> Integer
+
+      def step_item: (Integer dir) -> Integer
+
+      def dropdown: () -> Dropdown?
+
+      def render_label: (FrameBuffer frame, Menu menu, Integer index, Integer x) -> Integer
+    end
+  end
+end

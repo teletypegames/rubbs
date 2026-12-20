@@ -1,0 +1,74 @@
+module Rubbs
+  module Common
+    module Auth
+      module Token
+        # A key stretched from a secret, and the id it is told apart by.
+        type key = { kid: ::String, key: ::String }
+
+        # The payload of a token as it was parsed.
+        type claims = ::Hash[::String, json]
+
+        self.@seen: ::Hash[::String, ::Integer]
+
+        self.@mutex: ::Thread::Mutex
+
+        VERSION: ::String
+
+        TTL: ::Integer
+
+        LEEWAY: ::Integer
+
+        MAX_BYTES: ::Integer
+
+        SIGNING: ::String
+
+        class Invalid < StandardError
+        end
+
+        class Malformed < Invalid
+        end
+
+        class BadSignature < Invalid
+        end
+
+        class WrongAudience < Invalid
+        end
+
+        class Expired < Invalid
+        end
+
+        class Replayed < Invalid
+        end
+
+        class NoSecret < Invalid
+        end
+
+        def self.issue: (Identity identity, aud: ::_ToS, ?iss: ::_ToS, ?ttl: ::Integer, ?now: ::Time) -> ::String
+
+        def self.verify: (::_ToS token, aud: ::_ToS, ?now: ::Time) -> Identity
+
+        def self.keys: (?::String use) -> ::Array[key]
+
+        def self.forget!: () -> void
+
+        private
+
+        def self.claims: (::String token) -> claims
+
+        def self.check_signature: (::String? kid, ::String body, ::String signature) -> nil
+
+        def self.in_time: (claims claims, ::Integer now) -> ::Integer
+
+        def self.remember: (::String jti, ::Integer until_time, ::Integer now) -> ::Integer
+
+        public
+
+        def self.sign: (::String key, ::String text) -> ::String
+
+        def self.encode: (::String bytes) -> ::String
+
+        def self.decode: (::String text) -> ::String
+      end
+    end
+  end
+end

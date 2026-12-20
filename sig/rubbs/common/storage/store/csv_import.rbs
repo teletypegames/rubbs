@@ -1,0 +1,47 @@
+module Rubbs
+  module Common
+    module Storage
+      class Store
+        class CsvImport
+          # What a record parses into: its fields, :open while a quoted field
+          # is not closed yet, :broken when it is no CSV.
+          type fields = Array[String?] | :open | :broken
+
+          @path: String
+
+          @columns: Array[String]
+
+          @rows: Array[Store::row]
+
+          @rejected: Array[String]
+
+          @header: String
+
+          MAX_LINES: Integer
+
+          def initialize: (String path, Array[String] columns) -> void
+
+          attr_reader rows: Array[Store::row]
+
+          attr_reader rejected: Array[String]
+
+          def finish: (String database) -> String
+
+          private
+
+          def read: () -> void
+
+          def records: (Array[String] lines, Integer width) { (String text, fields fields) -> void } -> void
+
+          def take: (String open, String line, Integer width) { (String text, fields fields) -> void } -> String
+
+          def whole?: (String line, Integer width) -> bool
+
+          def keep: (String text, fields fields, Array[String?] names) -> void
+
+          def parse: (String text) -> fields
+        end
+      end
+    end
+  end
+end

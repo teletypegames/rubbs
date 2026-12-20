@@ -1,0 +1,50 @@
+module Rubbs
+  module Common
+    module Web
+      class MediaWiki
+        # A parameter of the Action API, as URI.encode_www_form takes it.
+        type param = String | Symbol | Integer | Float | bool | Array[String | Integer] | nil
+
+        # The answer of the Action API: parsed JSON.
+        type answer = Hash[String, untyped]
+
+        @endpoint: String?
+
+        @name: String
+
+        @user_agent: String
+
+        @pace: Line::RateLimit
+
+        @max_wait: Integer | Float
+
+        class Error < HTTP::Error
+        end
+
+        RATE: Integer
+
+        MAX_WAIT: Integer
+
+        attr_reader endpoint: String?
+
+        attr_reader name: String
+
+        def initialize: (endpoint: String?, user_agent: String, ?name: String, ?rate: Integer, ?max_wait: Integer | Float) -> void
+
+        def get: (**param params) -> answer
+
+        private
+
+        def request: (String? endpoint, Hash[Symbol, param] params) -> answer
+
+        def answer: (untyped data) -> answer
+
+        def address: (String? endpoint, Hash[Symbol, param] params) -> String
+
+        def turn?: () -> bool
+
+        def monotonic: () -> Float
+      end
+    end
+  end
+end

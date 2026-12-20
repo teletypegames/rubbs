@@ -1,0 +1,51 @@
+module Rubbs
+  module Common
+    module Auth
+      # How a board logs its callers in: at the start of a call, from a menu item, or both.
+      type login_mode = :call | :menu | :both
+
+      # The name of a role, as a Symbol or a String.
+      type role = String | Symbol
+
+      # Where an Identity came from.
+      type source = :guest | :login | :token | :terminal
+
+      # The accounts of a board: its own, or the Central's asked through it.
+      type directory = Directory | Remote
+
+      class Setup < Data
+        attr_reader directory: directory
+
+        attr_reader login: login_mode
+
+        attr_reader guests: bool
+
+        attr_reader terminal_login: bool
+
+        def self.new: (directory: directory, login: login_mode, guests: bool, ?terminal_login: bool) -> instance
+
+        def initialize: (directory: directory, login: login_mode, guests: bool, ?terminal_login: bool) -> void
+
+        def at_call?: () -> bool
+
+        def in_menu?: () -> bool
+      end
+
+      LOGINS: Array[login_mode]
+
+      ASKER: Symbol
+
+      def self.event: (Symbol event, ?level: Log::level, **_ToS facts) -> nil
+
+      def self.asked_by: [T] (_ToS? board) { () -> T } -> T
+
+      def self.from_line: (Line::Session session) -> Identity
+
+      def self.on_terminal: (Setup setup, Line::Session session, String name, String password) -> Identity
+
+      def self.refused_words: (Symbol result) -> String
+
+      def self.handed_on: (String key, String via) -> Identity
+    end
+  end
+end

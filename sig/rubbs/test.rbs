@@ -1,0 +1,14 @@
+module Rubbs
+  module Test
+    def self.database: (?Array[Common::Storage::Database::step] migrations, ?name: Symbol) -> Sequel::Database
+
+    SECRET: String
+
+    def self.auth_secret: (?String secret) -> String
+
+    # The options are those of Rubbs::Common::Auth::Directory.new, handed on.
+    def self.accounts: (**untyped options) -> Common::Auth::Directory
+
+    Directory: singleton(Common::Auth::Directory)
+  end
+end

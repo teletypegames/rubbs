@@ -1,0 +1,368 @@
+# The part of the sequel gem (which ships no signatures) that rubbs uses.
+module Sequel
+  # One row of a plain dataset: column name => value as the database gave it.
+  type row = Hash[Symbol, untyped]
+
+  # What names a column or a table in a query.
+  type column = Symbol | String | SQL::Expression
+
+  # The conditions #where, #exclude and their kin take.
+  type condition = Hash[Symbol | SQL::Expression, untyped] | SQL::Expression | String | Array[untyped]
+
+  def self.sqlite: (?String? path, **untyped options) -> Database
+  def self.mock: (**untyped options) -> Database
+  def self.connect: (String | Hash[Symbol, untyped] url, **untyped options) -> Database
+  def self.lit: (String sql, *untyped arguments) -> SQL::Expression
+  def self.[]: (Symbol | String name) -> SQL::Identifier
+  def self.function: (Symbol name, *untyped arguments) -> SQL::Expression
+  def self.desc: (column) -> SQL::Expression
+  def self.asc: (column) -> SQL::Expression
+  def self.Model: (Database | Dataset[untyped] | Symbol source) -> singleton(Model)
+
+  class Error < StandardError
+  end
+
+  class DatabaseError < Error
+  end
+
+  class ConstraintViolation < DatabaseError
+  end
+
+  class UniqueConstraintViolation < ConstraintViolation
+  end
+
+  class ForeignKeyConstraintViolation < ConstraintViolation
+  end
+
+  class DatabaseConnectionError < DatabaseError
+  end
+
+  class NoMatchingRow < Error
+  end
+
+  class ValidationFailed < Error
+  end
+
+  class Rollback < Error
+  end
+
+  module SQL
+    class Expression
+      def ==: (untyped other) -> bool
+      def as: (Symbol name) -> Expression
+      def desc: (**untyped options) -> Expression
+      def asc: (**untyped options) -> Expression
+      def &: (untyped other) -> Expression
+      def |: (untyped other) -> Expression
+      def ~: () -> Expression
+    end
+
+    class Identifier < Expression
+      def >: (untyped other) -> Expression
+      def >=: (untyped other) -> Expression
+      def <: (untyped other) -> Expression
+      def <=: (untyped other) -> Expression
+      def =~: (untyped other) -> Expression
+      def !~: (untyped other) -> Expression
+      def +: (untyped other) -> Expression
+      def -: (untyped other) -> Expression
+      def *: (untyped other) -> Expression
+      def /: (untyped other) -> Expression
+      def like: (*untyped patterns) -> Expression
+      def ilike: (*untyped patterns) -> Expression
+    end
+  end
+
+  module Schema
+    # The self of a create_table block: a column is declared by the name of
+    # its Ruby type (String, Integer, Float ...), which shadow Kernel's.
+    class CreateTableGenerator
+      def String: (Symbol name, **untyped options) -> void
+      def Integer: (Symbol name, **untyped options) -> void
+      def Float: (Symbol name, **untyped options) -> void
+      def Time: (Symbol name, **untyped options) -> void
+      def DateTime: (Symbol name, **untyped options) -> void
+      def TrueClass: (Symbol name, **untyped options) -> void
+      def column: (Symbol name, untyped type, **untyped options) -> void
+      def primary_key: (Symbol | Array[Symbol] name, *untyped arguments, **untyped options) -> void
+      def foreign_key: (Symbol | Array[Symbol] name, ?Symbol table, **untyped options) -> void
+      def index: (Symbol | Array[Symbol] columns, **untyped options) -> void
+      def unique: (Symbol | Array[Symbol] columns, **untyped options) -> void
+    end
+
+    # The self of an alter_table block.
+    class AlterTableGenerator
+      def add_column: (Symbol name, untyped type, **untyped options) -> void
+      def drop_column: (Symbol name, **untyped options) -> void
+      def rename_column: (Symbol name, Symbol new_name, **untyped options) -> void
+      def add_index: (Symbol | Array[Symbol] columns, **untyped options) -> void
+      def drop_index: (Symbol | Array[Symbol] columns, **untyped options) -> void
+    end
+  end
+
+  class Database
+    # The mode a transaction begins in (SQLite): nil for deferred.
+    type transaction_mode = :deferred | :immediate | :exclusive
+
+    def []: (Symbol | SQL::Expression table) -> Dataset[row]
+    def from: (*Symbol | SQL::Expression tables) -> Dataset[row]
+    def fetch: (String sql, *untyped arguments) -> Dataset[row]
+           | (String sql, *untyped arguments) { (row) -> void } -> self
+    def run: (String sql, **untyped options) -> nil
+    def execute: (String sql, **untyped options) ?{ (untyped) -> untyped } -> untyped
+    def <<: (String sql) -> self
+    def transaction: [T] (**untyped options) { (untyped connection) -> T } -> T
+    def in_transaction?: (**untyped options) -> bool
+    def after_commit: (**untyped options) { () -> void } -> void
+    def transaction_mode: () -> transaction_mode?
+    def transaction_mode=: (transaction_mode? mode) -> transaction_mode?
+    def synchronize: [T] (?untyped server) { (untyped connection) -> T } -> T
+    def create_table: (Symbol name, **untyped options) ?{ () [self: Schema::CreateTableGenerator] -> void } -> nil
+    def create_table?: (Symbol name, **untyped options) ?{ () [self: Schema::CreateTableGenerator] -> void } -> nil
+    def create_table!: (Symbol name, **untyped options) ?{ () [self: Schema::CreateTableGenerator] -> void } -> nil
+    def alter_table: (Symbol name) ?{ () [self: Schema::AlterTableGenerator] -> void } -> nil
+    def drop_table: (*Symbol names, **untyped options) -> nil
+    def drop_table?: (*Symbol names, **untyped options) -> nil
+    def add_column: (Symbol table, Symbol name, untyped type, **untyped options) -> nil
+    def add_index: (Symbol table, Symbol | Array[Symbol] columns, **untyped options) -> nil
+    def table_exists?: (Symbol name) -> bool
+    def tables: (**untyped options) -> Array[Symbol]
+    def schema: (Symbol | Dataset[untyped] table, **untyped options) -> Array[[Symbol, Hash[Symbol, untyped]]]
+    def indexes: (Symbol table, **untyped options) -> Hash[Symbol, Hash[Symbol, untyped]]
+    def test_connection: (?untyped server) -> true
+    def disconnect: (**untyped options) -> void
+    def extension: (*Symbol names) -> self
+    def literal: (untyped value) -> String
+    def sqls: () -> Array[String]
+    def loggers: () -> Array[untyped]
+    def opts: () -> Hash[Symbol, untyped]
+    def uri: () -> String?
+  end
+
+  # A query. A block without parameters (where, exclude, get ...) runs in a
+  # Sequel::SQL::VirtualRow, whose methods are the column names of the query
+  # (method_missing), so its self cannot be typed. R is what a row comes back as: a Hash by column name (row) for a
+  # plain dataset, the model for a model's dataset.
+  class Dataset[R]
+    include Enumerable[R]
+
+    def each: () { (R) -> void } -> self
+    def all: () -> Array[R]
+           | () { (R) -> void } -> Array[R]
+    def first: () -> R?
+             | (Integer count) -> Array[R]
+             | (condition conditions) -> R?
+    def first!: (?condition conditions) -> R
+    def last: () -> R?
+            | (Integer count) -> Array[R]
+    def single_record: () -> R?
+    def single_value: () -> untyped
+    def []: (condition conditions) -> R?
+    def get: (?column column) -> untyped
+           | () { () [self: untyped] -> untyped } -> untyped
+    def count: (?column column) -> Integer
+             | () { () [self: untyped] -> untyped } -> Integer
+    def empty?: () -> bool
+    def any?: () -> bool
+            | () { (R) -> boolish } -> bool
+    def max: (column column) -> untyped
+           | () { () [self: untyped] -> untyped } -> untyped
+    def min: (column column) -> untyped
+           | () { () [self: untyped] -> untyped } -> untyped
+    def sum: (column column) -> untyped
+           | () { () [self: untyped] -> untyped } -> untyped
+    def avg: (column column) -> untyped
+           | () { () [self: untyped] -> untyped } -> untyped
+
+    def where: (*condition conditions) -> self
+             | () { () [self: untyped] -> untyped } -> self
+    def filter: (*condition conditions) -> self
+              | () { () [self: untyped] -> untyped } -> self
+    def exclude: (*condition conditions) -> self
+               | () { () [self: untyped] -> untyped } -> self
+    def or: (*condition conditions) -> self
+          | () { () [self: untyped] -> untyped } -> self
+    def order: (*column columns) -> self
+             | () { () [self: untyped] -> untyped } -> self
+    def order_by: (*column columns) -> self
+    def reverse: (*column columns) -> self
+    def reverse_order: (*column columns) -> self
+    def unordered: () -> self
+    def limit: (Integer? count, ?Integer? offset) -> self
+    def offset: (Integer count) -> self
+    def distinct: (*column columns) -> self
+    def select: (*column columns) -> self
+              | () { () [self: untyped] -> untyped } -> self
+    def select_all: (*Symbol tables) -> self
+    def select_append: (*column columns) -> self
+    def group: (*column columns) -> self
+    def group_by: (*column columns) -> self
+    def group_and_count: (*column columns) -> Dataset[row]
+    def having: (*condition conditions) -> self
+              | () { () [self: untyped] -> untyped } -> self
+    def join: (Symbol | Dataset[untyped] table, ?untyped conditions, **untyped options) -> self
+    def left_join: (Symbol | Dataset[untyped] table, ?untyped conditions, **untyped options) -> self
+    def naked: () -> Dataset[row]
+    def with_sql: (String sql, *untyped arguments) -> self
+    def for_update: () -> self
+    def from_self: (**untyped options) -> self
+    def unfiltered: () -> self
+    def clone: (?Hash[Symbol, untyped] options) -> self
+
+    def select_map: (Symbol | SQL::Expression column) -> Array[untyped]
+                  | (Array[Symbol | SQL::Expression] columns) -> Array[Array[untyped]]
+                  | () { () [self: untyped] -> untyped } -> Array[untyped]
+    def select_order_map: (Symbol | SQL::Expression column) -> Array[untyped]
+                        | (Array[Symbol | SQL::Expression] columns) -> Array[Array[untyped]]
+    def map: (Symbol column) -> Array[untyped]
+           | (Array[Symbol] columns) -> Array[Array[untyped]]
+           | [T] () { (R) -> T } -> Array[T]
+    def select_hash: (Symbol key, Symbol | Array[Symbol] value, **untyped options) -> Hash[untyped, untyped]
+    def select_hash_groups: (Symbol key, Symbol | Array[Symbol] value, **untyped options) -> Hash[untyped, Array[untyped]]
+    def to_hash: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, untyped]
+    def as_hash: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, untyped]
+    def to_hash_groups: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, Array[untyped]]
+    def paged_each: (**untyped options) { (R) -> void } -> self
+
+    def insert: (?Hash[Symbol, untyped] values) -> Integer
+              | (**untyped values) -> Integer
+    def multi_insert: (Array[Hash[Symbol, untyped]] rows, **untyped options) -> untyped
+    def import: (Array[Symbol] columns, Array[Array[untyped]] | Dataset[untyped] values, **untyped options) -> untyped
+    def insert_conflict: (?untyped target, **untyped options) -> self
+    def insert_ignore: () -> self
+    def update: (?Hash[Symbol, untyped] values) -> Integer
+              | (**untyped values) -> Integer
+    def delete: () -> Integer
+    def truncate: () -> nil
+    def returning: (*column columns) -> self
+
+    def db: () -> Database
+    def sql: () -> String
+    def columns: () -> Array[Symbol]
+    def first_source_table: () -> Symbol
+    def model: () -> singleton(Model)?
+    def literal: (untyped value) -> String
+    def opts: () -> Hash[Symbol, untyped]
+  end
+
+  # A row of a table as an object. The methods named after the columns of the
+  # table are made when the table is bound, so a subclass declares the ones it
+  # reads in its own signature.
+  class Model
+    def self.dataset: () -> Dataset[instance]
+    def self.dataset=: (Dataset[untyped] dataset) -> Dataset[untyped]
+    def self.set_dataset: (Dataset[untyped] | Symbol dataset, **untyped options) -> self
+    def self.db: () -> Database
+    def self.db=: (Database database) -> Database
+    def self.table_name: () -> Symbol
+    def self.columns: () -> Array[Symbol]
+    def self.primary_key: () -> (Symbol | Array[Symbol] | nil)
+    def self.set_primary_key: (Symbol | Array[Symbol] | nil key) -> void
+    def self.unrestrict_primary_key: () -> void
+    def self.plugin: (Symbol | Module plugin, *untyped arguments, **untyped options) ?{ (*untyped) -> untyped } -> void
+    def self.dataset_module: (?Module module) ?{ () [self: untyped] -> void } -> Module
+    def self.many_to_one: (Symbol name, **untyped options) ?{ (untyped) -> untyped } -> untyped
+    def self.one_to_many: (Symbol name, **untyped options) ?{ (untyped) -> untyped } -> untyped
+    def self.one_to_one: (Symbol name, **untyped options) ?{ (untyped) -> untyped } -> untyped
+    def self.many_to_many: (Symbol name, **untyped options) ?{ (untyped) -> untyped } -> untyped
+
+    def self.[]: (untyped key) -> instance?
+    def self.with_pk: (untyped key) -> instance?
+    def self.with_pk!: (untyped key) -> instance
+    def self.find: (condition conditions) -> instance?
+                 | () { () [self: untyped] -> untyped } -> instance?
+    def self.find_or_create: (Hash[Symbol, untyped] conditions) ?{ (instance) -> void } -> instance
+    def self.create: (?Hash[Symbol, untyped] values) ?{ (instance) -> void } -> instance
+                   | (**untyped values) -> instance
+    def self.call: (Hash[Symbol, untyped] values) -> instance
+    def self.load: (Hash[Symbol, untyped] values) -> instance
+
+    def self.each: () { (instance) -> void } -> Dataset[instance]
+    def self.all: () -> Array[instance]
+    def self.first: () -> instance?
+                  | (Integer count) -> Array[instance]
+                  | (condition conditions) -> instance?
+    def self.first!: (?condition conditions) -> instance
+    def self.last: () -> instance?
+                 | (Integer count) -> Array[instance]
+    def self.count: (?column column) -> Integer
+    def self.empty?: () -> bool
+    def self.get: (?column column) -> untyped
+    def self.max: (column column) -> untyped
+    def self.min: (column column) -> untyped
+    def self.sum: (column column) -> untyped
+    def self.avg: (column column) -> untyped
+    def self.where: (*condition conditions) -> Dataset[instance]
+                  | () { () [self: untyped] -> untyped } -> Dataset[instance]
+    def self.exclude: (*condition conditions) -> Dataset[instance]
+                    | () { () [self: untyped] -> untyped } -> Dataset[instance]
+    def self.order: (*column columns) -> Dataset[instance]
+    def self.order_by: (*column columns) -> Dataset[instance]
+    def self.reverse: (*column columns) -> Dataset[instance]
+    def self.limit: (Integer? count, ?Integer? offset) -> Dataset[instance]
+    def self.offset: (Integer count) -> Dataset[instance]
+    def self.distinct: (*column columns) -> Dataset[instance]
+    def self.select: (*column columns) -> Dataset[instance]
+    def self.group: (*column columns) -> Dataset[instance]
+    def self.group_and_count: (*column columns) -> Dataset[row]
+    def self.join: (Symbol | Dataset[untyped] table, ?untyped conditions, **untyped options) -> Dataset[instance]
+    def self.naked: () -> Dataset[row]
+    def self.select_map: (Symbol | SQL::Expression column) -> Array[untyped]
+                       | (Array[Symbol | SQL::Expression] columns) -> Array[Array[untyped]]
+    def self.select_order_map: (Symbol | SQL::Expression column) -> Array[untyped]
+                             | (Array[Symbol | SQL::Expression] columns) -> Array[Array[untyped]]
+    def self.map: (Symbol column) -> Array[untyped]
+                | [T] () { (instance) -> T } -> Array[T]
+    def self.to_hash: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, untyped]
+    def self.as_hash: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, untyped]
+    def self.to_hash_groups: (Symbol | Array[Symbol] key, ?(Symbol | Array[Symbol])? value, **untyped options) -> Hash[untyped, Array[untyped]]
+    def self.paged_each: (**untyped options) { (instance) -> void } -> Dataset[instance]
+    def self.insert: (?Hash[Symbol, untyped] values) -> Integer
+                   | (**untyped values) -> Integer
+    def self.multi_insert: (Array[Hash[Symbol, untyped]] rows, **untyped options) -> untyped
+    def self.import: (Array[Symbol] columns, Array[Array[untyped]] values, **untyped options) -> untyped
+    def self.update: (?Hash[Symbol, untyped] values) -> Integer
+                   | (**untyped values) -> Integer
+    def self.delete: () -> Integer
+    def self.truncate: () -> nil
+
+    def initialize: (?Hash[Symbol, untyped] values) ?{ (self) -> void } -> void
+    def []: (Symbol column) -> untyped
+    def []=: (Symbol column, untyped value) -> untyped
+    def values: () -> Hash[Symbol, untyped]
+    def to_hash: () -> Hash[Symbol, untyped]
+    def pk: () -> untyped
+    def new?: () -> bool
+    def exists?: () -> bool
+    def modified?: (?Symbol column) -> bool
+    def changed_columns: () -> Array[Symbol]
+    def set: (Hash[Symbol, untyped] values) -> self
+    def set_fields: (Hash[Symbol, untyped] values, Array[Symbol] fields, **untyped options) -> self
+    def update: (?Hash[Symbol, untyped] values) -> self
+              | (**untyped values) -> self
+    def update_fields: (Hash[Symbol, untyped] values, Array[Symbol] fields, **untyped options) -> self
+    def save: (**untyped options) -> self?
+    def save_changes: (**untyped options) -> self?
+    def refresh: () -> self
+    def reload: () -> self
+    def delete: () -> self
+    def destroy: (**untyped options) -> self
+    def lock!: (?String style) -> self
+    def this: () -> Dataset[self]
+    def db: () -> Database
+    def model: () -> singleton(Model)
+    def valid?: (**untyped options) -> bool
+    def validate: () -> void
+    def errors: () -> untyped
+    def before_create: () -> void
+    def after_create: () -> void
+    def before_save: () -> void
+    def after_save: () -> void
+    def before_update: () -> void
+    def after_update: () -> void
+    def before_destroy: () -> void
+    def after_destroy: () -> void
+    def before_validation: () -> void
+    def after_validation: () -> void
+  end
+end

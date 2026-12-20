@@ -1,0 +1,54 @@
+module Rubbs
+  module Common
+    module Text
+      module QR
+        class TooLong < ArgumentError
+        end
+
+        # The modules of a code row by row, true for a dark one.
+        type grid = Array[Array[bool]]
+
+        # The error correction level.
+        type level = :l | :m | :q | :h
+
+        # The upper and the lower module of a half-block cell, as Array#zip gives them.
+        type pixel_pair = [bool, bool?]
+
+        # A cell of a Commodore 64 screen: its character and whether it is reversed.
+        type cell = [String, bool]
+
+        QUIET: Integer
+
+        LEVEL: level
+
+        VERSION_ONE: Integer
+
+        VERSION_STEP: Integer
+
+        MAX_VERSION: Integer
+
+        PEN: String
+
+        HALF_BLOCKS: Hash[pixel_pair, String]
+
+        QUADRANTS: Hash[Integer, String]
+
+        FULL: Integer
+
+        REVERSE_AGAIN: String
+
+        def self.modules: (_ToS text, ?level: level, ?max_version: Integer) -> grid
+
+        def self.ansi: (_ToS text, ?width: Integer, ?height: Integer, ?quiet: Integer, ?level: level) -> Array[String]
+
+        def self.petscii: (_ToS text, ?cols: Integer, ?rows: Integer, ?quiet: Integer, ?level: level) -> Array[String]
+
+        def self.quadrants: (_ToS text, ?cols: Integer, ?rows: Integer, ?quiet: Integer, ?level: level) -> Array[Array[cell]]
+
+        def self.framed: (_ToS text, Integer room, Integer quiet, level level) -> grid
+
+        def self.quadrant: (bool? a, bool? b, bool? c, bool? d) -> cell
+      end
+    end
+  end
+end

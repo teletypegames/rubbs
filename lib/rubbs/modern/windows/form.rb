@@ -50,7 +50,7 @@ module Rubbs
       class Form < Window
         # The blank cells around the fields: columns on each side, rows above,
         # and rows below the button row.
-        DEFAULT_PADDING = { sides: 2, top: 1, bottom: 2 }.freeze
+        DEFAULT_PADDING = { sides: 2, top: 1, bottom: 2 }.freeze #: Info::padding
         # The options of ::new and their defaults.
         OPTIONS = {
           on_submit:    nil,
@@ -102,12 +102,12 @@ module Rubbs
           unknown = options.keys - OPTIONS.keys
           raise ArgumentError, "unknown form options: #{unknown.inspect}" unless unknown.empty?
 
-          @options = OPTIONS.merge(options)
+          @options = OPTIONS.merge(options) #: options
           super(title: title, modal: false, maximizable: @options[:maximizable])
           self.theme = app.theme
           @app     = app
           @fields  = fields.map { |d| Field.for(d) }
-          @padding = DEFAULT_PADDING.merge(@options[:padding] || {})
+          @padding = DEFAULT_PADDING.merge(@options[:padding] || {}) #: Info::padding
           build
         end
 
@@ -115,7 +115,7 @@ module Rubbs
         #
         # Returns +self+.
         def attach
-          @app.open_window(self)
+          app.open_window(self)
           reset_focus
           focus_manager.focus(@fields.first.widget) unless @fields.empty?
           self
@@ -123,7 +123,11 @@ module Rubbs
 
         # Returns a Hash of field key to the current value: a String for an
         # input or textarea, true or false for a checkbox.
-        def values = @fields.to_h { |f| [f.key, f.value] }
+        def values
+          @fields.to_h do |f|
+            [f.key, f.value] #: [Symbol, String | bool]
+          end
+        end
 
         # Shows +text+ on the status line in the error style.
         def error(text) = status(text, :error)
@@ -138,9 +142,10 @@ module Rubbs
         # the requested size (or the fitted height), shrunk to leave a
         # two-cell margin, centred on the screen.
         def normal_rect
-          w = [@options[:width], @app.cols - 4].min
-          h = [@options[:height] || natural_height, @app.rows - 4].min
-          [((@app.cols - w) / 2) + 1, ((@app.rows - h) / 2) + 1, w, h]
+          screen = app
+          w = [@options[:width], screen.cols - 4].min
+          h = [@options[:height] || natural_height, screen.rows - 4].min
+          [((screen.cols - w) / 2) + 1, ((screen.rows - h) / 2) + 1, w, h]
         end
 
         # Fields one under the other at the given size; a single textarea
@@ -153,7 +158,8 @@ module Rubbs
           row = place_hint(left, inner, y + @padding[:top])
           place_fields(left, inner, row, field_heights(height))
           @status_label.layout(left, y + height - 3, inner, 1)
-          ButtonBar.place(self, @bar[:widgets], @bar_descriptors) if @bar
+          bar = @bar
+          ButtonBar.place(self, bar[:widgets], @bar_descriptors) if bar
         end
 
         private
@@ -165,17 +171,24 @@ module Rubbs
 
         def build
           @fields.each { |f| f.widgets.each { |w| add(w) } }
+          add_labels
+          @bar_descriptors = buttons
+          x, y, width, height = normal_rect
+          layout(x, y, width, height)
+          @bar = ButtonBar.attach(self, app, @bar_descriptors)
+          place(x, y, width, height)
+        end
+
+        # The hint (when there is one) and the status line, under the fields.
+        def add_labels
           @hint_label = Widgets::Label.new(text: @options[:hint], style_key: :input_label) if @options[:hint]
           @status_label = Widgets::Label.new(text: '', style_key: :error)
           [@hint_label, @status_label].compact.each { |w| add(w) }
-          @bar_descriptors = buttons
-          layout(*normal_rect)
-          @bar = ButtonBar.attach(self, @app, @bar_descriptors)
-          place(*normal_rect)
         end
 
         def buttons
-          on_submit, on_cancel = @options.values_at(:on_submit, :on_cancel)
+          on_submit = @options[:on_submit]
+          on_cancel = @options[:on_cancel]
           [{
             key:      :submit,
             label:    @options[:submit_label],
@@ -188,15 +201,16 @@ module Rubbs
         # Lays the hint out on row +y+, when there is one. Returns the row
         # the fields start on.
         def place_hint(x, width, y)
-          return y unless @hint_label
+          hint = @hint_label or return y
 
-          @hint_label.layout(x, y, width, 1)
+          hint.layout(x, y, width, 1)
           y + 2
         end
 
         def place_fields(x, width, y, heights)
           label_width = self.label_width
-          @fields.zip(heights).each do |field, rows|
+          @fields.each_with_index do |field, index|
+            rows = heights.fetch(index)
             field.place(x, width, y, rows, label_width)
             y += rows + 1
           end
@@ -208,9 +222,11 @@ module Rubbs
         def field_heights(height)
           heights = @fields.map(&:height)
           grow    = @fields.each_index.select { |i| @fields[i].grows? }
-          return heights unless grow.one? && (@options[:height] || maximized?)
+          index   = grow.first
+          return heights unless index && grow.one? && (@options[:height] || maximized?)
 
-          heights[grow.first] = [height - fixed_rows - (heights.sum - heights[grow.first]), 1].max
+          others = heights.sum - heights[index] #: Integer
+          heights[index] = [height - fixed_rows - others, 1].max
           heights
         end
 
@@ -220,10 +236,16 @@ module Rubbs
           @padding[:top] + (@options[:hint] ? 2 : 0) + [@fields.length - 1, 0].max + CHROME_ROWS + @padding[:bottom]
         end
 
-        def natural_height = fixed_rows + @fields.sum(&:height)
+        def natural_height
+          rows = @fields.map(&:height).sum #: Integer
+          fixed_rows + rows
+        end
 
         def label_width
-          widths = @fields.select(&:labelled?).map { |f| f.widgets.first.text.to_s.length }
+          widths = @fields.select(&:labelled?).map do |f|
+            label = f.widgets.first #: Widgets::Label
+            label.text.to_s.length
+          end
           widths.empty? ? 0 : (widths.max + 1).clamp(8, 16)
         end
       end

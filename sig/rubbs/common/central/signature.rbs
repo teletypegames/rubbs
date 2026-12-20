@@ -1,0 +1,19 @@
+module Rubbs
+  module Common
+    module Central
+      module Signature
+        SIGNING: ::String
+
+        HEADER: ::String
+
+        def self.sign: (::String path, ::String body) -> ::String
+
+        def self.valid?: (::String path, ::String body, ::String? signature) -> bool
+
+        def self.digest: (::String key, ::String text) -> ::String
+
+        def self.match?: (::String use, ::String text, ::String? signature) -> bool
+      end
+    end
+  end
+end

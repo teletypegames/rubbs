@@ -68,7 +68,8 @@ module Rubbs
 
         def account(op, **fields)
           answer = ask(op, **fields)
-          return (answer['result'] || 'unavailable').to_sym unless answer['token']
+          result = answer['result'] || 'unavailable' #: String
+          return result.to_sym unless answer['token']
 
           Token.verify(answer['token'], aud: @client.audience).with(source: :login)
         rescue Token::Invalid => e
@@ -76,7 +77,7 @@ module Rubbs
           :unavailable
         end
 
-        def ask(op, **fields) = @client.ask('/auth', op, timeout: @timeout, **fields)
+        def ask(op, **fields) = @client.ask('/auth', op, timeout: @timeout, **fields) # steep:ignore ArgumentTypeMismatch
       end
     end
   end

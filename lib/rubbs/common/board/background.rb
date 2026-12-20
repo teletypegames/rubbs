@@ -42,10 +42,10 @@ module Rubbs
           delay = @retry_after
           loop do
             @work.call
-            return unless @every
+            every = @every or return
 
             delay = @retry_after
-            sleep @every
+            sleep every
           rescue StandardError => e
             delay = failed(e, delay)
           end

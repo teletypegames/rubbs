@@ -14,7 +14,7 @@ module Rubbs
           # Bytes read from either side at a time.
           CHUNK = 4096
           # A data byte 255, and the same doubled for a telnet line.
-          DATA_IAC = [IAC.chr.b, (IAC.chr * 2).b].freeze
+          DATA_IAC = [IAC.chr.b, (IAC.chr * 2).b].freeze #: [String, String]
 
           # The bytes the other board sent the caller so far, telnet commands
           # not counted.
@@ -49,6 +49,7 @@ module Rubbs
           # which wakes the reader of this thread; it is closed by the gateway,
           # never by a thread that may be killed halfway through closing it.
           def run
+            # @type var up: Thread?
             up = Thread.new { upstream }
             downstream
             @hung_up
@@ -84,21 +85,23 @@ module Rubbs
           # The AsciiBridge doubles a data 255 itself; a plain line gets it
           # doubled here.
           def deliver(data)
-            @client.write(@bridge ? @bridge.down(data) : escape(data))
+            bridge = @bridge
+            @client.write(bridge ? bridge.down(data) : escape(data))
             @received += data.bytesize
           end
 
           # The caller's bytes up to the other board, until the caller hangs up.
           def upstream
-            parser = Telnet::Parser.new { |command, argument| resize(argument) if command == SB }
+            bridge = @bridge
+            parser = Telnet::Parser.new { |command, argument| resize(argument) if command == SB && argument.is_a?(Array) }
             loop do
               data = parser.parse(heard(@client.readpartial(CHUNK)))
-              data = @bridge.up(data) if @bridge
+              data = bridge.up(data) if bridge
               send_remote(escape(data)) unless data.empty?
             end
           rescue IOError, SystemCallError
             @hung_up = true
-            @remote.shutdown rescue nil
+            @remote.shutdown(Socket::SHUT_RDWR) rescue nil
           end
 
           # The caller's new window size: the board keeps it for after the
@@ -112,7 +115,7 @@ module Rubbs
             @negotiation.window(cols, rows)
           end
 
-          def escape(data) = data.b.gsub(*DATA_IAC)
+          def escape(data) = data.b.gsub(DATA_IAC[0], DATA_IAC[1])
 
           def send_remote(bytes)
             @mu.synchronize { @remote.write(bytes) }
@@ -123,10 +126,9 @@ module Rubbs
           # Waits for the other board's bytes; false once the line has been
           # silent both ways for the idle seconds.
           def wait_remote
-            return true if @idle.nil?
-
+            idle = @idle or return true
             loop do
-              left = @heard + @idle - monotonic
+              left = @heard + idle - monotonic
               return false unless left.positive?
               return true if @remote.wait_readable(left)
             end

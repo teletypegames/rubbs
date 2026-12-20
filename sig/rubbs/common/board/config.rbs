@@ -1,0 +1,84 @@
+module Rubbs
+  module Common
+    module Board
+      class Config
+        DEFAULT_USER_AGENT: String
+
+        SHUTDOWN_NOTICE: String
+
+        DRAIN_NOTICE: String
+
+        @user_agent: String?
+
+        attr_accessor screens_dir: String?
+
+        attr_accessor flow: Call::Flow?
+
+        attr_accessor on_session_end: (^(Line::Session session) -> void)?
+
+        attr_accessor port: Integer
+
+        attr_accessor theme: Modern::Theme?
+
+        attr_accessor mouse: bool
+
+        attr_accessor mouse_on_connect: bool
+
+        attr_accessor idle_seconds: seconds?
+
+        attr_accessor max_sessions: Integer
+
+        attr_accessor max_sessions_per_ip: Integer
+
+        attr_accessor ai_concurrency: Integer
+
+        attr_accessor log_tag: String
+
+        attr_accessor title: String?
+
+        attr_accessor env_prefix: String?
+
+        attr_accessor preset: Preset
+
+        # The domain object is the board's own class: nothing here knows its shape.
+        attr_accessor board: untyped
+
+        attr_accessor log_format: Symbol
+
+        attr_accessor shutdown_seconds: seconds
+
+        attr_accessor shutdown_notice: String
+
+        attr_accessor health: (^() -> Array[String])?
+
+        attr_accessor guard_log: String?
+
+        attr_accessor drain_seconds: seconds
+
+        attr_accessor drain_notice: String
+
+        attr_accessor on_drain: (^() -> void)?
+
+        attr_accessor on_listen: (^(Line::Server server) -> void)?
+
+        attr_accessor auth_secrets: Array[String]
+
+        attr_accessor auth: Auth::Setup?
+
+        attr_accessor central: Central::Link?
+
+        attr_accessor badges: Badges::Reporter?
+
+        attr_writer user_agent: String?
+
+        def user_agent: () -> String
+
+        def initialize: () -> void
+
+        private
+
+        def running_defaults: () -> void
+      end
+    end
+  end
+end

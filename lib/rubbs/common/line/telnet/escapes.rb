@@ -8,6 +8,8 @@ module Rubbs
         # keys, Alt and other modifiers) decoded for Telnet::Keys#readkey;
         # mouse reports go on to Telnet::Mouse.
         module Escapes
+          # @type instance: Session
+
           # The second byte of an ESC sequence that starts an SS3 sequence.
           SS3_START = 'O'
           # The final bytes of the cursor keys, the same after CSI and SS3.
@@ -55,7 +57,7 @@ module Rubbs
             case char
             when nil then :escape
             when Modern::Ansi::CSI_BYTE then read_csi
-            when SS3_START then SS3_KEYS.fetch(@client.read(1), :escape)
+            when SS3_START then SS3_KEYS.fetch(@client.read(1).to_s, :escape)
             when Modern::Ansi::CR then alt_enter
             else alt_key(char)
             end
@@ -69,8 +71,8 @@ module Rubbs
           def alt_key(char) = Ascii::PRINTABLE.cover?(char.ord) ? :"alt_#{char.downcase}" : :escape
 
           def read_csi
-            params, final = read_csi_parts
-            return :escape unless final
+            parts = read_csi_parts or return :escape
+            params, final = parts
 
             mouse_report(params, final) || with_modifier(csi_key(final, params), params)
           end

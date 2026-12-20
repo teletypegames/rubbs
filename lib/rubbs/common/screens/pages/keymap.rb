@@ -19,7 +19,7 @@ module Rubbs
           # One entry of the key map: the +matchers+ (a Symbol or String equal
           # to the key, or a Regexp matching a String key) and the +action+, a
           # block run in the instance with the key.
-          Binding = Data.define(:matchers, :action) do
+          class Binding < Data.define(:matchers, :action) # rubocop:disable Style/DataInheritance
             # Whether +key+ is one of this binding's.
             def match?(key)
               matchers.any? { |m| m.is_a?(Regexp) ? key.is_a?(String) && m.match?(key) : m == key }
@@ -54,10 +54,22 @@ module Rubbs
           end
 
           # The bindings of the class and its ancestors, its own first.
-          def keymap = own_keys + (superclass.respond_to?(:keymap) ? superclass.keymap : [])
+          def keymap
+            parent = superclass
+            return own_keys.dup unless parent.respond_to?(:keymap)
+
+            keyed = parent #: Class & Keymap
+            own_keys + keyed.keymap
+          end
 
           # The timers of the class and its ancestors.
-          def timers = own_timers + (superclass.respond_to?(:timers) ? superclass.timers : [])
+          def timers
+            parent = superclass
+            return own_timers.dup unless parent.respond_to?(:timers)
+
+            keyed = parent #: Class & Keymap
+            own_timers + keyed.timers
+          end
 
           private
 

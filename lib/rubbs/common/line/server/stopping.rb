@@ -7,6 +7,8 @@ module Rubbs
         # How a Rubbs::Common::Line::Server stops (SIGTERM, Ctrl-C): in order, telling its
         # callers first.
         module Stopping
+          # @type instance: Server
+
           # Seconds the callers still on after the shutdown wait get to end
           # their calls once they are hung up on.
           HANGUP_WAIT = 2

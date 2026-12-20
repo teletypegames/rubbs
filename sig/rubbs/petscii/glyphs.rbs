@@ -1,0 +1,22 @@
+module Rubbs
+  module Petscii
+    module Glyphs
+      # A Unicode character => the PETSCII code of the graphic it looks like.
+      type codes = Hash[String, Integer]
+
+      GRAPHICS: codes
+
+      ROUNDED_CORNERS: codes
+
+      UPPERCASE_GRAPHICS: codes
+
+      LOWERCASE_GRAPHICS: codes
+
+      LOOK_ALIKES: Hash[String, String]
+
+      ASCII_FORMS: Hash[String, String]
+
+      GLYPHS: Hash[String, String]
+    end
+  end
+end

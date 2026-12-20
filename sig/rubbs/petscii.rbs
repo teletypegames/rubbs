@@ -1,0 +1,127 @@
+module Rubbs
+  module Petscii
+    WHITE: String
+
+    RED: String
+
+    GREEN: String
+
+    BLUE: String
+
+    ORANGE: String
+
+    BLACK: String
+
+    BROWN: String
+
+    LIGHT_RED: String
+
+    DARK_GREY: String
+
+    GREY: String
+
+    LIGHT_GREEN: String
+
+    LIGHT_BLUE: String
+
+    LIGHT_GREY: String
+
+    PURPLE: String
+
+    YELLOW: String
+
+    CYAN: String
+
+    CLEAR: String
+
+    HOME: String
+
+    RVS_ON: String
+
+    RVS_OFF: String
+
+    UP: String
+
+    DOWN: String
+
+    LEFT: String
+
+    RIGHT: String
+
+    DEL: String
+
+    BELL: String
+
+    LOWERCASE: String
+
+    UPPERCASE: String
+
+    LOCK_CASE: String
+
+    COLS: Integer
+
+    ROWS: Integer
+
+    KEYS: Hash[Integer, Symbol | String]
+
+    SAME_AS_ASCII: Range[Integer]
+
+    LEFT_BRACKET: Integer
+
+    RIGHT_BRACKET: Integer
+
+    ASCII_UPPER: Range[Integer]
+
+    ASCII_LOWER: Range[Integer]
+
+    SHIFTED_LETTERS: Range[Integer]
+
+    CASE_OFFSET: Integer
+
+    SHIFT_OFFSET: Integer
+
+    C1_CONTROLS: Range[Integer]
+
+    QUOTE_ROOM: Integer
+
+    PLAIN_CELL: Regexp
+
+    COMBINING_MARK: Regexp
+
+    ESCAPE_FINAL: Regexp
+
+    CONTROLS: Array[Integer]
+
+    ANSI_DARK: Array[String]
+
+    ANSI_BRIGHT: Array[String]
+
+    DEFAULT: String
+
+    COLORS: Array[String]
+
+    def self.key: (Integer byte) -> (Symbol | String)?
+
+    def self.character: (Integer byte) -> String?
+
+    def self.base: (String char) -> String
+
+    def self.color_code: (_ToS sgr) -> Integer?
+
+    def self.bytes: (String codes) -> String
+
+    def self.cell: (String char) -> String
+
+    def self.ascii_letter?: (String text) -> bool
+
+    SPELLED: Hash[String, String]
+
+    UNPLAIN: Regexp
+
+    NATIVE: Array[String]
+
+    def self.plain: (_ToS text) -> String
+
+    def self.plain_char: (String char) -> String
+  end
+end

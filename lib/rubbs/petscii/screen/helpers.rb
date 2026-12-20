@@ -54,11 +54,12 @@ module Rubbs
         # #pick. Returns +nil+.
         #
         #   each_pick("SEARCH: #{query}", results, label: :title) { |r| read(r.title) }
-        def each_pick(heading, items, label: :to_s, **options)
-          label = label.to_proc
+        def each_pick(heading, items, label: :to_s, **options) # steep:ignore DifferentMethodParameterKind
+          label = label.to_proc #: ^(untyped) -> _ToS
+          given = options #: Hash[Symbol, Object]
           loop do
-            round  = options.transform_values { |v| v.is_a?(Proc) ? v.call : v }
-            picked = pick(heading, items.respond_to?(:call) ? items.call : items, **round, &label)
+            round  = given.transform_values { |v| v.is_a?(Proc) ? v.call : v } #: pick_round
+            picked = pick(heading, listed(items), **round, &label)
             break if picked.nil?
 
             begin
@@ -89,6 +90,16 @@ module Rubbs
         end
 
         private
+
+        # +items+, or what it gives when it is a callable.
+        def listed(items)
+          unless items.respond_to?(:call)
+            list = items #: Array[untyped]
+            return list
+          end
+          source = items #: Object & _Items[untyped]
+          source.call
+        end
 
         def qr_code(text)
           room = { cols: @cols - 1, rows: @rows - CHROME }

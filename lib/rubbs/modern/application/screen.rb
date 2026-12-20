@@ -7,6 +7,8 @@ module Rubbs
       # drawn into a fresh Rubbs::Modern::FrameBuffer, and only the difference to the
       # screen the caller has sent.
       module Screen
+        # @type instance: Application
+
         # The screen between the menubar and the statusbar, as [x, y, w, h]:
         # where a maximized window goes.
         def desktop_rect
@@ -19,9 +21,9 @@ module Rubbs
         # Draws the application and sends what changed: the whole screen
         # after a clear on the first frame and after a resize.
         def render_screen
-          fresh = new_frames
+          fresh, committed = new_frames
           draw_frame
-          delta = @next.diff(@committed)
+          delta = @next.diff(committed)
           return unless fresh || !delta.empty?
 
           @session.write("#{Ansi::HIDE_CURSOR}#{Ansi::CLEAR if fresh}#{delta}#{Ansi::SHOW_CURSOR}")
@@ -30,24 +32,27 @@ module Rubbs
 
         # Starts the next frame, laying everything out again; on a resize the
         # windows too. Returns whether the screen starts over (the first frame
-        # or a new size).
+        # or a new size) and the frame the caller has.
         def new_frames
-          resized = @committed && (@committed.cols != cols || @committed.rows != rows)
-          fresh   = @committed.nil? || resized
-          @committed = FrameBuffer.new(cols, rows) if fresh
-          @next      = FrameBuffer.new(cols, rows)
+          old       = @committed
+          resized   = resized?(old)
+          committed = old && !resized ? old : (@committed = FrameBuffer.new(cols, rows))
+          @next     = FrameBuffer.new(cols, rows)
           relayout!
           @windows.each { |w| w.relayout(self) } if resized
-          fresh
+          [old.nil? || resized, committed]
         end
+
+        # Whether the screen's size is not that of +frame+.
+        def resized?(frame) = frame ? frame.cols != cols || frame.rows != rows : false
 
         def draw_frame
           @next.fill(x: 1, y: 1, width: cols, height: rows, sgr: @theme[:screen])
           [@root, *@windows, @menubar].compact.each { |part| part.render(@next) }
-          return unless @statusbar
+          statusbar = @statusbar or return
 
-          @statusbar.message = @menubar&.selected_hint
-          @statusbar.render(@next)
+          statusbar.message = @menubar&.selected_hint
+          statusbar.render(@next)
         end
 
         def relayout!

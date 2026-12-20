@@ -63,11 +63,13 @@ module Rubbs
       # the old one kept when it has ended). Returns +:handed+, +:given_up+
       # or +nil+.
       def settle(now)
-        return unless handing_over? && up?
-        return give_up(now) if !@ready && now > @ready_by
+        previous = @previous
+        ready_by = @ready_by
+        return unless previous && ready_by && up?
+        return give_up(now) if !@ready && now > ready_by
         return unless @ready
 
-        drain_process(@previous, now)
+        drain_process(previous, now)
         @previous = nil
         @restarts[:deploy] += 1
         :handed
@@ -92,8 +94,9 @@ module Rubbs
       # one (#ended, or the old one back when a hand-over failed), the old
       # one of a hand-over, or a draining one. Returns the reason (a Symbol).
       def reaped(pid, status, now)
-        return (handing_over? ? restore(status, now) : ended(status, now)) if pid == @pid
-        return previous_ended if pid == @previous&.[](:pid)
+        previous = @previous
+        return (previous ? restore(previous, status, now) : ended(status, now)) if pid == @pid
+        return previous_ended if pid == previous&.[](:pid)
 
         draining.reject! { |process| process[:pid] == pid }
         :drained
@@ -118,13 +121,17 @@ module Rubbs
           ready:        ready,
           waiting:      waiting,
           handing_over: previous&.[](:pid),
-          draining:     draining.map { |process| process.slice(:pid, :revision).merge(since: process[:since].utc.iso8601) }
+          draining:     draining_facts
         }
       end
 
       private
 
       def current_process = { pid: @pid, revision: @revision }
+
+      def draining_facts
+        draining.map { |process| { pid: process[:pid], revision: process[:revision], since: process[:since].utc.iso8601 } }
+      end
 
       def drain_process(process, now, keep: false)
         drain_oldest unless keep
@@ -136,7 +143,7 @@ module Rubbs
         draining.first(draining.size - MAX_DRAINING + 1).each { |old| process_signal('TERM', old[:pid]) }
       end
 
-      def drain_limit = Rubbs.config.drain_seconds + Rubbs.config.shutdown_seconds + DRAIN_SLACK
+      def drain_limit = Rubbs.config.drain_seconds + Rubbs.config.shutdown_seconds.to_f + DRAIN_SLACK
 
       def previous_ended
         @previous = nil
@@ -145,21 +152,28 @@ module Rubbs
 
       def give_up(now)
         @stopping = :handover
-        @deadline = now + Rubbs.config.shutdown_seconds + 5
+        @deadline = Rubbs.config.shutdown_seconds + 5 + now
         process_signal('TERM', @pid)
         :given_up
       end
 
-      def restore(status, now)
+      def restore(previous, status, now)
         @restarts[:handover] += 1
         @reason = "handover failed (#{status.exitstatus || status.termsig})"
-        @pid, @revision, @fingerprint = @previous.values_at(:pid, :revision, :fingerprint)
-        @started, @started_at = @previous.values_at(:started, :started_at)
+        resume(previous)
         @previous = nil
         @stopping = nil
         @ready    = true
         @next     = now
         :handover
+      end
+
+      def resume(previous)
+        @pid         = previous[:pid]
+        @revision    = previous[:revision]
+        @fingerprint = previous[:fingerprint]
+        @started     = previous[:started]
+        @started_at  = previous[:started_at]
       end
 
       def process_signal(name, pid)

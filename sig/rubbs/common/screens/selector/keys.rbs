@@ -1,0 +1,51 @@
+module Rubbs
+  module Common
+    module Screens
+      class Selector[unchecked out V = untyped, unchecked out X = untyped]
+        module Keys[V, X] : _Laid
+          @items: ::Array[Item[V]]
+
+          @index: ::Integer
+
+          @layout: layout
+
+          @numbers: bool
+
+          @typed: ::String
+
+          @exits: ::Hash[key, X]
+
+          @item_exits: ::Hash[key, X]
+
+          @back: X?
+
+          private
+
+          def rows: () -> ::Integer
+
+          def fold: (key key) -> key
+
+          def step: (::Integer from, ::Integer dir) -> ::Integer
+
+          def light: (::Integer index) -> void
+
+          def repaint: (::Array[::Integer] lines) -> void
+
+          def take: (key key) -> [ result[V, X] ]?
+
+          def hotkey: (key key) -> Item[V]?
+
+          def letter?: (key key) -> bool
+
+          def react: (key key) -> void
+
+          def typing: (key key) -> void
+
+          def type: (::String digits) -> void
+        end
+
+        include Keys[V, X]
+      end
+    end
+  end
+end

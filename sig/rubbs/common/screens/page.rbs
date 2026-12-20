@@ -1,0 +1,54 @@
+module Rubbs
+  module Common
+    module Screens
+      class Page
+        # nil until the page is pushed on a runner.
+        @pages: Pages
+
+        extend Pages::Keymap
+
+        include Pages::Answering
+
+        include Pages::Printing
+
+        # The Keymap DSL as this class and its subclasses see it: the block runs
+        # in an instance of the class that declares it, and a key matched by
+        # Strings or Regexps only is a String, by Symbols only a Symbol.
+        def self.key: (*::String | ::Regexp | ::Array[::String | ::Regexp] keys) { (::String key) [self: instance] -> void } -> Pages::Keymap::Binding
+                    | (*::Symbol | ::Array[::Symbol] keys) { (::Symbol key) [self: instance] -> void } -> Pages::Keymap::Binding
+                    | (*Pages::Keymap::matcher | ::Array[Pages::Keymap::matcher] keys) { (key key) [self: instance] -> void } -> Pages::Keymap::Binding
+
+        def self.every: (seconds seconds) { () [self: instance] -> void } -> Pages::Keymap::Timer
+
+        attr_accessor pages: Pages
+
+        def draw: (screen screen) -> void
+
+        def enter: () -> void
+
+        def resume: () -> void
+
+        def handle: (key key) -> Pages::Keymap::Binding?
+
+        def session: () -> _Session?
+
+        def push: (Page page) -> Page
+
+        def back: () -> Page
+
+        def replace: (Page page) -> Page
+
+        def quit: (?top value) -> bot
+
+        def redraw: (?whole: bool) -> ::String
+
+        def show: [T] (Page page) { (key key) -> T? } -> T
+                | (Page page) -> key
+
+        def read_line: (?::String? label, ?text: _ToS, ?max: ::Integer?, ?hint: ::String?, ?mask: ::String?) -> ::String?
+
+        def hand_over: [T] () { () -> T } -> T
+      end
+    end
+  end
+end

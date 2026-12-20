@@ -1,0 +1,67 @@
+module Rubbs
+  module Common
+    module Text
+      module Markdown
+        class Renderer
+          @width: Integer
+
+          @styles: styles
+
+          @lines: Array[String]
+
+          @out: Array[String]
+
+          @paragraph: Array[String]
+
+          @code: bool
+
+          BLOCKS: Array[Symbol]
+
+          HEADINGS: Hash[Integer, Symbol]
+
+          def initialize: (Integer width, styles styles) -> void
+
+          def render: (Array[String] lines) -> Array[String]
+
+          private
+
+          def base: () -> String?
+
+          def step: (Integer index) -> Integer
+
+          def take: (?Integer taken) ?{ () -> void } -> Integer
+
+          def flush: () -> void
+
+          def wrapped: (String text, Integer width) -> Array[String]
+
+          def inner: (Integer prefix) -> Integer
+
+          def fence: (String line, Integer _index) -> Integer?
+
+          def code: (String line, Integer _index) -> Integer?
+
+          def blank: (String line, Integer _index) -> Integer?
+
+          def heading: (String line, Integer _index) -> Integer?
+
+          def table: (String line, Integer index) -> Integer?
+
+          def table_row?: (String line) -> bool
+
+          def rule: (String line, Integer _index) -> Integer?
+
+          def quote: (String line, Integer _index) -> Integer?
+
+          def bullet: (String line, Integer index) -> Integer?
+
+          def numbered: (String line, Integer index) -> Integer?
+
+          def item: (Integer index, String first, Integer indent, String mark) -> Integer
+
+          def item_body: (String first, Integer index) -> [String, Integer]
+        end
+      end
+    end
+  end
+end

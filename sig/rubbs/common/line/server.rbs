@@ -1,0 +1,70 @@
+module Rubbs
+  module Common
+    module Line
+      class Server
+        # What #admit says of a call.
+        type verdict = :ok | :busy | :crowded
+
+        @mu: Thread::Mutex
+
+        @sessions: Integer
+
+        @calls: Hash[String?, Integer]
+
+        @live: Hash[Thread, Session]
+
+        @stopping: bool
+
+        @listener: TCPServer?
+
+        include Stopping
+
+        include Draining
+
+        include Calls
+
+        DEFAULT_TIMEOUT: Integer
+
+        ACCEPT_PAUSE: Float
+
+        REFUSALS: Hash[Symbol, String]
+
+        def initialize: (port: Integer) -> void
+
+        def run: () -> void
+
+        attr_reader port: Integer
+
+        def callers: () -> Integer
+
+        def live: () -> Array[Session]
+
+        attr_accessor self.current: Server?
+
+        def admit: (String? address) -> verdict
+
+        def release: (String? address) -> void
+
+        private
+
+        def crowded?: (String? address) -> bool
+
+        def open_port: () -> TCPServer
+
+        def stop_on_term: () -> void
+
+        def accept: (TCPServer server) -> TCPSocket?
+
+        def serve: (_Socket? client) -> Thread?
+
+        def take: (_Socket client) -> void
+
+        def timed: (_Socket client) -> _Socket
+
+        def peer: (_Peered client) -> String?
+
+        def refuse: (_Socket client, String? address, verdict verdict) -> void
+      end
+    end
+  end
+end

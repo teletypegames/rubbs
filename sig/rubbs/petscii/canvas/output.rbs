@@ -1,0 +1,76 @@
+module Rubbs
+  module Petscii
+    class Canvas
+      module Output : _Grid
+        # The order a patch visits its cells in.
+        type order = :nearest | :rows
+
+        # Where the cursor is while a patch goes out; :wrapped after the last
+        # cell of a row.
+        type cursor_at = position | [ Integer, Integer, :wrapped ]
+
+        @cells: Array[Array[Cell]]
+
+        @charset: charset
+
+        def frame: () -> String
+
+        def span: (Integer row, Integer col, Integer width) -> String
+
+        def patch: (Array[position] positions, ?order: order) -> String
+
+        def update: (Canvas before) -> String
+
+        def diff: (Canvas before) -> String
+
+        def cursor: (Integer row, Integer col) -> String
+
+        private
+
+        class Pen
+          @color: Integer?
+
+          @rvs: bool
+
+          attr_accessor rvs: bool
+
+          def initialize: () -> void
+
+          def emit: (Array[Integer] out, Array[Cell] cells) -> void
+
+          def close: (Array[Integer] out) -> Array[Integer]
+
+          private
+
+          def color: (Array[Integer] out, Integer code) -> void
+
+          def reverse: (Array[Integer] out, bool rvs) -> void
+        end
+
+        def frame_row: (Array[Integer] out, Pen pen, Integer row, Integer last, bool wrapped) -> bool
+
+        def cheaper: (Array[position] changed, order order) -> String
+
+        def moves_to: (Integer row, Integer col) -> Array[Integer]
+
+        def visit_order: (Array[position] positions, Symbol order) -> Array[position]
+
+        def nearest_first: (Array[position] positions) -> Array[position]
+
+        def step_to: (Array[Integer] out, cursor_at at, Integer row, Integer col) -> cursor_at
+
+        def after: (Integer row, Integer col) -> cursor_at
+
+        def distance: (cursor_at from, Integer row, Integer col) -> Integer
+
+        def steps: (cursor_at from, Integer row, Integer col) -> Array[Integer]
+
+        def last_visible_row: () -> Integer
+
+        def visible_end: (Integer row) -> Integer
+      end
+
+      include Output
+    end
+  end
+end

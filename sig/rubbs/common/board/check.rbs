@@ -1,0 +1,100 @@
+module Rubbs
+  module Common
+    module Board
+      module Check
+        # What a rule may be told: +faces+ (a flag), +skip+ (rule names).
+        type option = bool | Symbol | Array[Symbol] | nil
+
+        type options = Hash[Symbol, option]
+
+        class Finding < Struct[(Symbol | String)?]
+          attr_accessor rule: Symbol?
+
+          attr_accessor path: String
+
+          attr_accessor message: String
+
+          def self.new: (Symbol? rule, String path, String message) -> instance
+
+          def to_s: () -> String
+        end
+
+        class Rule < Struct[Symbol | String | ^(Board board) -> void]
+          attr_accessor name: Symbol
+
+          attr_accessor about: String
+
+          attr_accessor block: ^(Board board) -> void
+
+          def self.new: (Symbol name, String about, ^(Board board) -> void block) -> instance
+        end
+
+        self.@rules: Hash[Symbol, Rule]?
+
+        def self.rule: (Symbol name, String about) { (Board board) -> void } -> Rule
+
+        def self.rules: () -> Hash[Symbol, Rule]
+
+        def self.run: (String root, ?skip: Array[Symbol], **option options) -> Array[Finding]
+
+        class Board
+          DECLARATION_START: Regexp
+
+          RUN_LINE: String
+
+          DECLARATION: Regexp
+
+          @root: String
+
+          @options: options
+
+          @findings: Array[Finding]
+
+          @current: Symbol?
+
+          @declaration: Hash[Symbol, String?]?
+
+          attr_reader root: String
+
+          attr_reader options: options
+
+          attr_reader findings: Array[Finding]
+
+          def initialize: (String root, ?options options) -> void
+
+          def skip?: (Symbol name) -> bool
+
+          def fail: (String path, String message) -> Array[Finding]
+
+          def as: [T] (Symbol name) { () -> T } -> T
+
+          def file?: (String path) -> bool
+
+          def code_lines: (String path) -> Array[String]
+
+          def after_declaration: () -> Array[String]?
+
+          def file_above?: (String path) -> bool
+
+          def dir?: (String path) -> bool
+
+          def read: (String path) -> String?
+
+          def glob: (String pattern) -> Array[String]
+
+          def full_path: (String path) -> String
+
+          def ruby_files: () -> Array[String]
+
+          def declaration: () -> Hash[Symbol, String?]
+
+          def slug: () -> String?
+
+          def env_prefix: () -> String?
+        end
+
+        def self.class_name: (String path) -> String
+      end
+    end
+  end
+end

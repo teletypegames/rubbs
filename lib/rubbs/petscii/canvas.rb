@@ -166,14 +166,14 @@ module Rubbs
       LOWER_GLYPHS_REVERSED = GLYPHS_REVERSED.reject { |_, code| LOWER_CHANGED.include?(code) }.freeze
       # The two character sets a Canvas draws in: +:upper+
       # (uppercase/graphics) and +:lower+ (lower/upper).
-      CHARSETS = %i[upper lower].freeze
+      CHARSETS = %i[upper lower].freeze #: Array[charset]
       # The ASCII codes the uppercase set shows as they are (0x5c is £ there,
       # so the backslash is not among them).
       ASCII_SHOWN = [*0x20..0x5b, 0x5d].freeze
 
       # One cell: its PETSCII +code+, its colour code (+nil+ for none set)
       # and whether it is in reverse video (+rvs+).
-      Cell = Struct.new(:code, :color, :rvs) do
+      class Cell < Struct.new(:code, :color, :rvs) # rubocop:disable Style/StructInheritance
         # Whether it shows anything: not a plain space.
         def visible? = code != SPACE || rvs
 
@@ -258,7 +258,7 @@ module Rubbs
       # from +before+ (another Canvas): see Cell#looks_like?.
       def changes(before)
         (0...ROWS).flat_map do |row|
-          (0...COLS).filter_map { |col| [row, col] unless @cells[row][col].looks_like?(before.cell(row, col)) }
+          (0...COLS).filter_map { |col| [row, col] unless @cells[row][col].looks_like?(before.cell(row, col) || blank) }
         end
       end
 

@@ -57,7 +57,8 @@ module Rubbs
         attr_reader :port
 
         # Serves in a Rubbs::Common::Board::Background thread. Returns the Thread.
-        def start = Rubbs.background('central') { @http.start }
+        # Raises ArgumentError for a Server made without a +port+.
+        def start = (http = @http) ? Rubbs.background('central') { http.start } : raise(ArgumentError, 'the Central has no port')
 
         # Stops serving and closes the services' databases.
         def stop = drain || @databases.each_value(&:disconnect)
@@ -76,9 +77,11 @@ module Rubbs
         def answer(path, body, signature)
           return { 'error' => 'signature' } unless Signature.valid?(path, body, signature)
 
-          request = JSON.parse(body)
+          request = JSON.parse(body) #: json
           return { 'error' => 'request' } unless request.is_a?(Hash)
-          return { 'error' => 'stale' } unless (Time.now.to_i - request['ts'].to_i).abs <= SKEW
+
+          ts = request['ts'] #: Integer | Float | String | nil
+          return { 'error' => 'stale' } unless (Time.now.to_i - ts.to_i).abs <= SKEW
 
           dispatch(path, request)
         rescue JSON::ParserError
@@ -99,10 +102,9 @@ module Rubbs
         # Who +wire+ (the +actor+ of a request) is: an Actor, or why not
         # (+:unknown_account+, +:banned+, +:invalid_name+, +:name_taken+).
         def resolve(wire)
-          wire = {} unless wire.is_a?(Hash)
-          return account_actor(wire) if wire['id']
+          return guest_actor({}) unless wire.is_a?(Hash)
 
-          guest_actor(wire)
+          wire['id'] ? account_actor(wire) : guest_actor(wire)
         end
 
         # The problems of the services' databases, an Array of Strings.
@@ -145,7 +147,7 @@ module Rubbs
 
         def account_actor(wire)
           found = @accounts&.resolve(wire['id']) || :unknown_account
-          return found if found.is_a?(Symbol)
+          return found unless found.is_a?(Auth::Identity)
 
           Actor.new(id: found.id, name: found.name, roles: found.roles, caller_key: wire['caller_key'], face: wire['face'])
         end
@@ -162,7 +164,8 @@ module Rubbs
           return nil if raw.strip.empty?
 
           name = Auth::Names.clean(raw) or return :invalid_name
-          @accounts && (@accounts.known?(name) || @accounts.look_alike?(name)) ? :name_taken : name
+          accounts = @accounts
+          accounts && (accounts.known?(name) || accounts.look_alike?(name)) ? :name_taken : name
         end
 
         def note(path, request, result, started)
@@ -183,7 +186,7 @@ module Rubbs
         def open_databases(services, data)
           databases = services.filter_map(&:database).to_h do |name, migrations|
             FileUtils.mkdir_p(data)
-            [name, Storage::Database.open(File.join(data, "#{name}.sqlite3"), migrations)]
+            [name, Storage::Database.open(File.join(data, "#{name}.sqlite3"), migrations)] #: [Symbol, Sequel::Database]
           end
           Storage::Model.bind(databases)
           databases
@@ -192,8 +195,8 @@ module Rubbs
         def listen(port, host)
           quiet  = WEBrick::Log.new(File::NULL)
           server = WEBrick::HTTPServer.new(BindAddress: host, DoNotListen: true, Logger: quiet, AccessLog: [])
-          server.listeners << Line::Listener.tcp(host, port)
-          @port = server.listeners.first.addr[1]
+          server.listeners << (listener = Line::Listener.tcp(host, port))
+          @port = listener.addr[1]
           @services.each_key { |path| server.mount_proc(path) { |request, response| respond(path, request, response) } }
           server.mount_proc('/health') { |_, response| healthy(response) }
           server

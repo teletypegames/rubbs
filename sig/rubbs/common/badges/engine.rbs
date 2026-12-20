@@ -1,0 +1,63 @@
+module Rubbs
+  module Common
+    module Badges
+      # An account is its id; +nil+ is a guest's, whom the Service turns away
+      # before it asks.
+      class Engine
+        # A row of +badge_awards+ as #grant wrote it.
+        type award_row = Hash[Symbol, Integer | String | nil]
+
+        # How far an account is with a badge: Badge#to_h, +value+, +goals+, +earned+.
+        type progress = Hash[String, String | bool | Rule::number | Array[[String?, Rule::number]] | Array[String]]
+
+        # A badge of the hall: Badge#to_h, +count+, +first+, +first_at+.
+        type hall_row = Hash[String, String | bool | Integer]
+
+        type statistics = { awards: Hash[[String, String], Integer], accounts: Integer, events: Hash[[String, String], Integer], defined: Hash[String, Integer] }
+
+        @db: Sequel::Database
+
+        @catalog: Catalog
+
+        class Award < Data
+          attr_reader badge: Badge
+
+          attr_reader tier: String?
+
+          def self.new: (Badge badge, String? tier) -> instance
+                      | (badge: Badge, tier: String?) -> instance
+        end
+
+        def initialize: (Sequel::Database db, Catalog catalog) -> void
+
+        def record: (Integer? account, _ToS name, Fact fact) -> Array[Award]
+
+        def grant: (Integer? account, _ToS name, Badge badge, ?tier: _ToS?, ?board: _ToS?, ?at: Integer) -> award_row?
+
+        def awards: (Integer? account) -> Hash[String, Array[String]]
+
+        def progress: (Integer? account) -> Array[progress]
+
+        def statistics: () -> statistics
+
+        def hall: () -> Array[hall_row]
+
+        private
+
+        def counts: (Symbol table, Symbol first, Symbol second) -> Hash[[String, String], Integer]
+
+        def boards: () -> Integer
+
+        def facts_of: (Integer? account, String event) -> Array[Fact]
+
+        def value_of: (Integer? account, Badge badge, Hash[String, Array[Fact]] facts, Hash[String, Array[String]] earned) -> Rule::number
+
+        def award: (Integer? account, _ToS name, Badge badge, String board) -> Array[Award]
+
+        def composites: (Integer? account, _ToS name, String board) -> Array[Award]
+      end
+
+      MIGRATIONS: Array[String]
+    end
+  end
+end

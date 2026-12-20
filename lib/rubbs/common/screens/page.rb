@@ -73,10 +73,10 @@ module Rubbs
         def redraw(whole: false) = pages.redraw(whole: whole)
 
         # Shows +page+ until the block answers a key (Rubbs::Common::Screens::Pages#show).
-        def show(page, &) = pages.show(page, &)
+        def show(page, &) = pages.show(page, &) # steep:ignore BlockTypeMismatch
 
         # Reads a line of text (Rubbs::Common::Screens::Pages#read_line).
-        def read_line(label = nil, **, &) = pages.read_line(label, **, &)
+        def read_line(label = nil, **, &) = pages.read_line(label, **, &) # steep:ignore DifferentMethodParameterKind
 
         # Hands the line to the block (Rubbs::Common::Screens::Pages#hand_over).
         def hand_over(&) = pages.hand_over(&)

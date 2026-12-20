@@ -161,7 +161,7 @@ module Rubbs
         # the last one padded with SUB. An empty +data+ gives no blocks.
         def blocks(data, size)
           (0...data.bytesize).step(size).map do |pos|
-            data.byteslice(pos, size).ljust(size, SUB.chr)
+            data.byteslice(pos, size).to_s.ljust(size, SUB.chr)
           end
         end
 

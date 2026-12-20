@@ -1,0 +1,34 @@
+module Rubbs
+  module Common
+    module Files
+      module Zmodem
+        class Input
+          @session: _RawReader
+
+          @pending: Array[Integer]
+
+          @cans: Integer
+
+          def initialize: (_RawReader session) -> void
+
+          def expect: (*Integer types, ?timeout: Integer | Float, ?ignore_timeout: false) -> Header
+                    | (*Integer types, ?timeout: Integer | Float, ignore_timeout: true) -> Header?
+
+          def poll_header: () -> Header?
+
+          def read_header: (timeout: Integer | Float, ?interruptible: bool) -> Header?
+
+          private
+
+          def next_byte: (Integer | Float left) -> Integer?
+
+          def push: (Integer byte) -> void
+
+          def scan_pending: () -> Header?
+
+          def monotonic: () -> Float
+        end
+      end
+    end
+  end
+end

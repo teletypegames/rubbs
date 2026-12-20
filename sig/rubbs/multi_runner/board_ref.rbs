@@ -1,0 +1,25 @@
+module Rubbs
+  class MultiRunner
+    class BoardRef < Data
+      # What MultiRunner#boards= takes for a board.
+      type board = BoardRef | String | Common::Board::BoardDefinition
+
+      attr_reader name: String
+
+      attr_reader dir: String
+
+      attr_reader definition: Common::Board::BoardDefinition?
+
+      def self.new: (name: String, dir: String, definition: Common::Board::BoardDefinition?) -> instance
+                  | (String name, String dir, Common::Board::BoardDefinition? definition) -> instance
+
+      def self.at: (String dir) -> BoardRef
+
+      def self.of: (board board) -> BoardRef
+
+      def file: () -> String
+
+      def load_definition: () -> Common::Board::BoardDefinition
+    end
+  end
+end

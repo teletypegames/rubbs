@@ -1,0 +1,29 @@
+module Rubbs
+  module Modern
+    module Art
+      def self?.lines: (Common::Art art) -> Array[String]
+
+      def self?.text: (Common::Art art) -> String
+
+      def self?.draw: (Common::Art art, FrameBuffer frame, ?x: Integer, ?y: Integer, ?width: Integer, ?height: Integer) -> FrameBuffer
+
+      def self?.draw_on: (Common::Art art, _Out session, ?top: Integer, ?left: Integer) -> nil
+
+      def self?.write: (
+        Common::Art art,
+        _Out session,
+        Symbol | String name,
+        _ToS text,
+        ?sgr: String?,
+        ?line: Integer,
+        ?align: Widgets::align,
+        ?top: Integer,
+        ?left: Integer
+      ) -> nil
+
+      def self?.fit: (_ToS text, Integer width, Widgets::align align) -> String
+
+      def self?.put: (FrameBuffer frame, Common::Art::Cell cell, Integer x, Integer y) -> void
+    end
+  end
+end

@@ -1,0 +1,56 @@
+module Rubbs
+  module Petscii
+    module Kit
+      module Layout
+        # A run of text: its colour, and :rvs for reverse video.
+        type part = [ _ToS, Canvas::color? ] | [ _ToS, Canvas::color?, :rvs ]
+
+        BAR_ROW: Integer
+
+        MENU_ROW: Integer
+
+        TOP: Integer
+
+        ROWS: Integer
+
+        BOTTOM: Integer
+
+        WIDTH: Integer
+
+        EDGE: Integer
+
+        HINT_ROW: Integer
+
+        HINT_WIDTH: Integer
+
+        def self?.row: (Integer line) -> Integer
+
+        def self?.runs: (Canvas canvas, Integer row, Integer col, Array[part] parts, ?limit: Integer) -> Integer
+
+        def self?.band: (Canvas canvas, _ToS title, _ToS right, Canvas::color? color) -> void
+
+        def self?.right_room: (String right) -> Integer
+
+        def self?.band_rule: (Canvas canvas, Integer from, Integer to) -> Canvas?
+
+        def self?.rule: (Canvas canvas, Integer row) -> Canvas
+
+        def self?.chip: (Canvas canvas, Integer row, Integer col, _ToS text, Canvas::color? color, ?limit: Integer) -> Integer
+
+        def self?.plain: (_ToS text) -> String
+
+        def self?.address: (Canvas canvas, Integer row, Integer col, _ToS host, (Integer | String)? port, ?width: Integer) -> Integer
+
+        def self?.split_address: (String text, Integer width) -> Array[String]
+
+        def self?.wrap: (_ToS text, Integer width, Integer lines) -> Array[String]
+
+        def self?.qr: (Canvas canvas, Integer row, Integer col, _ToS text, rows: Integer, cols: Integer, ?color: Canvas::color) -> [ Integer, Integer ]?
+
+        def self?.qr_cells: (_ToS text, Integer rows, Integer cols) -> Array[Array[Common::Text::QR::cell]]?
+
+        def self?.age: (_ToI at, Integer now) -> String
+      end
+    end
+  end
+end

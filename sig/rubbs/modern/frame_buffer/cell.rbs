@@ -1,0 +1,23 @@
+module Rubbs
+  module Modern
+    class FrameBuffer
+      class Cell < Struct[String?]
+        self.@count: Integer?
+
+        attr_accessor char: String
+
+        attr_accessor sgr: String?
+
+        def self.new: (String char, String? sgr) -> instance
+
+        def self.of: (String char, String? sgr) -> Cell
+
+        def self.remember: (Hash[String, Cell] row, String char, String? sgr) -> Cell
+      end
+
+      CACHE: Hash[String?, Hash[String, Cell]]
+
+      CACHE_LIMIT: Integer
+    end
+  end
+end

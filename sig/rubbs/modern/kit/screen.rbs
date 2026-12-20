@@ -1,0 +1,35 @@
+module Rubbs
+  module Modern
+    module Kit
+      class Screen < Common::Screens::Page
+        include Style
+
+        def draw: (FrameBuffer frame) -> void
+
+        def lines: () -> Array[String]
+      end
+
+      class Lines < Screen
+        @lines: Array[String]
+
+        attr_reader lines: Array[String]
+
+        def initialize: (Array[String] lines) -> void
+      end
+
+      module Prompt : Common::Screens::Pages
+        include Style
+
+        private
+
+        def prompt: (FrameBuffer frame) -> void
+
+        def prompt_parts: (Common::Screens::Pages::Line read) -> [String, String]
+
+        def prompt_line: (String label, String shown) -> String
+
+        def hint_line: (Common::Screens::Pages::Line read) -> String
+      end
+    end
+  end
+end

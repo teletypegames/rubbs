@@ -1,0 +1,74 @@
+module Rubbs
+  module Modern
+    class Application
+      module EventLoop
+        # A receiver of RECEIVERS.
+        type receiver = :window_event | :menubar_event | :statusbar_event | :root_event
+
+        @session: Common::Line::Session
+
+        @running: bool
+
+        @line_lost: bool
+
+        @idle_elapsed: Float
+
+        @idle_max: Common::Line::seconds?
+
+        @kept_on: bool
+
+        @on_idle: hook?
+
+        @on_tick: hook?
+
+        @desktop: Widgets::Desktop?
+
+        @windows: Array[Window]
+
+        @menubar: Menubar?
+
+        @statusbar: Statusbar?
+
+        @root: Widgets::Container
+
+        @root_focus: Widgets::FocusManager?
+
+        RECEIVERS: Array[receiver]
+
+        def run: () -> void
+
+        def idle_limit: () -> Common::Line::seconds?
+
+        def tick!: () -> void
+
+        def stop!: () -> bool
+
+        def line_lost?: () -> bool
+
+        private
+
+        def event_turn: () -> void
+
+        def lose_line: () -> void
+
+        def start_idle: () -> void
+
+        def idle_tick: () -> void
+
+        def event_of: (Common::Line::Telnet::key key) -> Widgets::Event
+
+        def handle_safely: (Widgets::Event event) -> Widgets::outcome
+
+        def dispatch: (Widgets::Event event) -> Widgets::outcome
+
+        def window_event: (Widgets::Event event) -> Widgets::outcome
+
+        def menubar_event: (Widgets::Event event) -> Widgets::outcome
+
+        def statusbar_event: (Widgets::Event event) -> Widgets::outcome
+
+        def root_event: (Widgets::Event event) -> Widgets::outcome
+      end
+    end
+  end
+end

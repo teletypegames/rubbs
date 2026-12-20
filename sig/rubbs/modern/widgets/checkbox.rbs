@@ -1,0 +1,32 @@
+module Rubbs
+  module Modern
+    module Widgets
+      class Checkbox < Widget
+        # What a toggle runs, with the new state.
+        interface _OnChange
+          def call: (bool checked, Checkbox checkbox) -> void
+        end
+
+        @label: String
+
+        @checked: bool
+
+        @on_change: _OnChange?
+
+        attr_accessor label: String
+
+        attr_accessor checked: bool
+
+        attr_accessor on_change: _OnChange?
+
+        def initialize: (?label: String, ?checked: bool, ?on_change: _OnChange?, **Widget::option kw) -> void
+
+        def focusable?: () -> true
+
+        def render: (FrameBuffer frame) -> void
+
+        def handle_event: (Event event) -> (:handled | nil)
+      end
+    end
+  end
+end

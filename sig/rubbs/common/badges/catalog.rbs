@@ -1,0 +1,56 @@
+module Rubbs
+  module Common
+    module Badges
+      class Catalog
+        # What answers the boards of the network when it is asked.
+        interface _Boards
+          def call: () -> Array[String]
+        end
+
+        @badges: Hash[String, Badge]
+
+        @events: Hash[String, Array[String]]
+
+        @declared: Array[[String, String]]
+
+        @boards: (Array[String] | (Object & _Boards))?
+
+        BUILT_IN: Hash[String, Array[String]]
+
+        attr_reader badges: Hash[String, Badge]
+
+        attr_reader events: Hash[String, Array[String]]
+
+        def initialize: () -> void
+
+        def boards: () -> Array[String]
+
+        attr_writer boards: (Array[String] | (Object & _Boards))?
+
+        def add: (Set set) -> self
+
+        def []: (_ToS key) -> Badge?
+
+        def counting: (Fact fact) -> Array[Badge]
+
+        def composites: () -> Array[Badge]
+
+        def counts?: (_ToS name, _ToS board, ?Hash[Symbol, untyped] | Fact::fields fields) -> bool
+
+        def problems: () -> Array[String]
+
+        private
+
+        def known_fields_match?: (Rule rule, Fact probe) -> bool
+
+        def problems_of: (Badge badge) -> Array[String]
+
+        def look_problems: (Badge badge) -> Array[String]
+
+        def rule_problems: (Rule rule) -> Array[String]
+
+        def in_order?: (Array[Rule::number] goals) -> bool
+      end
+    end
+  end
+end

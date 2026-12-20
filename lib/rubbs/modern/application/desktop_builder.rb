@@ -37,7 +37,8 @@ module Rubbs
         # Lines drawn as one block (a logo), in the +style+ role (default
         # +:accent+).
         def art(lines, style: :accent, **place)
-          @items << Widgets::Desktop::Item.new(kind: :art, content: Array(lines), style: style, place: place)
+          content = lines.is_a?(String) ? [lines] : Array(lines)
+          @items << Widgets::Desktop::Item.new(kind: :art, content: content, style: style, place: place)
         end
 
         # One line of text (or a block giving it), in the +style+ role
@@ -75,7 +76,8 @@ module Rubbs
 
         # Runs the #on_show block in +app+.
         def show(app)
-          app.instance_exec(&@on_show) if @on_show
+          on_show = @on_show
+          app.instance_exec(&on_show) if on_show
         end
       end
     end

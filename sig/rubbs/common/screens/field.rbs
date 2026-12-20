@@ -1,0 +1,43 @@
+module Rubbs
+  module Common
+    module Screens
+      class Field
+        @session: _Line
+
+        @screen: Cursor
+
+        @buffer: TextBuffer
+
+        @width: ::Integer
+
+        @mask: ::String?
+
+        @scroll: ::Integer
+
+        CANCEL_KEYS: ::Array[key]
+
+        LINE_END: ::Regexp
+
+        def self.ask: (_Line session, ::String prompt, ?text: _ToS, ?max: ::Integer?, ?mask: ::String?, ?cols: ::Integer) -> ::String?
+
+        def initialize: (_Line session, width: ::Integer, ?text: _ToS, ?max: ::Integer?, ?mask: ::String?) -> void
+
+        def run: () -> ::String?
+
+        private
+
+        def finish: [T] (T result) -> T
+
+        def apply: (key key) -> void
+
+        def text: () -> ::String
+
+        def paint: () -> void
+
+        def scroll: () -> ::Integer
+
+        def shown: () -> ::String
+      end
+    end
+  end
+end

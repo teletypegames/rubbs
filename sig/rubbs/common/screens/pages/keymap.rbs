@@ -1,0 +1,71 @@
+module Rubbs
+  module Common
+    module Screens
+      class Pages
+        module Keymap : ::Class
+          type matcher = ::String | ::Symbol | ::Regexp
+
+          # Run in the page or the runner that declared it, so self is whatever
+          # class the board wrote.
+          type key_action = ^(key key) [self: untyped] -> void
+
+          type timer_action = ^() [self: untyped] -> void
+
+          @own_keys: ::Array[Binding]?
+
+          @own_timers: ::Array[Timer]?
+
+          class Binding < ::Data
+            attr_reader matchers: ::Array[matcher]
+
+            attr_reader action: key_action
+
+            def self.new: (matchers: ::Array[matcher], action: key_action) -> instance
+
+            def initialize: (matchers: ::Array[matcher], action: key_action) -> void
+
+            def match?: (key key) -> bool
+          end
+
+          class Timer < ::Data
+            attr_reader seconds: ::Float
+
+            attr_reader action: timer_action
+
+            def self.new: (seconds: ::Float, action: timer_action) -> instance
+
+            def initialize: (seconds: ::Float, action: timer_action) -> void
+          end
+
+          def key: (*matcher | ::Array[matcher] keys) { (key key) [self: untyped] -> void } -> Binding
+
+          def every: (seconds seconds) { () [self: untyped] -> void } -> Timer
+
+          def keymap: () -> ::Array[Binding]
+
+          def timers: () -> ::Array[Timer]
+
+          private
+
+          def own_keys: () -> ::Array[Binding]
+
+          def own_timers: () -> ::Array[Timer]
+        end
+
+        # An includer of Answering: its class keeps the key map.
+        interface _Keyed
+          def class: () -> Keymap
+        end
+
+        module Answering : _Keyed
+
+          PASS: ::Symbol
+
+          def pass: () -> bot
+
+          def dispatch_key: (key key) -> Keymap::Binding?
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,69 @@
+module Rubbs
+  module Petscii
+    # +V+ and +X+ are those of Rubbs::Common::Screens::Selector.
+    class CanvasMenu[unchecked out V = untyped, unchecked out X = untyped] < Common::Screens::Selector[V, X]
+      @canvas: Canvas
+
+      @top: Integer
+
+      @left: Integer
+
+      @rest: Canvas::position
+
+      @keys: Keys
+
+      @drawn: bool
+
+      attr_reader canvas: Canvas
+
+      def initialize: (
+        Common::Screens::_Line session,
+        Array[Common::Screens::Selector::Item[V]] items,
+        canvas: Canvas,
+        row: Integer,
+        col: Integer,
+        ?rest: Canvas::position,
+        ?idle: Common::Screens::seconds?,
+        **untyped
+      ) ?{ () -> String? } -> void
+
+      def paint: () -> self
+
+      def run: (?drawn: bool) -> Common::Screens::Selector::result[V, X]
+
+      private
+
+      class Keys
+        @session: Common::Screens::_Line
+
+        @idle: Common::Screens::seconds?
+
+        @on_idle: (^() -> String?)?
+
+        def initialize: (Common::Screens::_Line session, Common::Screens::seconds? idle, (^() -> String?)? on_idle) -> void
+
+        def key: () -> Common::Screens::key
+      end
+
+      def read_key: () -> Common::Screens::key
+
+      def draw: () -> void
+
+      def repaint: (Array[Integer] lines) -> void
+
+      def spans: (Array[Integer] rows) -> String
+
+      def finish: [T] (T result) -> T
+
+      def send_rows: (String bytes) -> void
+
+      def screen_rows: (Array[Integer] lines) -> Array[Integer]
+
+      def paint_line: (Integer number) -> void
+
+      def plain: (_ToS? text) -> String
+
+      def label: (String text, Integer width) -> String
+    end
+  end
+end

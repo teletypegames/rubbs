@@ -1,0 +1,115 @@
+module Rubbs
+  module Modern
+    module Kit
+      module Palette
+        GREEN: String
+
+        TEXT: String
+
+        DIM: String
+
+        LINE: String
+
+        YELLOW: String
+
+        RED: String
+
+        SELECTED: String
+
+        BOLD: String
+
+        RESET: String
+      end
+
+      class Look < Data
+        attr_reader logo: Array[String]
+
+        attr_reader tabs: Hash[Symbol, String]
+
+        attr_reader right: String?
+
+        attr_reader accent: String
+
+        attr_reader crumb: String?
+
+        attr_reader max_width: Integer
+
+        attr_reader margin: Integer
+
+        def self.new: (
+          ?logo: Array[String],
+          ?tabs: Hash[Symbol, String],
+          ?right: String?,
+          ?accent: String,
+          ?crumb: String?,
+          ?max_width: Integer,
+          ?margin: Integer
+        ) -> instance
+
+        def initialize: (
+          ?logo: Array[String],
+          ?tabs: Hash[Symbol, String],
+          ?right: String?,
+          ?accent: String,
+          ?crumb: String?,
+          ?max_width: Integer,
+          ?margin: Integer
+        ) -> void
+      end
+
+      DEFAULT: Look
+
+      module Style : ::Object, _Styled
+        # What Style asks of the screen or the runner it is in: a Kit::Screen
+        # (a Page, whose session is there once it is pushed) or a Kit::Tabs.
+        interface _Styled
+          # nil on a Page not pushed yet; Style asks only while it draws.
+          def session: () -> Common::Screens::_Line?
+
+          # Asked whether it has a runner (#pages, a Page's), which a runner
+          # has not.
+          def respond_to?: (Symbol name, ?bool include_all) -> bool
+        end
+
+        # The runner of a page: asked with respond_to? whether it has a Look.
+        interface _Runner
+          def respond_to?: (Symbol name, ?bool include_all) -> bool
+
+          def look: () -> Look
+        end
+
+        include Palette
+
+        def look: () -> Look
+
+        def width: () -> Integer
+
+        def rows: () -> Integer
+
+        def pad: () -> String
+
+        def rule: () -> String
+
+        def fit: (_ToS text, Integer size) -> String
+
+        def plain: (_ToS text) -> String
+
+        def menu_row: (_ToS label, _ToS note, Integer size, lit: boolish) -> String
+
+        def masthead: (Symbol? tab) -> Array[String]
+
+        def tabs_line: (Symbol? tab) -> String
+
+        def tabs_room: (String right) -> Integer
+
+        def tab_labels: (Symbol? tab) -> Array[String]
+
+        def crumbs: (_ToS path, ?_ToS right) -> String
+
+        def crumb_words: (_ToS path) -> String
+
+        def date: (Numeric? at) -> String
+      end
+    end
+  end
+end

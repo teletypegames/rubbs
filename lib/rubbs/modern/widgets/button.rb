@@ -38,7 +38,7 @@ module Rubbs
           return if bounds.width <= 0
 
           blank(frame, 0, sgr)
-          text = "[ #{display_label} ]"[0, bounds.width]
+          text = face_text
           col  = [(bounds.width - text.length) / 2, 0].max
           hotkey_parts && enabled ? put_with_hotkey(frame, col) : put(frame, col, 0, text, sgr)
         end
@@ -68,6 +68,8 @@ module Rubbs
 
           focused ? style(:button_focused) : style(:button)
         end
+
+        def face_text = "[ #{display_label} ]"[0, bounds.width].to_s
 
         def hotkey_parts = Common::Text::Hotkey.split(@label)
 

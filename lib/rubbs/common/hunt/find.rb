@@ -18,7 +18,7 @@ module Rubbs
         # A place of +value+ (a Hash).
         def initialize(value)
           super
-          hash    = value.is_a?(Hash) ? value.to_h { |k, v| [k.to_s, v] } : {}
+          hash    = value.is_a?(Hash) ? value.transform_keys(&:to_s) : {} #: Hash[String, yaml]
           @board  = hash.delete('board').to_s
           @event  = hash.delete('event').to_s
           @filter = hash

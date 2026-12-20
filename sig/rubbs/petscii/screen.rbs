@@ -1,0 +1,111 @@
+module Rubbs
+  module Petscii
+    class Screen
+      # What the mixins of a Screen (Prompts, Helpers, Forms) ask of it and of
+      # each other.
+      interface _Screen
+        def write: (String text) -> void
+
+        def puts: (?_ToS text) -> void
+
+        def say: (_ToS text, ?color: String) -> void
+
+        def title: (_ToS text, ?String right) -> void
+
+        def key: (?timeout: Common::Screens::seconds?) -> Common::Screens::key
+
+        def plain: (_ToS text) -> String
+
+        def page_size: () -> Integer
+
+        def pause: (?String text) -> Common::Screens::key
+
+        def ask: (String prompt, ?text: _ToS, ?mask: String?, ?max: Integer?) -> String
+
+        def choose: (String prompt, Array[Common::Screens::key] keys, ?back: Common::Screens::key) -> Common::Screens::key
+
+        def pick: [T] (_ToS heading, Array[T] items, ?empty: _ToS, ?right: String, ?commands: Hash[String, String], ?item_commands: Hash[String, String]) ?{ (T item) -> _ToS } -> (T | String | [ String, T ])?
+
+        def prompt: (_ToS label, ?hint: _ToS?, ?text: _ToS, ?max: Integer?, ?mask: String?) -> String?
+
+        def alert: (_ToS text, ?color: String) -> Common::Screens::key
+      end
+
+      @session: Common::Screens::_Line
+
+      @cols: Integer
+
+      @rows: Integer
+
+      @width: Integer
+
+      @title: [ _ToS, String ]?
+
+      include Colors
+
+      COLS: Integer
+
+      ROWS: Integer
+
+      WIDTH: Integer
+
+      CHROME: Integer
+
+      PAGE: Integer
+
+      PICK_HINT: String
+
+      EMPTY: String
+
+      MODERN_CLEAR: String
+
+      MARKDOWN: Hash[Symbol, String]
+
+      attr_reader session: Common::Screens::_Line
+
+      attr_reader cols: Integer
+
+      attr_reader rows: Integer
+
+      attr_reader width: Integer
+
+      def initialize: (Common::Screens::_Line session, ?cols: Integer, ?rows: Integer) -> void
+
+      def page_size: () -> Integer
+
+      def petscii?: () -> bool
+
+      def write: (String text) -> void
+
+      def puts: (?_ToS text) -> void
+
+      def cls: () -> void
+
+      def bell: () -> void
+
+      def title: (_ToS text, ?String right) -> void
+
+      def current_title: () -> [ _ToS, String ]?
+
+      def within: [T] (_ToS text, ?String right) { () -> T } -> T
+
+      def title_bar: (_ToS text, ?String right) -> String
+
+      def rule: (?color: String) -> void
+
+      def rule_line: (?indent: Integer, ?color: String) -> String
+
+      def wrap: (_ToS text, ?Integer width) -> Array[String]
+
+      def plain: (_ToS text) -> String
+
+      def fit: (Array[String] lines, ?Integer width) -> Array[String]
+
+      def say: (_ToS text, ?color: String) -> void
+
+      def key: (?timeout: Common::Screens::seconds?) -> Common::Screens::key
+
+      def page: (_ToS heading, Array[String] lines, ?right: String, ?wait: bool, ?room: Integer, ?numbers: bool) -> nil
+    end
+  end
+end

@@ -1,0 +1,26 @@
+module Rubbs
+  module Common
+    module AI
+      class Semaphore
+        @mu: Thread::Mutex
+
+        @freed: Thread::ConditionVariable
+
+        @held: Integer
+
+        def initialize: () -> void
+
+        def hold: [T] (limit: Integer, wait: Numeric) { () -> T } -> T
+
+        private
+
+        # The holders with this one, or false when the wait ran out.
+        def take: (Integer limit, Numeric wait) -> (Integer | false)
+
+        def give: () -> void
+      end
+
+      SLOTS: Semaphore
+    end
+  end
+end

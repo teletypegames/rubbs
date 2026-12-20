@@ -42,6 +42,28 @@ The API reference is generated from the source with RDoc, and CI fails below
 constant a file, about 250 lines at most. `petscii` and `modern` use
 `common`, not each other. The tests follow it (`test/{common,modern,petscii}`).
 
+## Types: write for RBS and Steep
+
+`sig/` mirrors `lib/` file by file and declares every class, constant and
+method, private ones too; Steep checks all of `lib/` at the strict level and
+an undeclared method is an error (`bundle exec rake types`, the CI `steep`
+step). A change to a method's parameters or return changes its signature in
+the same commit.
+
+- Write code Steep can follow: `class X < Data.define(...)` or
+  `Struct.new(...)` without a block (a block hangs Steep 2.0.0); `case` or
+  `is_a?` to narrow (`==` does not); a nil check through a local; empty
+  literals annotated (`found = {} #: Hash[String, Integer]`).
+- A value a board may give as a callable is tested with
+  `respond_to?(:call)` (a Method object counts), then cast to the callable
+  interface; never `is_a?(Proc)` in its place.
+- A duck-typed board object gets an interface (`_Name`) next to its user;
+  `untyped` is for parsed JSON/YAML and what a board passes through.
+- Where Steep still cannot follow correct code: an inline `#: Type`, a
+  `# @type var` annotation, or `# steep:ignore <Diagnostic>` naming the
+  diagnostic, never a bare one. What only the check needs goes to
+  `steep/stubs` (not shipped).
+
 ## Releases
 
 The version lives in `rubbs.gemspec`. A release is a version bump commit plus an

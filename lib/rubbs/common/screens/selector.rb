@@ -50,7 +50,9 @@ module Rubbs
         # lit, or +nil+), its +color+ (a colour for its key and its bar in place
         # of the menu's, or +nil+) and +heading+ (true for a cell that only
         # labels the ones under it, or keeps a place empty, and is never lit).
-        Item = Struct.new(:label, :key, :value, :about, :color, :heading, keyword_init: true) do
+        class Item < Struct.new( # rubocop:disable Style/StructInheritance
+          :label, :key, :value, :about, :color, :heading, keyword_init: true
+        )
           # Whether the cursor can light it: every cell but a heading.
           def selectable? = !heading
         end
@@ -252,10 +254,8 @@ module Rubbs
 
         # The next selectable item from +from+ in direction +dir+, round the end.
         def step(from, dir)
-          (1..@items.size).each do |n|
-            i = (from + (dir * n)) % @items.size
-            return i if @items[i].selectable?
-          end
+          offset = (1..@items.size).find { |n| @items[(from + (dir * n)) % @items.size].selectable? } #: Integer
+          (from + (dir * offset)) % @items.size
         end
 
         # Lights item +index+, repainting what changed: the rows of the old and

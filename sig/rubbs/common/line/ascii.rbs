@@ -1,0 +1,31 @@
+module Rubbs
+  module Common
+    module Line
+      module Ascii
+        NUL: Integer
+
+        NUL_CHAR: String
+
+        ETX: Integer
+
+        BS: Integer
+
+        TAB: Integer
+
+        LF: Integer
+
+        FF: Integer
+
+        CR: Integer
+
+        ESC: Integer
+
+        SPACE: Integer
+
+        PRINTABLE: Range[Integer]
+
+        DEL: Integer
+      end
+    end
+  end
+end

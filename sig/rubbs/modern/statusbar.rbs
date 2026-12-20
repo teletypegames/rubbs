@@ -1,0 +1,75 @@
+module Rubbs
+  module Modern
+    class Statusbar < Widgets::Widget
+      # What a hint runs when its key is pressed or it is clicked.
+      type action = ^() -> Widgets::outcome
+
+      # A shown hint and the column it starts at.
+      type placement = [Hint, Integer]
+
+      @hints: Array[Hint]
+
+      @right_text: _ToS?
+
+      @message: _ToS?
+
+      FKEY_LABEL: Regexp
+
+      ALT_LABEL: Regexp
+
+      CTRL_LABEL: Regexp
+
+      ESC_LABEL: Regexp
+
+      TAB_LABEL: Regexp
+
+      class Hint < Struct[String | action | bool | nil]
+        attr_accessor key: String
+
+        attr_accessor label: String
+
+        attr_accessor on_activate: action?
+
+        attr_accessor hidden: bool
+
+        def self.new: (key: String, label: String, ?on_activate: action?, ?hidden: bool) -> instance
+      end
+
+      attr_accessor hints: Array[Hint]
+
+      attr_accessor right_text: _ToS?
+
+      attr_accessor message: _ToS?
+
+      def initialize: (?hints: Array[Hint], ?right_text: _ToS?, **Widgets::Widget::option kw) -> void
+
+      def add_hint: (String key, String label, ?hidden: bool) ?{ () -> Widgets::outcome } -> Array[Hint]
+
+      def shown: () -> Array[Hint]
+
+      def render: (FrameBuffer frame) -> void
+
+      def handle_event: (Widgets::Event event) -> Widgets::outcome
+
+      private
+
+      def hint_text: (Hint hint) -> [String, String]
+
+      def hint_width: (Hint hint) -> Integer
+
+      def placed: () -> Array[placement]
+
+      def render_message: (FrameBuffer frame) -> void
+
+      def render_hint: (FrameBuffer frame, Hint hint, Integer x) -> void
+
+      def render_right_text: (FrameBuffer frame) -> void
+
+      def hints_end: () -> Integer
+
+      def clicked: (Widgets::Event event) -> Hint?
+
+      def match_key: (Widgets::Event::key_name? key) -> Hint?
+    end
+  end
+end

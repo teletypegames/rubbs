@@ -1,0 +1,58 @@
+module Rubbs
+  module Petscii
+    class Canvas
+      module Player
+        @cells: Array[Array[Cell]]
+
+        @at: position
+
+        @pen: Integer?
+
+        @rvs: bool
+
+        @charset: charset
+
+        CONTROLS: Hash[Integer, Symbol]
+
+        PRINTED: Array[Range[Integer]]
+
+        def feed: (_ToS bytes) -> self
+
+        private
+
+        # The canvas's, which it is mixed into.
+        def blank: () -> Cell
+
+        def play: (Integer byte) -> void
+
+        def wipe: () -> void
+
+        def home: () -> void
+
+        def rvs_on: () -> void
+
+        def rvs_off: () -> void
+
+        def upper: () -> void
+
+        def lower: () -> void
+
+        def up: () -> void
+
+        def down: () -> void
+
+        def newline: () -> void
+
+        def print_code: (Integer byte) -> void
+
+        def advance: () -> void
+
+        def back: () -> void
+
+        def scroll: () -> void
+      end
+
+      include Player
+    end
+  end
+end

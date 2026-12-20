@@ -37,7 +37,7 @@ module Rubbs
       MOVE_KEYS    = %i[ctrl_f5 f6].freeze
       # Arrow key Symbol => <tt>[dx, dy]</tt> step for keyboard moving and
       # sizing.
-      ARROWS       = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }.freeze
+      ARROWS       = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }.freeze #: Hash[Symbol, [Integer, Integer]]
       # Seconds within which a second click on the title bar counts as a
       # double click.
       DOUBLE_CLICK = 0.5
@@ -52,7 +52,7 @@ module Rubbs
       KBD_TITLES   = {
         move: ' Move: arrows · Shift+arrows or Tab: size · Enter: done ',
         size: ' Size: arrows · Tab: move · Enter: done '
-      }.freeze
+      }.freeze #: Hash[mode, String]
       # Width of a title bar gadget: <tt>[■]</tt>, <tt>[↑]</tt>.
       GADGET_WIDTH      = 3
       # Column of the close gadget, from the window's left edge.
@@ -190,6 +190,12 @@ module Rubbs
       # Application. Does nothing; subclasses that poll for asynchronous
       # updates override it (such as Rubbs::Modern::Windows::Stream).
       def tick(app); end
+
+      private
+
+      # The Application the window is shown in; only asked once it is set
+      # (the windows of Rubbs::Modern::Windows set it when they are made).
+      attr_reader :app
     end
   end
 end

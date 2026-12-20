@@ -80,7 +80,10 @@ module Rubbs
           until settled?(env)
             left = deadline - monotonic
             raw  = left.positive? ? read_byte(left) : :timeout
-            break @settled = true unless raw.is_a?(String)
+            unless raw.is_a?(String)
+              @settled = true
+              break
+            end
 
             telnet_data(raw.ord)
           end
@@ -126,7 +129,8 @@ module Rubbs
         # who stopped reading: when the write times out (IO::TimeoutError) the
         # line is closed and IOError is raised, which ends the session.
         def write(data)
-          send_raw(@petscii ? @petscii.encode(data) : data)
+          encoder = @petscii
+          send_raw(encoder ? encoder.encode(data) : data)
         rescue IOError
           raise
         rescue StandardError
@@ -162,7 +166,7 @@ module Rubbs
         # A NAWS report resizes the line, NEW-ENVIRON variables are kept
         # (Telnet::Forwarded); the other commands need no answer.
         def telnet_command(command, argument)
-          return unless command == SB
+          return unless command == SB && argument.is_a?(Array)
           return take_environ(argument) if argument[0] == NEW_ENVIRON_OPT
           return unless argument[0] == NAWS_OPT && argument.size > NAWS_SIZE
 

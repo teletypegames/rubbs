@@ -70,7 +70,7 @@ module Rubbs
 
         # One box being drawn: its left column +x+, its +width+, its +chars+
         # (a BOX_CHARS entry) and the style +sgr+ of its frame.
-        Edge = Struct.new(:x, :width, :chars, :sgr) do
+        class Edge < Struct.new(:x, :width, :chars, :sgr) # rubocop:disable Style/StructInheritance
           # The character of +part+ (+:tl+, +:h+ …).
           def [](part) = chars[part]
 
@@ -96,7 +96,7 @@ module Rubbs
           return edge_row(edge, y, :tl, :tr) if title.empty?
 
           room    = edge.title_room(indent)
-          clipped = title[0, room]
+          clipped = title[0, room] || ''
           move(edge.x, y)
           write("#{edge[:tl]}#{edge[:h] * (indent + 1)} ", sgr: edge.sgr)
           write(clipped, sgr: title_sgr)

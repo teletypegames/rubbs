@@ -1,0 +1,63 @@
+module Rubbs
+  module Modern
+    class Menubar < Widgets::Widget
+      class Menu < Struct[String | Array[MenuItem] | Integer | nil]
+        attr_accessor label: String
+
+        attr_accessor items: Array[MenuItem]
+
+        attr_accessor x: Integer?
+
+        def self.new: (label: String, items: Array[MenuItem], ?x: Integer?) -> instance
+
+        def hotkey: () -> String?
+
+        def display: () -> String
+
+        def render: (FrameBuffer frame, Integer x, Integer y, String? sgr, String? hotkey_sgr) -> Integer
+
+        def at?: (Integer col) -> bool?
+      end
+
+      class MenuItem < Struct[String | MenuItem::enabled | MenuItem::on_select | bool | nil]
+        # A callable +enabled+: asked each time whether the item can be chosen.
+        interface _Enabled
+          def call: () -> boolish
+        end
+
+        # +true+, +false+ (or +nil+: enabled) or a callable asked each time.
+        type enabled = bool | ^() -> boolish | (Object & _Enabled)
+
+        # What runs when the item is chosen; +:halt+ from it ends the application.
+        type on_select = ^(MenuItem item) -> BasicObject?
+
+        attr_accessor label: String
+
+        attr_accessor shortcut: String?
+
+        attr_accessor enabled: enabled?
+
+        attr_accessor on_select: on_select?
+
+        attr_accessor separator: bool?
+
+        attr_accessor hint: String?
+
+        def self.new: (
+          label: String,
+          ?shortcut: String?,
+          ?enabled: enabled?,
+          ?on_select: on_select?,
+          ?separator: bool?,
+          ?hint: String?
+        ) -> instance
+
+        def hotkey: () -> String?
+
+        def display: () -> String
+
+        def enabled?: () -> bool
+      end
+    end
+  end
+end

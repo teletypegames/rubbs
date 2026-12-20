@@ -1,0 +1,103 @@
+module Rubbs
+  module Modern
+    module Windows
+      class Info < Window
+        # The blank cells round the body.
+        type padding = { sides: Integer, top: Integer, bottom: Integer }
+
+        # Some of the padding, overriding DEFAULT_PADDING.
+        type padding_override = { ?sides: Integer, ?top: Integer, ?bottom: Integer }
+
+        # A styled label.
+        type text_item = { text: _ToS, ?style: Theme::role?, ?align: Widgets::align? }
+
+        # Key/value rows.
+        type kv_item = { kv: Array[[_ToS, _ToS]], ?label_width: Integer? }
+
+        # A widget of the board, +height+ rows (a scrolling body shows its
+        # +text+ instead).
+        type widget_item = { widget: Widgets::Widget, ?height: Integer?, ?text: _ToS?, ?style: Theme::role? }
+
+        # A Hash item of the body: the keys it has say what it is.
+        type hash_item = {
+          ?text: _ToS?,
+          ?style: Theme::role?,
+          ?align: Widgets::align?,
+          ?kv: Array[[_ToS, _ToS]]?,
+          ?label_width: Integer?,
+          ?widget: Widgets::Widget?,
+          ?height: Integer?
+        }
+
+        # An item of the body (see the class description).
+        type item = String | Symbol | Widgets::Widget | hash_item | nil
+
+        # The options of ::new.
+        type options = {
+          body: Array[item],
+          buttons: Array[ButtonBar::descriptor]?,
+          width: Integer,
+          height: Integer?,
+          scroll: bool,
+          padding: padding_override?,
+          maximizable: bool
+        }
+
+        # A value of the options, or the title.
+        type option = Array[item] | Array[ButtonBar::descriptor] | Integer | bool | padding_override | _ToS | nil
+
+        @options: options
+
+        @buttons: Array[ButtonBar::descriptor]
+
+        @padding: padding
+
+        @bar: ButtonBar::bar
+
+        @primary_button: Widgets::Button?
+
+        @scroll_view: Widgets::ScrollView?
+
+        DEFAULT_BUTTON: Array[ButtonBar::descriptor]
+
+        DEFAULT_PADDING: padding
+
+        OPTIONS: Hash[Symbol, option]
+
+        SCROLL_ROWS: Integer
+
+        def self.open: (Application app, **option) -> Info
+
+        attr_reader scroll_view: Widgets::ScrollView?
+
+        def initialize: (app: Application, title: _ToS, **option options) -> void
+
+        def attach: () -> self
+
+        def resizable?: () -> bool
+
+        def normal_rect: () -> Window::rect
+
+        def place: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        private
+
+        def natural_height: () -> Integer
+
+        def chrome_rows: () -> Integer
+
+        def inside: (Integer x, Integer y, Integer width) -> [Integer, Integer, Integer]
+
+        def body_rows: () -> Integer
+
+        def build: () -> void
+
+        def build_body: () -> void
+
+        def scroll_body: (Integer x, Integer y, Integer width, Integer height) -> void
+
+        def static_body: (Integer x, Integer y, Integer width) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,13 @@
+module Rubbs
+  class MultiRunner
+    module Fingerprint
+      IGNORED: Array[String]
+
+      IGNORED_FILES: Regexp
+
+      def self.of: (String dir) -> String?
+
+      def self.files: (String dir) -> Array[String]
+    end
+  end
+end

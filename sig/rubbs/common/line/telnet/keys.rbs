@@ -1,0 +1,53 @@
+module Rubbs
+  module Common
+    module Line
+      module Telnet
+        module Keys
+          @client: _Socket
+
+          @petscii: Petscii::Encoder?
+
+          @after_cr: bool?
+
+          ESC_WAIT: Float
+
+          CTRL_LETTERS: Range[Integer]
+
+          CTRL_TO_LETTER: Integer
+
+          CONTROL_KEYS: Hash[Integer, Symbol]
+
+          UTF8_LEAD: Range[Integer]
+
+          UTF8_LEAD_4: Integer
+
+          UTF8_LEAD_3: Integer
+
+          UTF8_TAIL_MASK: Integer
+
+          UTF8_TAIL: Integer
+
+          def readkey: (?timeout: seconds?) -> key?
+
+          def read_raw_byte: (seconds? timeout) -> (Integer | :timeout | nil)
+
+          private
+
+          def key_of: (String raw) -> key?
+
+          def ascii_key: (Integer byte, String raw) -> key?
+
+          def line_end_pair?: (Integer byte) -> bool?
+
+          def read_soon: () -> String?
+
+          def read_utf8: (String lead) -> String?
+
+          def utf8_tail_size: (Integer lead) -> Integer
+
+          def utf8_tail?: (Integer byte) -> bool
+        end
+      end
+    end
+  end
+end

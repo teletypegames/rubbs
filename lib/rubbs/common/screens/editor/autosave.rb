@@ -13,7 +13,8 @@ module Rubbs
           def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
           def start_clock
-            @due      = now + @autosave if @autosave
+            every     = @autosave
+            @due      = now + every if every
             @last_key = now
           end
 
@@ -42,14 +43,14 @@ module Rubbs
 
           # Hands the text to the block when it changed since the last time.
           def autosave
-            return unless @autosave
+            every = @autosave or return
 
-            @due = now + @autosave
+            @due = now + every
             text = @buffer.text
             return if text == @saved_text
 
             @saved_text = text
-            @on_autosave.call(text)
+            @on_autosave&.call(text)
           rescue StandardError => e
             Rubbs.log('editor autosave', e)
           end

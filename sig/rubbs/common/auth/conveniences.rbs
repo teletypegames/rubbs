@@ -1,0 +1,23 @@
+module Rubbs
+  module Common
+    module Auth
+      module Conveniences
+        @session: Line::Session
+
+        def identity: () -> Identity
+
+        def signed_in?: () -> bool
+
+        def role?: (*role roles) -> bool
+
+        def log_out: () -> Identity
+
+        private
+
+        def auth_setup: () -> Setup?
+
+        def no_login: () -> ::String
+      end
+    end
+  end
+end

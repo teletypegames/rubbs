@@ -49,7 +49,8 @@ module Rubbs
             kind, iterations, salt, hash = (stored || nobody).split('$')
             return false unless kind == KIND && hash
 
-            fresh = [derive(password, salt.unpack1('m0'), iterations.to_i)].pack('m0')
+            bytes = salt.to_s.unpack1('m0') #: String
+            fresh = [derive(password, bytes, iterations.to_i)].pack('m0')
             OpenSSL.fixed_length_secure_compare(fresh, hash) && !stored.nil?
           rescue ArgumentError
             false

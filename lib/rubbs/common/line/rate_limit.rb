@@ -45,7 +45,7 @@ module Rubbs
         # forwarded one when believed, see Telnet::Forwarded#caller_ip), or
         # +nil+.
         def self.peer(session)
-          session.respond_to?(:caller_ip) ? session.caller_ip : session.line.remote_address.ip_address
+          session.respond_to?(:caller_ip) ? session.caller_ip : session.line&.remote_address&.ip_address
         rescue StandardError
           nil
         end
@@ -105,7 +105,7 @@ module Rubbs
         def wait(key)
           LOCK.synchronize do
             times = recent(key)
-            times.size < @limit ? 0.0 : [times[-@limit] + @per - @events.now, 0.0].max
+            times.size < @limit ? 0.0 : [times[-@limit] + @per - @events.now, 0.0].max #: Float
           end
         end
 
@@ -130,7 +130,7 @@ module Rubbs
           def since(key, start)
             prune(start)
             times = @times[key] or return []
-            times.shift while times.any? && times.first <= start
+            times.shift while (first = times.first) && first <= start
             times
           end
 
@@ -143,7 +143,10 @@ module Rubbs
           def prune(start)
             return if start < @pruned
 
-            @times.delete_if { |_, times| times.empty? || times.last <= start }
+            @times.delete_if do |_, times|
+              last = times.last
+              last.nil? || last <= start
+            end
             @pruned = now
           end
         end
@@ -172,7 +175,7 @@ module Rubbs
           # The times of +key+'s events after +start+, oldest first; the older
           # events of the limit are deleted.
           def since(key, start)
-            @events.where(name: @name).where { at <= start }.delete
+            @events.where(name: @name).where(Sequel[:at] <= start).delete
             @events.where(name: @name, key: key.to_s).order(:at).select_map(:at)
           end
 

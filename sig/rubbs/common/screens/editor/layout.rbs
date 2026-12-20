@@ -1,0 +1,28 @@
+module Rubbs
+  module Common
+    module Screens
+      class Editor
+        class Layout
+          # A screen row: the characters start...stop of line line.
+          type row = [ ::Integer, ::Integer, ::Integer ]
+
+          @width: ::Integer
+
+          @rows: ::Array[row]
+
+          attr_reader rows: ::Array[row]
+
+          def initialize: (::Array[::String] lines, ::Integer width) -> void
+
+          def row_of: (::Integer line, ::Integer pos) -> ::Integer
+
+          def row_end: (::Integer index) -> ::Integer
+
+          private
+
+          def starts: (::String text) -> ::Array[::Integer]
+        end
+      end
+    end
+  end
+end

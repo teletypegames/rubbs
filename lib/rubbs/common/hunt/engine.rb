@@ -51,8 +51,8 @@ module Rubbs
         # step was solved).
         def solve(account, trail, mark, at)
           marks(account, mark.hunt).where(step: mark.step, part: mark.part).update(done_at: at)
-          step, part = next_of(trail, mark)
-          return :home unless step
+          following = next_of(trail, mark) or return :home
+          step, part = following
 
           @db[:hunt_marks].insert(account_id: account, hunt: mark.hunt, step: step, part: part, opened_at: at)
           part.zero? ? :step : :part
@@ -81,7 +81,7 @@ module Rubbs
         # when it last answered wrong (or +nil+).
         def attempts(account, slug, since)
           rows = @db[:hunt_attempts].where(account_id: account, hunt: slug)
-          [rows.where { at >= since }.count, rows.where(ok: 0).max(:at)]
+          [rows.where(Sequel[:at] >= since).count, rows.where(ok: 0).max(:at)]
         end
 
         # The seconds +account+ waits before it may answer in the hunt +slug+
@@ -108,7 +108,7 @@ module Rubbs
             season:      season ? 1 : 0,
             ranked:      ranked ? 1 : 0
           )
-          finish_of(account, trail.slug)
+          finish_of(account, trail.slug) #: finish
         end
 
         # The finish of +account+ in the hunt +slug+: a Hash of +name+,

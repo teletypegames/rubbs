@@ -1,0 +1,31 @@
+module Rubbs
+  module Modern
+    class FrameBuffer
+      class Wrap
+        @width: Integer
+
+        @lines: Array[String]
+
+        @line: String
+
+        @visible: Integer
+
+        @sgr: String?
+
+        TOKEN: Regexp
+
+        def initialize: (Integer width) -> void
+
+        def lines: (String text) -> Array[String]
+
+        private
+
+        def escape: (String seq) -> String
+
+        def add: (String token, String? blank) -> void
+
+        def break_line: () -> void
+      end
+    end
+  end
+end

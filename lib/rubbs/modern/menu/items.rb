@@ -6,7 +6,7 @@ module Rubbs
       # One menu on the bar: +label+ with an optional <tt>&</tt> before the
       # hotkey letter, +items+ an Array of MenuItem, +x+ the column it was last
       # drawn at (+nil+ before the first render).
-      Menu = Struct.new(:label, :items, :x, keyword_init: true) do
+      class Menu < Struct.new(:label, :items, :x, keyword_init: true) # rubocop:disable Style/StructInheritance
         # The lower-case hotkey letter, or +nil+.
         def hotkey = Common::Text::Hotkey.letter(label)
 
@@ -26,7 +26,10 @@ module Rubbs
         end
 
         # Whether column +col+ of the bar is on this menu's label.
-        def at?(col) = x && col >= x && col < x + display.length + 2
+        def at?(col)
+          left = x
+          left && col >= left && col < left + display.length + 2
+        end
       end
 
       # One entry of a menu, built by the Application menu DSL: +label+ (with
@@ -37,15 +40,7 @@ module Rubbs
       # than an entry) and +hint+ (a line about the entry that the
       # Application shows on the statusbar while the entry is highlighted, or
       # +nil+).
-      MenuItem = Struct.new(
-        :label,
-        :shortcut,
-        :enabled,
-        :on_select,
-        :separator,
-        :hint,
-        keyword_init: true
-      ) do
+      class MenuItem < Struct.new(:label, :shortcut, :enabled, :on_select, :separator, :hint, keyword_init: true) # rubocop:disable Style/StructInheritance
         # The lower-case hotkey letter, or +nil+ (always for a separator).
         def hotkey = separator ? nil : Common::Text::Hotkey.letter(label)
 
@@ -57,7 +52,11 @@ module Rubbs
         # disables.
         def enabled?
           return false if separator
-          return enabled.call ? true : false if enabled.respond_to?(:call)
+
+          if enabled.respond_to?(:call)
+            check = enabled #: Object & _Enabled
+            return check.call ? true : false
+          end
 
           enabled != false
         end

@@ -19,14 +19,27 @@ module Rubbs
         # Yields the lowest free node number (1 and up) and frees it when the
         # block ends, however it ends. Returns the block's value.
         def take
-          node = @lock.synchronize { (1..).find { |n| !@taken.include?(n) }.tap { |n| @taken << n } }
-          yield node
-        ensure
-          @lock.synchronize { @taken.delete(node) } if node
+          node = free_node
+          begin
+            yield node
+          ensure
+            @lock.synchronize { @taken.delete(node) }
+          end
         end
 
         # The node numbers taken now, lowest first.
         def taken = @lock.synchronize { @taken.sort }
+
+        private
+
+        # Takes the lowest free node number.
+        def free_node
+          @lock.synchronize do
+            node = (1..).find { |n| !@taken.include?(n) } #: Integer
+            @taken << node
+            node
+          end
+        end
       end
     end
   end

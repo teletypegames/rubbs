@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Auth
+      class Identity < Data
+        attr_reader id: ::Integer?
+
+        attr_reader name: ::String?
+
+        attr_reader roles: ::Array[::String]
+
+        attr_reader source: source
+
+        def self.guest: (?::String? name) -> Identity
+
+        def self.new: (?id: ::Integer?, ?name: ::_ToS?, ?roles: ::Array[role], ?source: source | ::String) -> instance
+
+        def initialize: (?id: ::Integer?, ?name: ::_ToS?, ?roles: ::Array[role], ?source: source | ::String) -> void
+
+        def guest?: () -> bool
+
+        def signed_in?: () -> bool
+
+        def role?: (*role roles) -> bool
+      end
+    end
+  end
+end

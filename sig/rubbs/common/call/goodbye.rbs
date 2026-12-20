@@ -1,0 +1,35 @@
+module Rubbs
+  module Common
+    module Call
+      module Goodbye
+        # The keywords of Goodbye.show after +note+, as a board's +goodbye+
+        # collects them.
+        type options = {
+          ?clear: bool,
+          ?color: String,
+          ?bar: String?,
+          ?art: (String | Array[String])?,
+          ?greeting: String
+        }
+
+        GREETING: String
+
+        QR_ROWS: Integer
+
+        def self.show: (
+          Line::Session session,
+          ?note: String?,
+          ?clear: bool,
+          ?color: String,
+          ?bar: String?,
+          ?art: (String | Array[String])?,
+          ?greeting: String
+        ) -> void
+
+        def self.more_text: (String? note, String? url) -> String
+
+        def self.qr_lines: (String? qr) { (String qr) -> Array[String] } -> Array[String]
+      end
+    end
+  end
+end

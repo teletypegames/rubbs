@@ -1,0 +1,83 @@
+module Rubbs
+  module Common
+    module Badges
+      class Reporter
+        # What sends an op to the Central's Service: a Central::Proxy, or what
+        # stands in for one.
+        interface _Proxy
+          def call: (_ToS op, ?Central::Actor? actor, **json fields) -> Central::answer
+        end
+
+        # The call an event comes from: a Rubbs::Common::Line::Session, or
+        # Rubbs::Test::Session in a test. A Line::Session also has
+        # +started_at+ and +call_via+, which the reporter asks for when they
+        # are there.
+        interface _Call
+          include Central::Actor::_Caller
+
+          def session_id: () -> String
+
+          def announce: (String text) -> void
+        end
+
+        # A call that knows when it began (Line::Session#started_at).
+        interface _Timed
+          def started_at: () -> Time
+        end
+
+        # A call that knows the way it came (Line::Session#call_via).
+        interface _Routed
+          def call_via: () -> String?
+        end
+
+        # An event on its way: the session, its actor, the event's name and
+        # fields (the board's values), the call's id and way.
+        type entry = [_Call, Central::Actor, String, Hash[Symbol, untyped], String?, String?]
+
+        @proxy: _Proxy
+
+        @board: String
+
+        @catalog: Catalog
+
+        @queue: Thread::Queue[entry]
+
+        @called: ObjectSpace::WeakMap[_Call, Integer]
+
+        @hinted: ObjectSpace::WeakMap[_Call, bool]
+
+        @mutex: Thread::Mutex
+
+        @thread: Thread?
+
+        QUEUE: Integer
+
+        attr_reader board: String
+
+        def initialize: (_Proxy proxy, board: _ToS, ?catalog: Catalog) -> void
+
+        def report: (_Call session, _ToS name, ?Hash[Symbol, untyped] fields) -> entry?
+
+        def called: (_Call session) -> entry?
+
+        def hung_up: (_Call session) -> entry?
+
+        def flush: () -> void
+
+        private
+
+        def hint: (_Call session) -> nil
+
+        def start: () -> Thread
+
+        def take: () -> entry
+
+        def send_one: (entry entry) -> void
+
+        def session_id: (_Call session) -> String?
+
+        def via: (_Call session) -> String?
+      end
+    end
+  end
+end

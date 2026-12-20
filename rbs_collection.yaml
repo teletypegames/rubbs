@@ -1,0 +1,23 @@
+# Signatures of the gems the check needs (bundle exec rbs collection install).
+sources:
+  - type: git
+    name: ruby/gem_rbs_collection
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    revision: main
+    repo_dir: gems
+
+path: .gem_rbs_collection
+
+# Standard libraries lib/ requires, so `rbs -I sig -I steep/stubs validate` loads them too.
+gems:
+  - name: date
+  - name: etc
+  - name: ipaddr
+  - name: json
+  - name: monitor
+  - name: net-http
+  - name: securerandom
+  - name: socket
+  - name: time
+  - name: yaml
+  - name: zlib

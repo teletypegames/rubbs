@@ -84,18 +84,24 @@ module Rubbs
       # +ansi+ the xterm 256-colour index.
       Color = Struct.new(:c64, :ansi)
 
+      # The members of a Cell: +char+, +fg+, +bg+ and +rvs+.
+      Cell = Struct.new(:char, :fg, :bg, :rvs)
+
       # One cell: its +char+ (a one-character String), its foreground +fg+
       # and background +bg+ (Color or +nil+) and whether it is reversed
       # (+rvs+).
-      Cell = Struct.new(:char, :fg, :bg, :rvs) do
+      class Cell
         # Whether a layer leaves the cell under it showing: a plain space.
         def transparent? = char == ' ' && !rvs && bg.nil?
       end
 
+      # The members of a Hotspot: +name+, +col+, +row+, +width+ and +height+.
+      Hotspot = Struct.new(:name, :col, :row, :width, :height)
+
       # A named place on the art the board fills from its data: its +name+
       # (a Symbol), its top-left +col+ and +row+ (0-based) and its +width+
       # and +height+ in cells.
-      Hotspot = Struct.new(:name, :col, :row, :width, :height) do
+      class Hotspot
         # The same hotspot moved by +cols+ and +rows+.
         def moved(cols, rows) = Hotspot.new(name, col + cols, row + rows, width, height)
 
@@ -126,9 +132,11 @@ module Rubbs
       # SystemCallError when a file cannot be read.
       def self.load(path, layers: nil)
         art = parse(File.read(path), path: path)
-        return art if layers.nil?
-
-        layers == :all ? art.with(*art.layers) : art.with(*layers)
+        case layers
+        when nil then art
+        when :all then art.with(*art.layers)
+        else art.with(*layers)
+        end
       end
 
       # Parses +text+, the YAML of an art; +path+ names it in the errors and
@@ -155,10 +163,12 @@ module Rubbs
         @cols, @rows = read_size(data, base)
         @at       = base ? read_at(data) : [0, 0]
         @charset  = read_charset(data, base)
-        @palette  = (base ? base.palette : {}).merge(read_palette(data['palette'] || {}))
+        inherited = base ? base.palette : {} #: palette
+        @palette  = inherited.merge(read_palette(data['palette'] || {}))
         @grid     = read_grid(data)
         @hotspots = read_hotspots(data['hotspots'] || {})
-        @layers   = Array(data['layers']).map(&:to_s)
+        layers    = Array(data['layers']) #: Array[yaml]
+        @layers   = layers.map(&:to_s)
       end
 
       # Whether the art is drawn in the C64's uppercase/graphics set.

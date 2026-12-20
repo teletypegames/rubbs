@@ -9,6 +9,8 @@ module Rubbs
         # escape sequences of the special keys), and raw bytes for binary
         # protocols (#read_raw_byte).
         module Keys
+          # @type instance: Session
+
           # Seconds to wait for the rest of an escape sequence (or UTF-8
           # character) before a lone ESC counts as the Escape key.
           ESC_WAIT = 0.15
@@ -55,7 +57,7 @@ module Rubbs
             loop do
               raw = read_byte(timeout)
               return :idle if raw == :timeout
-              return nil if raw.nil?
+              return nil unless raw.is_a?(String)
 
               key = key_of(raw)
               return key if key

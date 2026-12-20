@@ -1,0 +1,29 @@
+module Rubbs
+  module Modern
+    class Application
+      class Builder
+        module Bars
+          @menus: Array[menu]
+
+          @help: help?
+
+          HELP_WIDTH: Integer
+
+          private
+
+          def build_menubar: (Application app) -> Menubar
+
+          def add_menu: (Menubar menubar, Application app, String label, Array[Symbol] entries, items_block? block) -> void
+
+          def add_help: (Menubar menubar, Application app, help help) -> void
+
+          def add_page: (ItemsBuilder items, String title, page text) -> void
+
+          def help_pages: (help help) -> Hash[String, page]
+
+          def build_statusbar: (Application app) -> Statusbar
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,61 @@
+module Rubbs
+  module Modern
+    module Widgets
+      # What a widget says of an event: +:halt+ ends the application,
+      # +:handled+ stops the event there, +:close_window+ closes the window
+      # in front, +nil+ and +false+ pass it on. What a board's own handler
+      # returns goes through as it is (anything else that is true counts as
+      # handled).
+      type outcome = :halt | :handled | :close_window | false | nil
+
+      # Where a text sits in its row.
+      type align = :left | :center | :right
+
+      class Event < Struct[Event::kind | Event::key_name | Event::mouse | Integer | nil]
+        type kind = :key | :mouse | :idle | :resize | :tick
+
+        # A key as Rubbs::Common::Line::Telnet#readkey names it: a Symbol
+        # (+:up+, +:f1+) or the character typed.
+        type key_name = Symbol | String
+
+        type mouse = Common::Line::Telnet::Mouse::MouseEvent
+
+        attr_accessor kind: kind
+
+        attr_accessor key: key_name?
+
+        attr_accessor mouse: mouse?
+
+        attr_accessor x: Integer?
+
+        attr_accessor y: Integer?
+
+        def self.new: (kind: kind, ?key: key_name?, ?mouse: mouse?, ?x: Integer?, ?y: Integer?) -> instance
+
+        def self.key: (key_name name) -> Event
+
+        def self.mouse: (mouse mevt) -> Event
+
+        def self.idle: () -> Event
+
+        def self.tick: () -> Event
+
+        def self.resize: (Integer cols, Integer rows) -> Event
+
+        def key?: () -> bool
+
+        def mouse?: () -> bool
+
+        def click?: () -> bool
+
+        def alt?: () -> bool
+
+        def alt_char: () -> String?
+
+        def char?: () -> bool
+
+        def inside?: (Widget::Rect rect) -> bool
+      end
+    end
+  end
+end

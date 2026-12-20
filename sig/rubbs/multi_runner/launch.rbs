@@ -1,0 +1,38 @@
+module Rubbs
+  class MultiRunner
+    # What Launch needs of the board it starts (a Child).
+    interface _Launched
+      def ref: () -> BoardRef
+
+      def name: () -> String
+
+      def port: () -> Integer
+
+      def max_sessions: () -> Integer
+
+      def drains?: () -> bool
+    end
+
+    module Launch : _Launched
+      @settings: Child::settings
+
+      @lock: File?
+
+      LOCK_FILE: String
+
+      private
+
+      def run_board: (IO writer) -> bot
+
+      def announce: (Common::Board::BoardDefinition definition) -> void
+
+      def into: (IO writer) -> void
+
+      def enter: () -> void
+
+      def environment: () -> Hash[String, String]
+
+      def hold_lock: () -> void
+    end
+  end
+end

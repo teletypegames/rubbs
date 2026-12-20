@@ -8,7 +8,7 @@ module Rubbs
         # Flow::Steps for the rest).
         module Steps
           # A question whose answer goes into the context under +name+.
-          Ask = Struct.new(:name, :prompt, :transform, :validate) do
+          class Ask < Struct.new(:name, :prompt, :transform, :validate) # rubocop:disable Style/StructInheritance
             # Reads the answer: +:halt+ when the caller hangs up or the answer
             # is refused, +nil+ otherwise.
             def run(runner)
@@ -35,7 +35,7 @@ module Rubbs
 
           # Saves the context values of +fields+ to +store+ in the session's
           # row.
-          Persist = Struct.new(:fields, :store) do
+          class Persist < Struct.new(:fields, :store) # rubocop:disable Style/StructInheritance
             # Upserts the fields present in the context. Returns +nil+.
             def run(runner)
               values = fields.filter_map { |f| [f, runner.context[f]] if runner.context.key?(f) }.to_h
@@ -46,7 +46,7 @@ module Rubbs
 
           # A check of the context; +denied+ and the end of the flow when it
           # fails.
-          Gate = Struct.new(:check, :denied) do
+          class Gate < Struct.new(:check, :denied) # rubocop:disable Style/StructInheritance
             # Returns +nil+ when the check passes, +:halt+ after +denied+
             # otherwise.
             def run(runner)
@@ -60,10 +60,11 @@ module Rubbs
 
           # A yes/no question. With +steps+ they run on yes and the flow goes
           # on either way; without, the flow goes on only on yes.
-          Confirm = Struct.new(:message, :denied, :steps) do
+          class Confirm < Struct.new(:message, :denied, :steps) # rubocop:disable Style/StructInheritance
             # Asks; returns what the steps return on yes, +:halt+ on a hang-up
             # or on no without steps, +nil+ otherwise.
             def run(runner)
+              steps  = self.steps
               answer = runner.ask("#{Modern::Ansi::CRLF}  #{runner.color(:prompt)}#{message}#{Modern::Ansi::RESET} [yes/no]: ")
               return :halt if answer.nil?
               return steps ? runner.execute(steps) : nil if %w[yes y].include?(answer.downcase)
@@ -74,6 +75,7 @@ module Rubbs
             private
 
             def deny(runner)
+              denied = self.denied
               if denied
                 runner.write Modern::Ansi::CRLF
                 runner.line(denied, style: :muted)
@@ -84,7 +86,7 @@ module Rubbs
           end
 
           # A numbered menu of +options+ (pairs of label and steps).
-          Menu = Struct.new(:prompt, :repeat, :options) do
+          class Menu < Struct.new(:prompt, :repeat, :options) # rubocop:disable Style/StructInheritance
             # Shows the menu until an option leaves it. Returns +:halt+ when
             # the flow ends inside it, +nil+ otherwise.
             def run(runner)

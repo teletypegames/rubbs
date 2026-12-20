@@ -45,10 +45,13 @@ module Rubbs
           # and the last part of the class name in lower case.
           def path(value = nil)
             return @path = value.to_s if value
-            return @path if @path
-            return superclass.path if inherits?
 
-            "/#{name.to_s.split('::').last.gsub(/([a-z\d])([A-Z])/, '\\1_\\2').downcase}"
+            path = @path
+            return path if path
+            return parent.path if inherits?
+
+            base = name.to_s.split('::').last #: String
+            "/#{base.gsub(/([a-z\d])([A-Z])/, '\\1_\\2').downcase}"
           end
 
           # The service's key: its path without the slash, a Symbol.
@@ -59,7 +62,7 @@ module Rubbs
           # in its data folder as <tt><name>.sqlite3</tt> and binds the
           # Rubbs::Common::Storage::Model classes whose table lives in it.
           def database(name = nil, migrations = [])
-            return @database || (superclass.database if inherits?) unless name
+            return @database || (parent.database if inherits?) unless name
 
             @database = [name.to_sym, migrations]
           end
@@ -73,12 +76,12 @@ module Rubbs
 
           # The ops by name, a Hash of String => Op: a parent service's too, so
           # a subclass adds to them (or replaces one of the same name).
-          def ops = @ops ||= inherits? ? superclass.ops.dup : {}
+          def ops = @ops ||= inherits? ? parent.ops.dup : {}
 
           # Whether the service is a subclass of another service (not of
           # Service itself): its path, database and ops are the parent's
           # unless it says otherwise.
-          def inherits? = (superclass < Service) == true
+          def inherits? = (parent < Service) == true
 
           # The answer of an op's +value+ as it goes on the line: a Hash with
           # String keys and a +result+.
@@ -89,6 +92,12 @@ module Rubbs
                    else { result: 'ok', value: value }
                    end
             JSON.parse(JSON.generate(body))
+          end
+
+          private
+
+          def parent
+            superclass #: singleton(Service)
           end
         end
 
@@ -111,7 +120,7 @@ module Rubbs
         def asker = Thread.current[Auth::ASKER].to_s
 
         # The database +name+ of the Context (+nil+ when there is none).
-        def database(name = self.class.database&.first) = context.databases[name]
+        def database(name = self.class.database&.first) = name && context.databases[name]
       end
     end
   end

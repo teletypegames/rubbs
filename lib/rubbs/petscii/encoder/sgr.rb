@@ -34,9 +34,9 @@ module Rubbs
         private
 
         def sgr(codes, out)
-          pen = @pen.merge(rvs: @rvs)
+          pen = @pen.merge(rvs: @rvs) #: sgr_pen
           each_sgr(codes) { |code| pen_code(pen, code) }
-          @pen = pen.except(:rvs)
+          @pen = pen.except(:rvs) #: pen
           reverse(pen[:rvs], out)
           recolor(out)
         end
@@ -58,7 +58,8 @@ module Rubbs
         end
 
         def pen_code(pen, code)
-          pen.merge!(SGR_PENS.fetch(code, {}))
+          change = SGR_PENS[code]
+          pen.merge!(change) if change
           pen[:fg] = [code - SGR_FG.first, false] if SGR_FG.cover?(code)
           pen[:fg] = [code - SGR_FG_BRIGHT.first, true] if SGR_FG_BRIGHT.cover?(code)
         end
@@ -86,7 +87,10 @@ module Rubbs
           (bright || @pen[:bold] ? ANSI_BRIGHT : ANSI_DARK)[index]
         end
 
-        def dim_white? = @pen[:dim] && (@pen[:fg].nil? || @pen[:fg].first == ANSI_WHITE)
+        def dim_white?
+          fg = @pen[:fg]
+          @pen[:dim] && (fg.nil? || fg.first == ANSI_WHITE)
+        end
       end
 
       include Sgr

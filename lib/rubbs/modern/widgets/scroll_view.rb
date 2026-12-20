@@ -35,12 +35,13 @@ module Rubbs
         # Scrolls with Up, Down, Page Up, Page Down, Home and End, and by three
         # lines on the mouse wheel. Returns :handled, or +nil+ for other events.
         def handle_event(event)
+          mouse = event.mouse
           if event.mouse?
-            return nil unless event.mouse.kind == :wheel
+            return nil unless mouse&.kind == :wheel
 
-            return scroll_to(@scroll + (event.mouse.button == :up ? -WHEEL_STEP : WHEEL_STEP))
+            return scroll_to(@scroll + (mouse&.button == :up ? -WHEEL_STEP : WHEEL_STEP))
           end
-          target = event.key? && target_of(event.key)
+          target = target_of(event.key) if event.key?
           target ? scroll_to(target) : nil
         end
 

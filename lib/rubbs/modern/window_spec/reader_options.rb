@@ -13,7 +13,7 @@ module Rubbs
           {
             lines:     reader_lines(context),
             max_width: resolve(:max_width, context),
-            where:     (->(view) { context.instance_exec(view, &@attrs[:where]).to_s } if @attrs[:where]),
+            where:     (->(view) { run_in(context, @attrs[:where], view).to_s } if @attrs[:where]),
             actions:   @actions.map { |a| reader_action(a, context) },
             on_key:    reader_keys(context)
           }
@@ -21,20 +21,20 @@ module Rubbs
 
         def reader_keys(context)
           keys = @attrs[:on_key] || {}
-          keys.transform_values { |run| ->(reader, key) { context.instance_exec(reader, key, &run) } }
+          keys.transform_values { |run| ->(reader, key) { run_in(context, run, reader, key) } }
         end
 
         def reader_lines(context)
           value = @attrs[:lines]
-          value.is_a?(Proc) ? ->(width) { Array(context.instance_exec(width, &value)) } : Array(value)
+          value.is_a?(Proc) ? ->(width) { Array(run_in(context, value, width)) } : Array(value)
         end
 
         def reader_action(action, context)
           run = action[:run]
           action.except(:run).merge(on_click: lambda do |window|
-            context.instance_exec(window, &run) if run
+            run_in(context, run, window) if run
             :keep
-          end)
+          end) #: Windows::ButtonBar::descriptor
         end
       end
     end

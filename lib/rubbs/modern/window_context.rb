@@ -49,7 +49,12 @@ module Rubbs
       def form = @window
 
       # The selected item of a master/detail window, or +nil+.
-      def selected = @window.respond_to?(:list_widget) ? @window.list_widget.selected_item : nil
+      def selected
+        return nil unless @window.respond_to?(:list_widget)
+
+        listed = @window #: Window & _Listed
+        listed.list_widget.selected_item
+      end
 
       # Whether +name+ is an extra or a method of the application.
       def respond_to_missing?(name, include_private = false)

@@ -37,7 +37,7 @@ module Rubbs
       #             +nil+
       # [max_width] the most columns a screen takes
       # [margin]    the columns of air on the left
-      Look = Data.define(:logo, :tabs, :right, :accent, :crumb, :max_width, :margin) do
+      class Look < Data.define(:logo, :tabs, :right, :accent, :crumb, :max_width, :margin) # rubocop:disable Style/DataInheritance
         # A look; every part has its default.
         def initialize(
           logo: [],
@@ -64,15 +64,24 @@ module Rubbs
 
         # The Look; the runner's (Tabs#look) on a page of one, else DEFAULT.
         def look
-          runner = respond_to?(:pages) ? pages : nil
+          host = self #: untyped
+          runner = (host.pages if respond_to?(:pages)) #: _Runner?
+          return DEFAULT unless runner
+
           runner.respond_to?(:look) ? runner.look : DEFAULT
         end
 
         # The columns of the screen, after the margin.
-        def width = session.term_cols.clamp(40, look.max_width) - look.margin
+        def width
+          line = session #: Common::Screens::_Line
+          line.term_cols.clamp(40, look.max_width) - look.margin
+        end
 
         # The rows of the screen.
-        def rows = session.term_rows.clamp(12, 200)
+        def rows
+          line = session #: Common::Screens::_Line
+          line.term_rows.clamp(12, 200)
+        end
 
         # The margin as spaces.
         def pad = ' ' * look.margin
@@ -108,7 +117,10 @@ module Rubbs
         end
 
         # The columns between the tabs and +right+.
-        def tabs_room(right) = width - look.tabs.values.sum { |l| l.length + 2 } - (look.tabs.size - 1) - right.length
+        def tabs_room(right)
+          labels = look.tabs.values.sum { |l| l.length + 2 } #: Integer
+          width - labels - (look.tabs.size - 1) - right.length
+        end
 
         # Each tab's label, +tab+ lit.
         def tab_labels(tab)

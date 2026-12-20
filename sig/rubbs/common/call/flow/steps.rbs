@@ -1,0 +1,125 @@
+module Rubbs
+  module Common
+    module Call
+      class Flow
+        module Steps
+          class Screen < Struct[String | Symbol | Hash[Symbol, untyped]]
+            attr_accessor name: String | Symbol
+
+            attr_accessor vars: Hash[Symbol, untyped]
+
+            def self.new: (String | Symbol name, Hash[Symbol, untyped] vars) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class Banner < Struct[String | Symbol]
+            attr_accessor text: String
+
+            attr_accessor style: Symbol
+
+            def self.new: (String text, Symbol style) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class BigBanner < Struct[String | Symbol]
+            attr_accessor text: String
+
+            attr_accessor style: Symbol
+
+            attr_accessor font: String
+
+            def self.new: (String text, Symbol style, String font) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class Say < Struct[String | Symbol]
+            attr_accessor text: String
+
+            attr_accessor style: Symbol
+
+            def self.new: (String text, Symbol style) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class Text < Struct[(String | Symbol | ^(context context) -> String?)?]
+            attr_accessor content: String?
+
+            attr_accessor block: (^(context context) -> String?)?
+
+            attr_accessor style: Symbol
+
+            def self.new: (String? content, (^(context context) -> String?)? block, Symbol style) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class Pause < Struct[String | Board::seconds]
+            attr_accessor message: String
+
+            attr_accessor seconds: Board::seconds
+
+            def self.new: (String message, Board::seconds seconds) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+
+          class ExitMenu
+            def run: (FlowRunner _runner) -> :exit_menu
+          end
+
+          EXIT_MENU: ExitMenu
+
+          class Login
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Call < Struct[^() [self: FlowRunner] -> ::Object?]
+            attr_accessor block: ^() [self: FlowRunner] -> ::Object?
+
+            def self.new: (^() [self: FlowRunner] -> ::Object? block) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class App < Struct[_Application]
+            attr_accessor definition: _Application
+
+            def self.new: (_Application definition) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Face < Struct[_FaceClass]
+            attr_accessor face: _FaceClass
+
+            def self.new: (_FaceClass face) -> instance
+
+            def run: (FlowRunner runner) -> (:halt | nil)
+          end
+
+          class Goodbye < Struct[(note | ::Rubbs::Common::Call::Goodbye::options)?]
+            attr_accessor note: note?
+
+            attr_accessor options: ::Rubbs::Common::Call::Goodbye::options?
+
+            def self.new: (note? note, ::Rubbs::Common::Call::Goodbye::options? options) -> instance
+
+            def run: (FlowRunner runner) -> :halt
+          end
+
+          class Nested < Struct[Flow]
+            attr_accessor flow: Flow
+
+            def self.new: (Flow flow) -> instance
+
+            def run: (FlowRunner runner) -> nil
+          end
+        end
+      end
+    end
+  end
+end

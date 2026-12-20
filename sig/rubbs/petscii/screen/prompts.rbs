@@ -1,0 +1,39 @@
+module Rubbs
+  module Petscii
+    class Screen
+      module Prompts : ::Object, _Screen
+        @session: Common::Screens::_Line
+
+        @cols: Integer
+
+        @rows: Integer
+
+        include Colors
+
+        def choose: (String prompt, Array[Common::Screens::key] keys, ?back: Common::Screens::key) -> Common::Screens::key
+
+        def ask: (String prompt, ?text: _ToS, ?mask: String?, ?max: Integer?) -> String
+
+        def edit: (?_ToS text, title: _ToS, ?single_line: bool, ?max: Integer?, ?autosave: Common::Screens::seconds?) ?{ (String text) -> void } -> String?
+
+        def pause: (?String text) -> Common::Screens::key
+
+        def pick: [T] (_ToS heading, Array[T] items, ?empty: _ToS, ?right: String, ?commands: Hash[String, String], ?item_commands: Hash[String, String]) ?{ (T item) -> _ToS } -> (T | String | [ String, T ])?
+
+        def menu: [V, X] (Array[Common::Screens::Selector::Item[V]] items, ?back: X?, **untyped) -> Common::Screens::Selector::result[V, X]
+
+        def actions: (*[ String, String ] actions) -> String
+
+        private
+
+        def to_themselves: (Array[String] keys) -> Hash[String, String]
+
+        def pick_hint: (Hash[String, String] commands) -> String
+
+        def turn_page?: (bool last, bool wait) -> bool
+      end
+
+      include Prompts
+    end
+  end
+end

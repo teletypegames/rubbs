@@ -32,7 +32,7 @@ module Rubbs
           rescue Timeout
             abort_with(:timeout)
           rescue Hangup, IOError, SystemCallError
-            :hangup
+            :hangup #: :hangup
           ensure
             @session.write_raw(BINARY_OFF) if @telnet
           end
@@ -91,8 +91,9 @@ module Rubbs
             byte = @session.read_raw_byte(timeout)
             raise Hangup if byte.nil?
 
-            @cans = byte == CAN ? @cans.to_i + 1 : 0
-            raise Cancelled if @cans >= CANCEL_COUNT
+            cans = byte == CAN ? @cans.to_i + 1 : 0
+            @cans = cans
+            raise Cancelled if cans >= CANCEL_COUNT
 
             byte
           end

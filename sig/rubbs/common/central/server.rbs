@@ -1,0 +1,71 @@
+module Rubbs
+  module Common
+    module Central
+      class Server
+        # Why a request's actor is not one the Central takes.
+        type refusal = :unknown_account | :banned | :invalid_name | :name_taken
+
+        # A request as it was parsed.
+        type request = ::Hash[::String, json]
+
+        @accounts: Auth::Directory?
+
+        @databases: ::Hash[::Symbol, ::Sequel::Database]
+
+        @services: ::Hash[::String, Service]
+
+        @http: ::WEBrick::HTTPServer?
+
+        @port: ::Integer?
+
+        SKEW: ::Integer
+
+        MAX_BODY: ::Integer
+
+        attr_reader services: ::Hash[::String, Service]
+
+        def initialize: (services: ::Array[singleton(Service)], ?accounts: Auth::Directory?, ?port: ::Integer?, ?host: ::String, ?data: ::String) -> void
+
+        attr_reader port: ::Integer?
+
+        def start: () -> ::Thread
+
+        def stop: () -> void
+
+        def drain: () -> nil
+
+        def answer: (::String path, ::String body, ::String? signature) -> answer
+
+        def dispatch: (::String path, request request) -> answer
+
+        def resolve: (json wire) -> (Actor | refusal)
+
+        def health: () -> ::Array[::String]
+
+        private
+
+        def run: (Service service, request request) -> answer
+
+        def permitted: (Service::Op op, json wire) -> (Actor | refusal | :forbidden)
+
+        def failed: (::StandardError error, request request, ::Symbol result, Log::level level) -> answer
+
+        def account_actor: (request wire) -> (Actor | :unknown_account | :banned)
+
+        def guest_actor: (request wire) -> (Actor | :invalid_name | :name_taken)
+
+        def guest_name: (::String raw) -> (::String | :invalid_name | :name_taken | nil)
+
+        def note: (::String path, request request, answer result, ::Float started) -> void
+
+        def open_databases: (::Array[singleton(Service)] services, ::String data) -> ::Hash[::Symbol, ::Sequel::Database]
+
+        def listen: (::Integer port, ::String host) -> ::WEBrick::HTTPServer
+
+        def respond: (::String path, ::WEBrick::HTTPRequest request, ::WEBrick::HTTPResponse response) -> void
+
+        def healthy: (::WEBrick::HTTPResponse response) -> void
+      end
+    end
+  end
+end

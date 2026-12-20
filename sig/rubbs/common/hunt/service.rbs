@@ -1,0 +1,67 @@
+module Rubbs
+  module Common
+    module Hunt
+      class Service < Central::Service
+        # A hunt as the ops answer it.
+        type summary = { slug: String, title: String, intro: String, opens: Integer, closes: Integer, steps: Integer, season: bool, players: Integer, finished: Integer }
+
+        # Where a caller is in a hunt: the answer of the +state+ op.
+        type state = Hash[Symbol, summary | Engine::finish | Integer | String | bool | Array[String] | nil]
+
+        type hints = { hints: Array[String], hints_total: Integer, next_hint_at: Integer? }
+
+        # The answers of the +answer+ op.
+        type answered = :no_question | :wrong | { result: String, seconds: Integer } | { result: String, notices: Array[String] }
+
+        # The answers of the +hint+ op.
+        type hinted = :no_hint | { result: String, at: Integer } | { hint: String }
+
+        @book: Book
+
+        @engine: Engine
+
+        attr_reader engine: Engine
+
+        attr_reader book: Book
+
+        def initialize: (Central::Service::Context context, ?book: Book) -> void
+
+        def observe: (Central::Actor actor, Badges::Fact fact) -> Array[String]
+
+        def summary: (Trail trail) -> summary
+
+        def state: (Central::Actor actor, Trail trail) -> state
+
+        private
+
+        def pick: (_ToS? slug) -> Trail?
+
+        def solves?: (Trail trail, Engine::Mark mark, Badges::Fact fact) -> bool
+
+        def part_of: (Trail trail, Engine::Mark mark) -> Part
+
+        def seen: (Central::Actor actor, Trail trail, Engine::Mark mark) -> Integer
+
+        def progress: (Central::Actor actor, Trail trail) -> state
+
+        def playing: (Central::Actor actor, Trail trail, Engine::Mark mark) -> state
+
+        def hint_state: (Central::Actor actor, Trail trail, Engine::Mark mark) -> hints
+
+        def next_hint_at: (Central::Actor actor, Trail trail, Integer step, Integer seen) -> Integer?
+
+        def answer: (Central::Actor actor, Trail trail, String text) -> answered
+
+        def judge: (Central::Actor actor, Trail trail, Engine::Mark mark, String text) -> answered
+
+        def hint: (Central::Actor actor, Trail trail) -> hinted
+
+        def reveal: (Central::Actor actor, Trail trail, Engine::Mark mark, Integer seen) -> { hint: String }
+
+        def advance: (Central::Actor actor, Trail trail, Engine::Mark mark, Integer at) -> Array[String]
+
+        def home: (Central::Actor actor, Trail trail, Integer at) -> Array[String]
+      end
+    end
+  end
+end

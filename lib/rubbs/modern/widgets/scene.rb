@@ -65,7 +65,8 @@ module Rubbs
         # Draws the art and the filled hotspots into +frame+, a
         # Rubbs::Modern::FrameBuffer, inside the bounds.
         def render(frame)
-          @bounds = parent.bounds.dup if @fill_parent && parent&.bounds
+          holder  = parent
+          @bounds = holder.bounds.dup if @fill_parent && holder
           return unless drawable?
 
           view = self.view
@@ -82,7 +83,10 @@ module Rubbs
 
         # Where the art is drawn: a Rect at the screen cell of its top left,
         # as large as the part of it that shows.
-        def view = Rect.new(*corner, [@art.cols, bounds.width].min, [@art.rows, bounds.height].min)
+        def view
+          x, y = corner
+          Rect.new(x, y, [@art.cols, bounds.width].min, [@art.rows, bounds.height].min)
+        end
 
         # The screen cell of the art's top left, [x, y].
         def corner

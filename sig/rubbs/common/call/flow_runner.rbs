@@ -1,0 +1,51 @@
+module Rubbs
+  module Common
+    module Call
+      class FlowRunner
+        STYLES: Hash[Symbol, String]
+
+        STOPS: Array[Symbol]
+
+        MENU_WIDTH: Integer
+
+        @session: Line::Session
+
+        @session_id: String
+
+        @flow: Flow
+
+        @context: context
+
+        attr_reader session_id: String
+
+        attr_reader session: Line::Session
+
+        attr_reader context: context
+
+        def initialize: (Line::Session session, String session_id, Flow flow, ?context: context) -> void
+
+        def run: () -> Flow::result
+
+        def execute: (Array[Flow::_Step] steps) -> Flow::result
+
+        def write: (String data) -> void
+
+        def readline: (?mask: String?) -> String?
+
+        def ask: (String prompt, ?mask: String?) -> String?
+
+        def select: [T] (Array[[ String, T ]] options, ?hint: String?) -> T?
+
+        def line: (String? text, ?style: Symbol) -> void
+
+        def color: (Symbol style) -> String
+
+        def screens_dir: () -> String?
+
+        private
+
+        def petscii?: () -> bool
+      end
+    end
+  end
+end

@@ -69,10 +69,11 @@ module Rubbs
 
         def request(messages, options, &block)
           uri  = URI.join(@url, '/v1/chat/completions')
-          body = { messages: messages, stream: true, **options }
+          host = uri.host #: String
+          body = { messages: messages, stream: true, **options } #: Hash[Symbol, yaml | Array[message]]
           body[:model] = @model if @model
           Net::HTTP.start(
-            uri.host,
+            host,
             uri.port,
             use_ssl:      uri.scheme == 'https',
             open_timeout: @open_timeout,
@@ -89,7 +90,10 @@ module Rubbs
         def read_reply(response)
           taken = 0
           each_event(response, AI.monotonic + @deadline) do |event|
-            piece = event.dig('choices', 0, 'delta', 'content') or next
+            data  = event #: Hash[String, json]
+            piece = data.dig('choices', 0, 'delta', 'content') #: String?
+            next unless piece
+
             taken += piece.bytesize
             raise Error, 'the reply is too long' if taken > @max_bytes
 

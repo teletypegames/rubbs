@@ -142,7 +142,10 @@ module Rubbs
         # board's +note+ (a String, or a block given the context and the
         # session, which knows its face: <tt>session.petscii?</tt>), and the
         # +options+ of Rubbs::Common::Call::Goodbye.show; then the end of the flow.
-        def goodbye(note = nil, **options, &dynamic) = add(Steps::Goodbye.new(dynamic || note, options))
+        def goodbye(note = nil, **options, &dynamic) # steep:ignore DifferentMethodParameterKind
+          shown = options #: Goodbye::options
+          add(Steps::Goodbye.new(dynamic || note, shown))
+        end
 
         # Runs +flow+, another Rubbs::Common::Call::Flow, here in a runner of its own (with its
         # own screens and the same context): when it halts (a refused +gate+),

@@ -44,7 +44,8 @@ module Rubbs
         def self.ask(session, prompt, text: '', max: nil, mask: nil, cols: session.term_cols)
           session.write(prompt)
           last  = prompt.to_s.split(LINE_END, -1).last.to_s
-          width = cols - 1 - Modern::FrameBuffer.visible_width(last)
+          taken = Modern::FrameBuffer.visible_width(last) #: Integer
+          width = cols - 1 - taken
           new(session, text: text, width: width, max: max, mask: mask).run
         end
 
@@ -97,7 +98,7 @@ module Rubbs
           end
         end
 
-        def text = @buffer.lines.first
+        def text = @buffer.lines[0]
 
         # Draws the visible part of the text over the whole field and puts the
         # cursor at its place.
@@ -113,15 +114,16 @@ module Rubbs
         # the field is kept for the cursor when it stands at the end.
         def scroll
           pos = @buffer.pos
-          @scroll = (pos - @width + 1).clamp(0..) if pos - @scroll > @width - 1
+          @scroll = [pos - @width + 1, 0].max if pos - @scroll > @width - 1
           @scroll = pos if pos < @scroll
-          @scroll = [@scroll, text.length - @width + 1].min.clamp(0..)
+          @scroll = [@scroll, text.length - @width + 1].min.clamp(0..) #: Integer
         end
 
         # The part of the text in the field, masked when a mask is set.
         def shown
           part = text[@scroll, @width] || ''
-          @mask ? @mask * part.length : part
+          mask = @mask
+          mask ? mask * part.length : part
         end
       end
     end

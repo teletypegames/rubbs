@@ -1,0 +1,68 @@
+module Rubbs
+  module Common
+    module Central
+      class Service
+        # The block of an op: run in the service that declared it (a subclass,
+        # which a type kept in an Op cannot name) with the checked Actor and
+        # the request's other fields (JSON values) as keywords.
+        type op_block = ^(Actor actor, **json fields) [self: untyped] -> ::Object?
+
+        self.@path: ::String?
+
+        self.@database: [::Symbol, ::Array[Storage::Database::step]]?
+
+        self.@ops: ::Hash[::String, Op]?
+
+        @context: Context
+
+        class Op < Data
+          attr_reader name: ::String
+
+          attr_reader role: ::String?
+
+          attr_reader actor: bool
+
+          attr_reader block: op_block
+
+          def self.new: (name: ::String, role: ::String?, actor: bool, block: op_block) -> instance
+        end
+
+        class Context < Data
+          attr_reader accounts: Auth::Directory?
+
+          attr_reader databases: ::Hash[::Symbol, ::Sequel::Database]
+
+          def self.new: (accounts: Auth::Directory?, databases: ::Hash[::Symbol, ::Sequel::Database]) -> instance
+        end
+
+        def self.path: (?::_ToS? value) -> ::String
+
+        def self.key: () -> ::Symbol
+
+        def self.database: (?::_ToSym? name, ?::Array[Storage::Database::step] migrations) -> [::Symbol, ::Array[Storage::Database::step]]?
+
+        def self.op: (::_ToS name, ?role: ::_ToS?, ?actor: bool) { (Actor actor, **json fields) [self: instance] -> ::Object? } -> Op
+
+        def self.ops: () -> ::Hash[::String, Op]
+
+        def self.inherits?: () -> bool
+
+        def self.answer: (::Object? value) -> answer
+
+        attr_reader context: Context
+
+        def initialize: (Context context) -> void
+
+        def call: (Op op, Actor actor, ::Hash[::String, json] params) -> answer
+
+        def asker: () -> ::String
+
+        def database: (?::Symbol? name) -> ::Sequel::Database?
+
+        private
+
+        def self.parent: () -> singleton(Service)
+      end
+    end
+  end
+end

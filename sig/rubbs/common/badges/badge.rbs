@@ -1,0 +1,80 @@
+module Rubbs
+  module Common
+    module Badges
+      class Badge
+        type color = :white | :red | :green | :blue | :yellow | :cyan | :purple | :orange | :brown | :grey | :lightblue | :lightgreen | :lightred
+
+        # The badge as an answer of the Central.
+        type wire = Hash[String, String | bool]
+
+        @key: String
+
+        @board: String
+
+        @secret: bool
+
+        @manual: bool
+
+        @parts: Array[String]
+
+        @needed: Integer
+
+        @color: color
+
+        @title: String?
+
+        @hint: String?
+
+        @emblem: String?
+
+        @rule: Rule?
+
+        COLORS: Array[color]
+
+        TIER_COLORS: Hash[String, color]
+
+        attr_reader key: String
+
+        attr_reader board: String
+
+        %a{pure} attr_reader rule: Rule?
+
+        attr_reader parts: Array[String]
+
+        attr_reader needed: Integer
+
+        def initialize: (_ToS key, board: _ToS, ?secret: bool, ?manual: bool) ?{ (Badge badge) [self: Badge] -> void } -> void
+
+        def title: (?_ToS? text) -> String
+
+        def hint: (?_ToS? text) -> String
+
+        def emblem: (?(String | Symbol)? char, ?color? color) -> String?
+
+        attr_reader color: color
+
+        def secret?: () -> bool
+
+        def manual?: () -> bool
+
+        def composite?: () -> bool
+
+        def on: (_ToS event, **Rule::wanted filter) -> Rule
+
+        def all_of: (*_ToS keys) -> void
+
+        def any_of: (Integer count, *_ToS keys) -> void
+
+        def goals: (Integer boards) -> Array[[String?, Rule::number]]
+
+        def tier_color: (_ToS? tier) -> color
+
+        def to_h: () -> wire
+
+        private
+
+        def compose: (Array[_ToS] keys, Integer count) -> void
+      end
+    end
+  end
+end

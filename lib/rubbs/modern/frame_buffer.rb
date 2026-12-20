@@ -37,7 +37,7 @@ module Rubbs
       BOX_CHARS = {
         single: { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' },
         double: { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' }
-      }.freeze
+      }.freeze #: Hash[Symbol, box_chars]
 
       # The width (+cols+) and height (+rows+) of the grid in cells.
       attr_reader :cols, :rows
@@ -72,9 +72,11 @@ module Rubbs
       def clip(x, y, width, height)
         outer = @clip
         @clip = meet(outer, [x - 1, y - 1, x - 1 + width, y - 1 + height])
-        yield
-      ensure
-        @clip = outer
+        begin
+          yield
+        ensure
+          @clip = outer
+        end
       end
 
       # Moves the cursor to column +col+, row +row+ (1-based). Off-screen
@@ -106,7 +108,8 @@ module Rubbs
       # are skipped.
       def write_ansi(text, base_sgr: nil)
         sgr = base_sgr
-        self.class.text(text).scan(ANSI_TOKEN) do |seq, _cut, char|
+        self.class.text(text).scan(ANSI_TOKEN) do |match|
+          seq, _cut, char = match #: [String?, String?, String?]
           if seq
             sgr = csi(seq, sgr, base_sgr)
           elsif char && !char.match?(CONTROL_CHAR)
@@ -122,7 +125,7 @@ module Rubbs
       # any styled cell was written. Both buffers must have the same size.
       def diff(from)
         out   = +''
-        state = { sgr: :none, at: nil }
+        state = { sgr: :none, at: nil } #: diff_state
         changes(from).each { |r, c, cell| out << diff_cell(r, c, cell, state) }
         out << Ansi::RESET if state[:sgr] != :none && state[:sgr]
         out
@@ -131,7 +134,10 @@ module Rubbs
       protected
 
       # Returns whether the cursor is inside the grid.
-      def visible? = inside?(0, 0, @cols, @rows) && (@clip.nil? || inside?(*@clip))
+      def visible?
+        clip = @clip
+        inside?(0, 0, @cols, @rows) && (clip.nil? || inside?(clip[0], clip[1], clip[2], clip[3]))
+      end
 
       # Returns the Cell at the 0-based +row+ and +col+.
       def cell_at(row, col)
@@ -159,10 +165,11 @@ module Rubbs
       # The columns (0-based, the right one outside) where +length+ cells
       # written from the cursor show: on the grid and in the clip.
       def span(length)
-        return [0, 0] if @cy.negative? || (@clip && (@cy < @clip[1] || @cy >= @clip[3]))
+        clip = @clip
+        return [0, 0] if @cy.negative? || (clip && (@cy < clip[1] || @cy >= clip[3]))
 
-        left  = [@cx, 0, @clip ? @clip[0] : 0].max
-        right = [@cx + length, @cols, @clip ? @clip[2] : @cols].min
+        left  = [@cx, 0, clip ? clip[0] : 0].max
+        right = [@cx + length, @cols, clip ? clip[2] : @cols].min
         [left, right]
       end
 
@@ -170,12 +177,12 @@ module Rubbs
       # columns +left+ to +right+ into the cursor's row: a run of one
       # character as one shared cell.
       def lay(text, sgr, left, right)
-        row = @cells[@cy]
-        if text.count(text[0]) == text.length
-          row.fill(Cell.of(text[0], sgr), left, right - left)
-        else
-          text.chars[(left - @cx)...(right - @cx)].each_with_index { |ch, i| row[left + i] = Cell.of(ch, sgr) }
-        end
+        row   = @cells[@cy]
+        first = text[0].to_s
+        return row.fill(Cell.of(first, sgr), left, right - left) if text.count(first) == text.length
+
+        chars = text.chars[(left - @cx)...(right - @cx)] || []
+        chars.each_with_index { |ch, i| row[left + i] = Cell.of(ch, sgr) }
       end
 
       def put(char, sgr)

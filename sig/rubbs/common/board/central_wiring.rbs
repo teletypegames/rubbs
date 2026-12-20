@@ -1,0 +1,67 @@
+module Rubbs
+  module Common
+    module Board
+      module CentralWiring[unchecked out B < Object?] : Object
+        @slug: String
+
+        @board: B
+
+        @domain: BoardDefinition::_DomainClass[B]?
+
+        @auth: BoardDefinition::auth[B]?
+
+        # What the Central is reached at: a Central::Client, or what one is
+        # made of (a URL, as a String or a URI).
+        type address = Central::Client | (Object & ::_ToS)
+
+        # The port of the Central given as a callable that is no block (a
+        # Method): called with the domain object at boot.
+        interface _Port[in D]
+          def call: (D board) -> Integer?
+        end
+
+        type port[B] = Integer | ^(B board) -> Integer? | (Object & _Port[B])
+
+        type central[B] = {
+          address: address?,
+          serve: port[B]?,
+          services: Array[singleton(Central::Service)],
+          data: String,
+          host: String
+        }
+
+        @central: central[B]?
+
+        @badges: String?
+
+        def central: (
+          ?address? address,
+          ?serve: port[B]?,
+          ?services: Array[singleton(Central::Service)],
+          ?data: String,
+          ?host: String
+        ) -> central[B]
+
+        def badges: (?(String | Symbol)? board) -> String
+
+        private
+
+        def configure_badges: () -> void
+
+        def configure_auth: () -> void
+
+        def central_accounts: () -> Auth::Remote
+
+        def configure_central_client: () -> void
+
+        def configure_central_server: () -> void
+
+        def central_server: (central[B] central) -> Central::Server
+
+        def domain_root: () -> String
+
+        def central_port: (central[B] central) -> Integer?
+      end
+    end
+  end
+end

@@ -32,9 +32,9 @@ module Rubbs
           # Mouse report bit: a wheel turn; button 0 is up, 1 is down.
           MOUSE_WHEEL = 64
           # The modifier bits of a mouse report and the modifiers they tell.
-          MOUSE_MODIFIERS = { 4 => :shift, 8 => :meta, 16 => :ctrl }.freeze
+          MOUSE_MODIFIERS = { 4 => :shift, 8 => :meta, 16 => :ctrl }.freeze #: Hash[Integer, MouseEvent::modifier]
           # The buttons by the value of MOUSE_BUTTON_BITS; any other is +:none+.
-          MOUSE_BUTTONS = %i[left middle right].freeze
+          MOUSE_BUTTONS = %i[left middle right].freeze #: Array[MouseEvent::button]
 
           # A decoded mouse report.
           #
@@ -78,16 +78,16 @@ module Rubbs
 
           # The rest of an X10 report after <tt>ESC [ M</tt>: three bytes.
           def x10_mouse
-            b, x, y = Array.new(3) { @client.read(1)&.ord.to_i - X10_OFFSET }
+            b, x, y = Array.new(3) { @client.read(1)&.ord.to_i - X10_OFFSET } #: [Integer, Integer, Integer]
             decode_mouse(b, x, y, pressed: (b & MOUSE_BUTTON_BITS) != X10_RELEASE)
           end
 
           # An SGR report: +params+ is <tt><b;x;y</tt>, +final+ M or m.
           def sgr_mouse(params, final)
-            fields = params[1..].split(';')
+            fields = params[1..].to_s.split(';')
             return :escape unless fields.size == SGR_MOUSE_FIELDS
 
-            b, x, y = fields.map(&:to_i)
+            b, x, y = fields.map(&:to_i) #: [Integer, Integer, Integer]
             decode_mouse(b, x, y, pressed: final == MOUSE_PRESS)
           end
 
@@ -103,11 +103,13 @@ module Rubbs
           def wheel(b) = [:wheel, b.nobits?(MOUSE_BUTTON_BITS) ? :up : :down]
 
           def click(b, pressed)
+            # @type var kind: :move | :press | :release
             kind = if b.anybits?(MOUSE_MOTION) then :move
                    elsif pressed then :press
                    else :release
                    end
-            [kind, MOUSE_BUTTONS.fetch(b & MOUSE_BUTTON_BITS, :none)]
+            button = MOUSE_BUTTONS.fetch(b & MOUSE_BUTTON_BITS, :none) #: MouseEvent::button
+            [kind, button]
           end
         end
       end

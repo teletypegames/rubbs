@@ -32,11 +32,14 @@ module Rubbs
             return @chrome.menu[@menu].key if @focus == :menu
 
             section = view.section || @section
-            @chrome.under.fetch(section, section)
+            section && @chrome.under.fetch(section, section)
           end
 
           # CRSR up from the top of a list, or from a screen without one.
-          def at_top? = !view.is_a?(Picker) || view.at_top?
+          def at_top?
+            current = view
+            !current.is_a?(Picker) || current.at_top?
+          end
 
           def to_menu? = @focus == :main && menu? && at_top?
 

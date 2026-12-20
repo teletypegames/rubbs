@@ -1,0 +1,17 @@
+module Rubbs
+  module Common
+    module FakeOS
+      class Runner
+        @session: Console::_Line
+
+        @definition: Definition
+
+        @context: context
+
+        def initialize: (Console::_Line session, Definition definition, ?context: context) -> void
+
+        def run: () -> void
+      end
+    end
+  end
+end

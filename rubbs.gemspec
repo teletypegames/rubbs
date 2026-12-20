@@ -2,11 +2,11 @@
 
 Gem::Specification.new do |s|
   s.name        = 'rubbs'
-  s.version     = '5.5.2'
+  s.version     = '5.6.0'
   s.summary     = 'Universal telnet BBS server library'
   s.license     = 'MIT'
   s.author      = 'Zsolt Tasnadi'
-  s.files       = Dir['lib/**/*.rb'] + %w[bin/art-preview bin/bbs-health]
+  s.files       = Dir['lib/**/*.rb'] + Dir['sig/**/*'] + %w[bin/art-preview bin/bbs-health]
   s.bindir      = 'bin'
   s.executables = %w[art-preview bbs-health]
   s.require_paths = ['lib']

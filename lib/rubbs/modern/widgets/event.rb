@@ -11,7 +11,7 @@ module Rubbs
       #   x, y  — terminal-relative cursor position (for :mouse)
       #
       # For :resize, +x+ and +y+ hold the new columns and rows.
-      Event = Struct.new(:kind, :key, :mouse, :x, :y, keyword_init: true) do
+      class Event < Struct.new(:kind, :key, :mouse, :x, :y, keyword_init: true) # rubocop:disable Style/StructInheritance
         # A :key event for +name+, a key Symbol or a one-character String.
         def self.key(name)
           new(kind: :key, key: name)
@@ -35,7 +35,7 @@ module Rubbs
         # True for a :mouse event.
         def mouse? = kind == :mouse
         # True for a press of the left mouse button.
-        def click? = mouse? && mouse.kind == :press && mouse.button == :left
+        def click? = mouse? && mouse&.kind == :press && mouse&.button == :left
         # True for a key event whose key is an Alt combination (<tt>:alt_x</tt>).
         def alt? = key? && key.to_s.start_with?('alt_')
         # The key name after the +alt_+ prefix as a String (<tt>"x"</tt> for
@@ -44,6 +44,14 @@ module Rubbs
         # True for a key event that is a single printable character
         # (Rubbs::Common::Text.printable?: no control, no bidirectional control).
         def char? = key? && Common::Text.printable?(key)
+
+        # Whether the event's cell (+x+, +y+) lies inside +rect+, a
+        # Rubbs::Modern::Widgets::Widget::Rect; false for an event without a cell.
+        def inside?(rect)
+          col = x
+          row = y
+          col && row ? rect.contains?(col, row) : false
+        end
       end
     end
   end

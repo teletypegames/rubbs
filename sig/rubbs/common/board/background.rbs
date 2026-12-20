@@ -1,0 +1,33 @@
+module Rubbs
+  module Common
+    module Board
+      type seconds = Integer | Float
+
+      class Background
+        RETRY_AFTER: Integer
+
+        MAX_RETRY: Integer
+
+        @name: String
+
+        @every: seconds?
+
+        @retry_after: seconds
+
+        @max_retry: seconds
+
+        @work: ^() -> void
+
+        def initialize: (String name, ?every: seconds?, ?retry_after: seconds, ?max_retry: seconds) { () -> void } -> void
+
+        def start: () -> Thread
+
+        def run: () -> void
+
+        private
+
+        def failed: (StandardError error, seconds delay) -> seconds
+      end
+    end
+  end
+end

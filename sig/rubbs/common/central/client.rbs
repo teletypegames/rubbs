@@ -1,0 +1,27 @@
+module Rubbs
+  module Common
+    module Central
+      class Client
+        @url: ::String
+
+        @aud: ::_ToS?
+
+        @timeout: Web::HTTP::seconds
+
+        TIMEOUT: ::Integer
+
+        attr_reader url: ::String
+
+        def initialize: (::_ToS url, ?aud: ::_ToS?, ?timeout: Web::HTTP::seconds) -> void
+
+        def ask: (::String path, ::_ToS op, ?actor: Actor?, ?timeout: Web::HTTP::seconds?, **json fields) -> answer
+
+        def audience: () -> ::String
+
+        private
+
+        def post: (::String path, ::String body, Web::HTTP::seconds timeout) -> Web::HTTP::Response
+      end
+    end
+  end
+end

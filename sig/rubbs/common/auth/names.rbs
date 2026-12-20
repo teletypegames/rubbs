@@ -1,0 +1,19 @@
+module Rubbs
+  module Common
+    module Auth
+      module Names
+        LOOK_ALIKES: ::Hash[::String, ::String]
+
+        LOOK_ALIKE: ::Regexp
+
+        PATTERN: ::Regexp
+
+        def self?.key: (::_ToS name) -> ::String
+
+        def self?.skeleton: (::_ToS name) -> ::String
+
+        def self?.clean: (::_ToS raw) -> ::String?
+      end
+    end
+  end
+end

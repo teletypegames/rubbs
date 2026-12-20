@@ -1,0 +1,30 @@
+module Rubbs
+  module Common
+    module Line
+      class Server
+        module Draining
+          @draining: bool?
+
+          @listener: TCPServer?
+
+          DRAIN_SIGNAL: String
+
+          DRAIN_POLL: Float
+
+          class Drain < Exception
+          end
+
+          def drain: () -> void
+
+          def draining?: () -> bool
+
+          private
+
+          def run_on_drain: () -> void
+
+          def wait_drained: () -> void
+        end
+      end
+    end
+  end
+end

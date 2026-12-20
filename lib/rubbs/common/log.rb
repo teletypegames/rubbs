@@ -20,7 +20,7 @@ module Rubbs
     # count callers and tell where they come from.
     module Log
       # The levels of a line, mildest first.
-      LEVELS = %i[debug info warn error fatal].freeze
+      LEVELS = %i[debug info warn error fatal].freeze #: Array[level]
       # Lines of an error's backtrace a line carries.
       BACKTRACE_LINES = 5
       # The thread-local key of the current session's id.
@@ -49,7 +49,7 @@ module Rubbs
         # String unless given) and +fields+, more facts as keys and values.
         # Returns +nil+.
         def write(tag, message, level: nil, **fields)
-          level ||= message.is_a?(Exception) ? :error : :info
+          level ||= message.is_a?(Exception) ? :error : :info #: level
           raise ArgumentError, "unknown log level #{level.inspect}" unless LEVELS.include?(level)
 
           line  = Rubbs.config.log_format.to_s == 'json' ? json(tag, message, level, fields) : text(tag, message, level, fields)
@@ -74,11 +74,13 @@ module Rubbs
         # forwards comes in after the call does). Returns the block's value.
         def with_session(session_id, caller: nil)
           before = [Thread.current[SESSION_KEY], Thread.current[CALLER_KEY]]
-          Thread.current[SESSION_KEY] = session_id
-          Thread.current[CALLER_KEY]  = caller
-          yield
-        ensure
-          Thread.current[SESSION_KEY], Thread.current[CALLER_KEY] = before
+          begin
+            Thread.current[SESSION_KEY] = session_id
+            Thread.current[CALLER_KEY]  = caller
+            yield
+          ensure
+            Thread.current[SESSION_KEY], Thread.current[CALLER_KEY] = before
+          end
         end
 
         # The id of the session whose thread this is, or +nil+.
@@ -134,7 +136,7 @@ module Rubbs
         end
 
         def json(tag, message, level, fields)
-          record = { time: Time.now.iso8601(3), level: level, board: Rubbs.config.log_tag, tag: tag.to_s }
+          record = { time: Time.now.iso8601(3), level: level, board: Rubbs.config.log_tag, tag: tag.to_s } #: fields
           record.merge!(message.is_a?(Exception) ? error_facts(message, level) : { msg: message.to_s })
           record[:session] = session_id if session_id
           JSON.generate(record.merge(call_facts, fields))
@@ -153,7 +155,7 @@ module Rubbs
         end
 
         def error_facts(error, level)
-          facts = { msg: error.message, error: error.class.name }
+          facts = { msg: error.message, error: error.class.name } #: fields
           facts[:backtrace] = backtrace(error) if %i[error fatal].include?(level)
           facts
         end

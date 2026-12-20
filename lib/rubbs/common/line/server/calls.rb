@@ -9,14 +9,20 @@ module Rubbs
         # logged, +on_session_end+ called and one log line of how it went
         # (#call_facts).
         module Calls
+          # @type instance: Server
+
           private
 
           def converse(client, address)
-            session = Session.new(timed(client))
+            # @type var started: Float
+            # @type var ending: ending
+            # @type var session: Session?
             started = monotonic
             ending  = :hung_up
-            enlist(session)
-            Log.with_session(session.session_id, caller: session) { session.run }
+            line    = Session.new(timed(client))
+            session = line
+            enlist(line)
+            Log.with_session(line.session_id, caller: line) { line.run }
           rescue IOError, Errno::EPIPE, Errno::ECONNRESET, Errno::ETIMEDOUT
             ending = :dropped
           rescue StandardError => e
@@ -37,9 +43,8 @@ module Rubbs
             release(address)
             return unless session
 
-            ending = :stopped if @stopping && ending != :error
             end_session(session)
-            facts = call_facts(session, started, ending)
+            facts = call_facts(session, started, @stopping && ending != :error ? :stopped : ending)
             Rubbs.log('call', 'ended', **facts)
             Rubbs.guard(:probe, ip: facts[:ip], seconds: facts[:seconds]) if probe?(session, facts)
           end
@@ -72,9 +77,10 @@ module Rubbs
               cols:    session.term_cols,
               rows:    session.term_rows,
               naws:    session.naws_reported?
-            }
+            } #: facts
             user = session.caller_name
-            user ? facts.merge(user: user) : facts
+            facts[:user] = user if user
+            facts
           end
 
           def end_session(session)
