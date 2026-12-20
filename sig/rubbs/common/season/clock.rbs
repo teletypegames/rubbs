@@ -27,7 +27,7 @@ module Rubbs
 
         def zone_offset: (::String name, ::Time utc) -> ::Integer
 
-        def tzinfo: (::String name) -> ::TZInfo::Timezone
+        def tzinfo: (::String name) -> _PeriodZone
       end
 
       extend Clock

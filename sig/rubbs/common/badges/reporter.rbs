@@ -32,6 +32,13 @@ module Rubbs
 
         # An event on its way: the session, its actor, the event's name and
         # fields (the board's values), the call's id and way.
+        # What the reporter keeps per call without holding the call alive (an
+        # ObjectSpace::WeakMap keyed by the session).
+        interface _Marks[V]
+          def []: (_Call session) -> V?
+          def []=: (_Call session, V value) -> V
+        end
+
         type entry = [_Call, Central::Actor, String, Hash[Symbol, untyped], String?, String?]
 
         @proxy: _Proxy
@@ -42,9 +49,9 @@ module Rubbs
 
         @queue: Thread::Queue[entry]
 
-        @called: ObjectSpace::WeakMap[_Call, Integer]
+        @called: _Marks[Integer]
 
-        @hinted: ObjectSpace::WeakMap[_Call, bool]
+        @hinted: _Marks[bool]
 
         @mutex: Thread::Mutex
 

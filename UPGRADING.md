@@ -1,7 +1,9 @@
 # rubbs 5.6
 
-5.6.1 ships the signatures of the part of `sequel` that rubbs's own signatures name
-(`sig/vendor/sequel.rbs`): with 5.6.0 a board's Steep check could not find `Sequel::Model`.
+5.6.1 and 5.6.2 make the shipped signatures resolve on their own: 5.6.1 ships the part of
+`sequel` they name (`sig/vendor/sequel.rbs`), 5.6.2 no longer names `ObjectSpace::WeakMap`
+and `TZInfo::Timezone` (an interface each). With 5.6.0 a board's Steep check could not find
+`Sequel::Model`. `rake types` now also validates `sig/` alone, as a board sees it.
 
 New: the gem is typed. `sig/` declares every class, constant and method of `lib/` in RBS and
 ships with the gem, so a board that uses Steep gets rubbs's signatures through
