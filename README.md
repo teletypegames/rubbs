@@ -3582,6 +3582,7 @@ values a board passes through untouched stay `untyped`.
 
 `bundle exec rake types` validates `sig/` and runs Steep over all of `lib/` at
 the strict level (`Steepfile`); a method without a signature is an error, and
-CI runs it as the `steep` step. `steep/stubs` holds what only the check needs
-(the signatures of `sequel` and `artii`, which have none) and is not shipped;
+CI runs it as the `steep` step. `sig/vendor/sequel.rbs` declares the part of `sequel` (which has no signatures) that
+rubbs's own signatures name, so a board's check resolves them; `steep/stubs` holds what
+only rubbs's check needs (`artii` and a few stdlib corrections) and is not shipped;
 `rbs_collection.lock.yaml` pins the signatures of the other gems.

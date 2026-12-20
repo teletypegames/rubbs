@@ -1,4 +1,6 @@
-# The part of the sequel gem (which ships no signatures) that rubbs uses.
+# The part of the sequel gem (which ships no signatures) that rubbs uses and its
+# signatures name. Shipped with rubbs so a board that type-checks against rubbs
+# resolves Sequel::Model, Sequel::Database and the datasets.
 module Sequel
   # One row of a plain dataset: column name => value as the database gave it.
   type row = Hash[Symbol, untyped]
