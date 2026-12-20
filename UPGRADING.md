@@ -1,3 +1,21 @@
+# rubbs 5.6
+
+New: the gem is typed. `sig/` declares every class, constant and method of `lib/` in RBS and
+ships with the gem, so a board that uses Steep gets rubbs's signatures through
+`rbs collection install` (a board needs nothing else; a board without Steep notices nothing).
+The duck-typed parts a board writes are interfaces next to their user (`_Name` in the `.rbs`
+files). Nothing to change in a board.
+
+Fixed on the way, which a board may notice:
+- `Rubbs::Petscii::Face#log_in` on a board without a login returns `nil`. It returned the alert's
+  key before, so `if log_in` took the caller as logged in.
+- `Rubbs::Common::Hunt::Trail#season?` is false for a trail that opens but never closes (it
+  raised).
+- A splash without choices no longer raises in `choice_runs` / `choice_width`.
+- `Rubbs::Common::Art` raises the documented `ArgumentError` for an SGR string with no colour.
+- `Rubbs::Common::Central::Server#start` without a port raises `ArgumentError` in the caller
+  instead of a `NoMethodError` in its thread.
+
 # rubbs 5.5
 
 New: guard lines for a firewall. `Rubbs.guard(event, ip:, **facts)` (`Rubbs::Common::Guard`) writes
