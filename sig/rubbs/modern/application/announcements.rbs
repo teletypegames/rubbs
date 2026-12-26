@@ -6,9 +6,11 @@ module Rubbs
 
         @announcements: Thread::Queue[String]?
 
-        private
-
         def listen_announcements: () -> void
+
+        def ignore_announcements: () -> void
+
+        private
 
         def show_announcements: () -> void
       end

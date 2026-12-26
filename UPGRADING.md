@@ -8,6 +8,10 @@ and `TZInfo::Timezone` (an interface each). With 5.6.0 a board's Steep check cou
 5.6.3 adds `Sequel.|`, `Sequel.&`, `SQL::Function#over` and `Dataset#order_append`/
 `#order_prepend` to the shipped `sequel` signatures, so a board's Steep check follows them.
 
+5.6.4 fixes the start of a windowed board: what `Session#announce` says while the desktop's
+`on_show` or the `init` block runs (the guest's hint of a badge, say) waits for the message box
+now. It was written over the half-drawn screen before. Nothing to change in a board.
+
 New: the gem is typed. `sig/` declares every class, constant and method of `lib/` in RBS and
 ships with the gem, so a board that uses Steep gets rubbs's signatures through
 `rbs collection install` (a board needs nothing else; a board without Steep notices nothing).

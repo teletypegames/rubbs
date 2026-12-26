@@ -396,6 +396,30 @@ class AnnouncementTest < Minitest::Test
     assert_includes session.output, 'Notice'
   end
 
+  def test_an_announcement_while_the_desktop_opens_waits_for_the_box
+    session = Rubbs::Test::Session.new(keys: [:idle])
+    builder = Rubbs::Modern::Application.define do
+      theme :synchronet
+      desktop { on_show { session.announce('You did this as a guest.') } }
+    end
+    app = builder.build(session: session, session_id: 's', context: {})
+    assert_empty session.output
+    app.run
+    assert_includes session.output, 'You did this as a guest.'
+    refute_includes session.output, '***'
+    assert_nil session.announcer
+  end
+
+  def test_an_application_that_fails_to_open_lets_the_line_go
+    session = Rubbs::Test::Session.new
+    builder = Rubbs::Modern::Application.define do
+      theme :synchronet
+      desktop { on_show { raise 'broken' } }
+    end
+    assert_raises(RuntimeError) { builder.build(session: session, session_id: 's', context: {}) }
+    assert_nil session.announcer
+  end
+
   def test_without_an_application_it_is_a_line
     session = Rubbs::Test::Session.new
     session.announce('Restarting.')

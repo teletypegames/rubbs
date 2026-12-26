@@ -120,6 +120,8 @@ module Rubbs
 
         private
 
+        def furnish: (Application app) -> void
+
         def new_application: (Common::Line::Session session, String session_id, Common::Call::context context) -> Application
 
         def add_doors: (Application app) -> void

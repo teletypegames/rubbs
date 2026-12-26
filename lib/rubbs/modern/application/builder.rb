@@ -191,15 +191,12 @@ module Rubbs
         # running.
         def build(session:, session_id:, context: {})
           app = new_application(session, session_id, context)
-          add_doors(app)
-          app.menubar   = build_menubar(app) unless @menus.empty? && @help.nil?
-          app.statusbar = build_statusbar(app)
-          init = @init_block
-          app.instance_exec(&init) if init
-          @desktop&.install(app)
-          app.refresh_status
-          @desktop&.show(app)
+          app.listen_announcements
+          furnish(app)
           app
+        rescue StandardError
+          app&.ignore_announcements
+          raise
         end
 
         # Builds and runs the application. When the caller leaves it through a
@@ -229,6 +226,17 @@ module Rubbs
         end
 
         private
+
+        def furnish(app)
+          add_doors(app)
+          app.menubar   = build_menubar(app) unless @menus.empty? && @help.nil?
+          app.statusbar = build_statusbar(app)
+          init = @init_block
+          app.instance_exec(&init) if init
+          @desktop&.install(app)
+          app.refresh_status
+          @desktop&.show(app)
+        end
 
         def new_application(session, session_id, context)
           Application.new(

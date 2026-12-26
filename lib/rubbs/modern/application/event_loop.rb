@@ -35,7 +35,7 @@ module Rubbs
           @line_lost = true
           nil
         ensure
-          @session.on_announce(nil) if @session.respond_to?(:on_announce)
+          ignore_announcements
           @session.write("#{Ansi::SHOW_CURSOR}#{Ansi::CLEAR}")
           @running = false
         end

@@ -9,16 +9,25 @@ module Rubbs
       module Announcements
         # @type instance: Application
 
-        private
-
-        # What Rubbs::Common::Line::Session#announce tells the caller waits in a queue until
-        # the loop's next turn shows it in a message box.
+        # From here on what Rubbs::Common::Line::Session#announce tells the
+        # caller waits in a queue until the loop's next turn shows it in a
+        # message box. Builder#build calls it before the board opens its
+        # first window, so nothing said meanwhile is written over the screen.
         def listen_announcements
-          return unless @session.respond_to?(:on_announce)
+          return if @announcements || !@session.respond_to?(:on_announce)
 
           queue = @announcements = Thread::Queue.new
           @session.on_announce(->(text) { queue << text })
         end
+
+        # Leaves the line to itself again (Rubbs::Common::Line::Session#announce
+        # writes a line of its own then). What still waits is dropped.
+        def ignore_announcements
+          @session.on_announce(nil) if @announcements
+          @announcements = nil
+        end
+
+        private
 
         # Shows what waits in a message box each: the announcements, then the
         # notices the line keeps (Rubbs::Common::Line::Notices#take_notices).
