@@ -66,8 +66,14 @@ module Rubbs
               terminal: terminal,
               petscii:  petscii,
               remote:   ->(bytes) { send_remote(bytes) },
-              client:   ->(bytes) { @client.write(bytes) if @download.pass_binary?(bytes.getbyte(1).to_i) }
+              client:   ->(bytes) { switch_binary(bytes) }
             )
+          end
+
+          # Passes the other board's BINARY command (+bytes+) on to the caller.
+          def switch_binary(bytes)
+            @download.switch(bytes.getbyte(1).to_i)
+            @client.write(bytes) if @download.announced?
           end
 
           # The other board's bytes down to the caller, until it hangs up or

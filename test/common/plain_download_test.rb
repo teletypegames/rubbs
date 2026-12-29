@@ -6,9 +6,9 @@ require 'test_helper'
 # Ultimate), to telnet clients, and to the TTG Gate 64, straight and through a
 # gateway.
 class PlainDownloadTest < Minitest::Test
-  T    = Rubbs::Common::Line::Telnet
-  X    = Rubbs::Common::Files::Xmodem
-  DATA = ("\xFF".b * 60) + (0..255).to_a.pack('C*') + "\xFF\xFF\x00\xFB".b
+  Telnet = Rubbs::Common::Line::Telnet
+  Xmodem = Rubbs::Common::Files::Xmodem
+  DATA   = ("\xFF".b * 60) + (0..255).to_a.pack('C*') + "\xFF\xFF\x00\xFB".b
 
   # A terminal on a line that starts an XMODEM download with +start+ and reads
   # each block as many bytes as it is long, +doubled+ 0xFF bytes taken as one.
@@ -23,12 +23,12 @@ class PlainDownloadTest < Minitest::Test
     end
 
     def download
-      commands = @line.read(X::BINARY_ON.bytesize)
-      raise "no BINARY offer: #{commands.inspect}" unless commands == X::BINARY_ON
+      commands = @line.read(Xmodem::BINARY_ON.bytesize)
+      raise "no BINARY offer: #{commands.inspect}" unless commands == Xmodem::BINARY_ON
 
       @line.write(@start.chr)
-      block while @line.wait_readable(5) && (@head = @line.read(1).ord) != X::EOT
-      @line.write(X::ACK.chr)
+      block while @line.wait_readable(5) && (@head = @line.read(1).ord) != Xmodem::EOT
+      @line.write(Xmodem::ACK.chr)
       @rest = +''.b
       @rest << @line.readpartial(100) while @line.wait_readable(1)
       self
@@ -37,24 +37,24 @@ class PlainDownloadTest < Minitest::Test
     private
 
     def block
-      crc     = @start == X::CRC_START
-      size    = @head == X::STX ? X::BLOCK_1K : X::BLOCK
+      crc     = @start == Xmodem::CRC_START
+      size    = @head == Xmodem::STX ? Xmodem::BLOCK_1K : Xmodem::BLOCK
       number  = byte
       byte
       chunk   = Array.new(size) { byte }.pack('C*')
       check   = Array.new(crc ? 2 : 1) { byte }.pack('C*')
-      good    = X.frame(number, chunk, crc: crc).end_with?(check)
+      good    = Xmodem.frame(number, chunk, crc: crc).end_with?(check)
       raise 'a bad block' unless good
 
       @file << chunk
-      @line.write(X::ACK.chr)
+      @line.write(Xmodem::ACK.chr)
     end
 
     def byte
       raise 'a short block' unless @line.wait_readable(2)
 
       value = @line.read(1).ord
-      @line.read(1) if @doubled && value == T::IAC
+      @line.read(1) if @doubled && value == Telnet::IAC
       value
     end
   end
@@ -67,7 +67,7 @@ class PlainDownloadTest < Minitest::Test
   def teardown = @session.fake_line.close
 
   def straight(**terminal)
-    sender = Thread.new { X.send_file(@session, DATA, one_k: true) }
+    sender = Thread.new { Xmodem.send_file(@session, DATA, one_k: true) }
     done   = Terminal.new(@caller, **terminal).download
     [sender.value, done]
   end
@@ -77,8 +77,8 @@ class PlainDownloadTest < Minitest::Test
     near, far = UNIXSocket.pair
     board = Rubbs::Common::Line::Session.new(far)
     link  = Thread.new { Rubbs::Common::Line::Gateway::Link.new(@session, near, terminal: 'ANSI').run }
-    board.write_raw([T::IAC, T::WILL, T::SGA_OPT].pack('C*'))
-    sender = Thread.new { X.send_file(board, DATA, one_k: true) }
+    board.write_raw([Telnet::IAC, Telnet::WILL, Telnet::SGA_OPT].pack('C*'))
+    sender = Thread.new { Xmodem.send_file(board, DATA, one_k: true) }
     done   = Terminal.new(@caller, **terminal).download
     result = sender.value
     yield board if block_given?
@@ -95,21 +95,21 @@ class PlainDownloadTest < Minitest::Test
     assert_equal rest, terminal.rest
   end
 
-  ULTIMATE_TERM = { start: X::NAK, doubled: false }.freeze
-  GATE64        = { start: X::CRC_START, doubled: true }.freeze
-  TELNET        = { start: X::NAK, doubled: true }.freeze
+  ULTIMATE_TERM = { start: Xmodem::NAK, doubled: false }.freeze
+  GATE64        = { start: Xmodem::CRC_START, doubled: true }.freeze
+  TELNET        = { start: Xmodem::NAK, doubled: true }.freeze
 
   def test_a_terminal_without_telnet_gets_the_bytes_plain
     assert_downloaded(*straight(**ULTIMATE_TERM), rest: '')
   end
 
   def test_a_terminal_that_starts_with_a_crc_gets_them_doubled
-    assert_downloaded(*straight(**GATE64), rest: X::BINARY_OFF)
+    assert_downloaded(*straight(**GATE64), rest: Xmodem::BINARY_OFF)
   end
 
   def test_a_telnet_client_gets_them_doubled
-    @caller.write([T::IAC, T::DO, T::SGA_OPT].pack('C*'))
-    assert_downloaded(*straight(**TELNET), rest: X::BINARY_OFF)
+    @caller.write([Telnet::IAC, Telnet::DO, Telnet::SGA_OPT].pack('C*'))
+    assert_downloaded(*straight(**TELNET), rest: Xmodem::BINARY_OFF)
     assert_predicate @session, :telnet_client?
   end
 
@@ -123,26 +123,31 @@ class PlainDownloadTest < Minitest::Test
   end
 
   def test_through_a_gateway_with_a_crc
-    assert_downloaded(*crossing(**GATE64), rest: X::BINARY_OFF)
+    assert_downloaded(*crossing(**GATE64), rest: Xmodem::BINARY_OFF)
   end
 
   def test_through_a_gateway_with_telnet
-    @caller.write([T::IAC, T::DO, T::BINARY_OPT].pack('C*'))
-    assert_downloaded(*crossing(**TELNET), rest: X::BINARY_OFF)
+    @caller.write([Telnet::IAC, Telnet::DO, Telnet::BINARY_OPT].pack('C*'))
+    assert_downloaded(*crossing(**TELNET), rest: Xmodem::BINARY_OFF)
   end
 
   def test_a_second_download_is_looked_at_again
     download = Rubbs::Common::Line::Gateway::Download.new(telnet: false)
-    assert download.pass_binary?(T::WILL)
+    download.switch(Telnet::WILL)
+    assert_predicate download, :announced?
     download.heard('x')
     refute_predicate download, :plain?
-    download.heard(X::NAK.chr)
+    download.heard(Xmodem::NAK.chr)
     assert_predicate download, :plain?
-    refute download.pass_binary?(T::WONT)
-    refute download.pass_binary?(T::DONT)
-    assert download.pass_binary?(T::WILL)
+    download.switch(Telnet::WONT)
+    refute_predicate download, :announced?
+    download.switch(Telnet::DONT)
+    refute_predicate download, :announced?
+    download.switch(Telnet::WILL)
+    assert_predicate download, :announced?
     download.heard('C')
     refute_predicate download, :plain?
-    assert download.pass_binary?(T::WONT)
+    download.switch(Telnet::WONT)
+    assert_predicate download, :announced?
   end
 end

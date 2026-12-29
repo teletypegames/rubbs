@@ -29,16 +29,18 @@ module Rubbs
           def telnet! = @telnet = true
 
           # The other board turned BINARY mode on or off by the telnet
-          # +command+. Returns whether the caller is to be told: a terminal that
-          # took the file plain is not told the end, it would read it as text.
-          def pass_binary?(command)
+          # +command+: on, a download is about to start; off, it is over.
+          def switch(command)
             @running = [WILL, DO].include?(command)
-            return !@plain unless @running
+            return unless @running
 
             @waiting = true
             @plain   = false
-            true
           end
+
+          # Whether the caller is told the last #switch: a terminal that took
+          # the file plain is not told the end, it would read it as text.
+          def announced? = @running || !@plain
 
           # Looks for the byte that starts the download in the +data+ (a String)
           # of the caller.

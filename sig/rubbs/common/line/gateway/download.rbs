@@ -17,7 +17,9 @@ module Rubbs
 
           def telnet!: () -> void
 
-          def pass_binary?: (Integer command) -> bool
+          def switch: (Integer command) -> void
+
+          def announced?: () -> bool
 
           def heard: (String data) -> void
 

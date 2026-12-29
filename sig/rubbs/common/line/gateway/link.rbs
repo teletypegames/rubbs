@@ -39,6 +39,8 @@ module Rubbs
 
           def negotiation: (String terminal, bool petscii) -> Negotiation
 
+          def switch_binary: (String bytes) -> void
+
           def downstream: () -> void
 
           def deliver: (String data) -> void
