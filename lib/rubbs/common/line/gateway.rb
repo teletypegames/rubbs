@@ -283,4 +283,5 @@ module Rubbs
 end
 
 require_relative 'gateway/negotiation'
+require_relative 'gateway/download'
 require_relative 'gateway/link'

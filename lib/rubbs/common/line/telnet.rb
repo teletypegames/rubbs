@@ -68,6 +68,12 @@ module Rubbs
         # usually do not.
         def naws_reported? = @naws_reported == true
 
+        # Returns true once the client has sent a telnet command of any kind. A
+        # terminal that never does may be no telnet client at all: the
+        # UltimateTerm of a C64 Ultimate and a modem without telnet pass the
+        # bytes as they come (see Rubbs::Common::Files::Xmodem.plain_start?).
+        def telnet_client? = @telnet_client == true
+
         # Waits up to +timeout+ seconds for the client's answers to the
         # negotiation, its window size above all, and drops whatever it types
         # meanwhile: a bot's "root" sent before any prompt goes nowhere. With
@@ -166,6 +172,7 @@ module Rubbs
         # A NAWS report resizes the line, NEW-ENVIRON variables are kept
         # (Telnet::Forwarded); the other commands need no answer.
         def telnet_command(command, argument)
+          @telnet_client = true
           return unless command == SB && argument.is_a?(Array)
           return take_environ(argument) if argument[0] == NEW_ENVIRON_OPT
           return unless argument[0] == NAWS_OPT && argument.size > NAWS_SIZE

@@ -12,6 +12,11 @@ and `TZInfo::Timezone` (an interface each). With 5.6.0 a board's Steep check cou
 `on_show` or the `init` block runs (the guest's hint of a badge, say) waits for the message box
 now. It was written over the half-drawn screen before. Nothing to change in a board.
 
+5.6.5: an XMODEM download works on a terminal that is no telnet client (the UltimateTerm of a
+C64 Ultimate), straight and through a gateway: it gets 0xFF once. New: `Session#telnet_client?`,
+`Xmodem.plain_start?`. Nothing to change in a board; a line double of a test that takes an
+XMODEM download started with a NAK needs a `telnet_client?`.
+
 New: the gem is typed. `sig/` declares every class, constant and method of `lib/` in RBS and
 ships with the gem, so a board that uses Steep gets rubbs's signatures through
 `rbs collection install` (a board needs nothing else; a board without Steep notices nothing).

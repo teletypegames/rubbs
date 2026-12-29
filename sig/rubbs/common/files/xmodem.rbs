@@ -69,6 +69,8 @@ module Rubbs
 
         def self?.send_file: (_RawLine session, _ToS data, ?one_k: bool, ?wait: Integer | Float, ?telnet: bool) -> outcome
 
+        def self?.plain_start?: (Integer start, telnet: bool) -> bool
+
         def self?.receive_file: (_RawLine session, ?max_bytes: Integer, ?wait: Integer | Float, ?limit: Integer | Float, ?telnet: bool) -> upload
 
         def self?.checksum: (String bytes) -> Integer

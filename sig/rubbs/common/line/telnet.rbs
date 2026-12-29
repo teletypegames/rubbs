@@ -20,6 +20,8 @@ module Rubbs
 
         @naws_reported: bool?
 
+        @telnet_client: bool?
+
         @telnet_parser: Parser?
 
         include Codes
@@ -55,6 +57,8 @@ module Rubbs
         def negotiate: () -> void
 
         def naws_reported?: () -> bool
+
+        def telnet_client?: () -> bool
 
         def settle: (?timeout: seconds, ?env: String?) -> self?
 

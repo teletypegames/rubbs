@@ -36,6 +36,7 @@ module Rubbs
             @hung_up  = false
             @heard    = monotonic
             @mu       = Mutex.new
+            @download = Download.new(telnet: session.telnet_client?)
             @negotiation = negotiation(bridge ? 'ANSI' : terminal, session.petscii? && bridge.nil?)
           end
 
@@ -65,7 +66,7 @@ module Rubbs
               terminal: terminal,
               petscii:  petscii,
               remote:   ->(bytes) { send_remote(bytes) },
-              client:   ->(bytes) { @client.write(bytes) }
+              client:   ->(bytes) { @client.write(bytes) if @download.pass_binary?(bytes.getbyte(1).to_i) }
             )
           end
 
@@ -82,20 +83,26 @@ module Rubbs
             nil
           end
 
-          # The AsciiBridge doubles a data 255 itself; a plain line gets it
-          # doubled here.
+          # The AsciiBridge doubles a data 255 itself; without one it is doubled
+          # here, but not in a Download the caller's terminal takes plain.
           def deliver(data)
             bridge = @bridge
-            @client.write(bridge ? bridge.down(data) : escape(data))
+            @client.write(bridge ? bridge.down(data) : crossing(data))
             @received += data.bytesize
           end
+
+          def crossing(data) = @download.plain? ? data : escape(data)
 
           # The caller's bytes up to the other board, until the caller hangs up.
           def upstream
             bridge = @bridge
-            parser = Telnet::Parser.new { |command, argument| resize(argument) if command == SB && argument.is_a?(Array) }
+            parser = Telnet::Parser.new do |command, argument|
+              @download.telnet!
+              resize(argument) if command == SB && argument.is_a?(Array)
+            end
             loop do
               data = parser.parse(heard(@client.readpartial(CHUNK)))
+              @download.heard(data)
               data = bridge.up(data) if bridge
               send_remote(escape(data)) unless data.empty?
             end

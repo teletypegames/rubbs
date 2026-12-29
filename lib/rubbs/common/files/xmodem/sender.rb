@@ -42,7 +42,8 @@ module Rubbs
           # The blocks of +data+ (1 KiB ones when +one_k+ and the receiver asks
           # for a CRC), then EOT.
           def send_blocks(data, one_k, wait)
-            crc  = handshake(wait)
+            crc = handshake(wait)
+            plain_line unless crc
             size = crc && one_k ? BLOCK_1K : BLOCK
             Xmodem.blocks(data, size).each.with_index(1) do |chunk, number|
               deliver(Xmodem.frame(number % BLOCK_NUMBERS, chunk, crc: crc))
@@ -63,6 +64,12 @@ module Rubbs
               when *CANCEL_KEYS then raise Cancelled
               end
             end
+          end
+
+          # After a start with a NAK: when the terminal is no telnet client, 0xFF
+          # goes out once and no telnet command follows the transfer.
+          def plain_line
+            @telnet = false if @telnet && Xmodem.plain_start?(NAK, telnet: @session.telnet_client?)
           end
 
           def deliver(bytes)

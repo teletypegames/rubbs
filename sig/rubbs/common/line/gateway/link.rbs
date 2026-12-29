@@ -21,6 +21,8 @@ module Rubbs
 
           @negotiation: Negotiation
 
+          @download: Download
+
           include Telnet::Codes
 
           CHUNK: Integer
@@ -40,6 +42,8 @@ module Rubbs
           def downstream: () -> void
 
           def deliver: (String data) -> void
+
+          def crossing: (String data) -> String
 
           def upstream: () -> void
 

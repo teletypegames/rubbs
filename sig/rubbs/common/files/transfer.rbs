@@ -17,6 +17,8 @@ module Rubbs
       interface _RawLine
         include _RawReader
         include _RawWriter
+
+        def telnet_client?: () -> bool
       end
 
       # How a download ended.

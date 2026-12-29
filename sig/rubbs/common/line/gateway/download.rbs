@@ -1,0 +1,29 @@
+module Rubbs
+  module Common
+    module Line
+      class Gateway
+        class Download
+          @telnet: bool
+
+          @running: bool
+
+          @waiting: bool
+
+          @plain: bool
+
+          include Telnet::Codes
+
+          def initialize: (telnet: bool) -> void
+
+          def telnet!: () -> void
+
+          def pass_binary?: (Integer command) -> bool
+
+          def heard: (String data) -> void
+
+          def plain?: () -> bool
+        end
+      end
+    end
+  end
+end

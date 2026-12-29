@@ -17,6 +17,8 @@ module Rubbs
 
           def handshake: (Integer | Float wait) -> bool
 
+          def plain_line: () -> void
+
           def deliver: (String bytes) -> void
 
           def answer: () -> (Integer | :timeout)

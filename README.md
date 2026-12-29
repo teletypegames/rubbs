@@ -2765,6 +2765,9 @@ end
 - It works on a PETSCII line: the bytes go out with `session.write_raw`, 0xFF
   as a doubled telnet IAC, and the line is asked into telnet BINARY mode for
   the transfer and back out after it (`telnet: false` for a plain pipe).
+- A terminal that has sent no telnet command and starts with a NAK is no telnet
+  client (the UltimateTerm of a C64 Ultimate): it gets 0xFF once and no command
+  after the transfer. The gateway does the same for its caller.
 - It waits `wait:` seconds (60) for the receiver; Esc or Ctrl-C (RUN/STOP)
   gives up meanwhile, and two CANs from the terminal cancel at any time. A
   block goes again on a NAK or 20 s of silence, at most 10 times.

@@ -23,7 +23,8 @@ module Rubbs
       #
       # The bytes go out as they are, past the PETSCII encoder, with 0xFF as a
       # doubled telnet IAC (<tt>telnet: false</tt> for a plain byte pipe), and
-      # the line is asked into telnet BINARY mode for the transfer.
+      # the line is asked into telnet BINARY mode for the transfer. A terminal
+      # that is no telnet client gets them plain (::plain_start?).
       module Xmodem
         # Start of a 128-byte block.
         SOH = 0x01
@@ -112,8 +113,9 @@ module Rubbs
         # [one_k]   1024-byte blocks (XMODEM-1K) when the receiver asked for a
         #           CRC; +false+ sends 128-byte blocks
         # [wait]    seconds to wait for the receiver to start
-        # [telnet]  double 0xFF bytes as telnet IAC and ask for BINARY mode;
-        #           +false+ for a plain byte pipe
+        # [telnet]  double 0xFF bytes as telnet IAC and ask for BINARY mode
+        #           (not for a terminal of ::plain_start?); +false+ for a plain
+        #           byte pipe
         #
         # The receiver picks the check: a +C+ gets CRC-16, a NAK the arithmetic
         # checksum (and 128-byte blocks, even with +one_k+). Esc or Ctrl-C from
@@ -126,6 +128,16 @@ module Rubbs
         def send_file(session, data, one_k: false, wait: WAIT, telnet: true)
           Sender.new(session, telnet: telnet).run(data.to_s.b, one_k: one_k, wait: wait)
         end
+
+        # Whether the terminal that starts a download with the byte +start+
+        # (CRC_START or NAK) is no telnet client, so a data 0xFF goes to it
+        # once. +telnet+ tells whether it has sent a telnet command.
+        #
+        # The UltimateTerm of a C64 Ultimate is one: it answers no telnet
+        # command, starts with a NAK and takes a doubled 0xFF for two bytes of
+        # the file. The TTG Gate 64 answers none either, but starts with a +C+
+        # and takes the doubling out.
+        def plain_start?(start, telnet:) = start == NAK && !telnet
 
         # Receives a file the caller's terminal uploads over +session+.
         #
